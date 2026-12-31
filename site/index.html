@@ -26,7 +26,7 @@ button{cursor:pointer;min-height:44px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 /* one page shows at a time, chosen by the address: #journal, #money and so on */
 [data-p=home] [data-page]:not([data-page=home]),[data-p=journal] [data-page]:not([data-page=journal]),[data-p=calendar] [data-page]:not([data-page=calendar]),[data-p=money] [data-page]:not([data-page=money]),[data-p=focus] [data-page]:not([data-page=focus]),[data-p=roadmap] [data-page]:not([data-page=roadmap]){display:none!important}
-section[data-page]:not(.stats):not(.cli):not(#tell):not(#letter){min-height:calc(100dvh - 63px)}
+section[data-page]:not(.stats):not(#tell):not(#letter){min-height:calc(100dvh - 63px)}
 nav [aria-current]{color:var(--lime)!important}
 /* motion: transforms and opacity only; the reduced-motion rule above turns it all off */
 @keyframes up{from{opacity:0;transform:translateY(18px)}}
@@ -239,19 +239,6 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 <div id="rl"></div><button class="btn" id="qA">Add a goal</button></section>
 
 <style>
-.cli{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 48px;align-items:center;background:var(--red);color:var(--night)}
-.term{background:var(--night);color:#fff;padding:18px;font:15px/1.6 var(--mono)}
-#out{height:190px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
-.term form{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
-.term input{flex:1;height:44px;border:0;background:none;font-size:16px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.chips button{border:1px solid var(--night);background:none;font:400 14px var(--mono);padding:0 12px}.chips button:hover{background:var(--night);color:#fff}
-@media(max-width:760px){.cli{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band cli" data-page="roadmap"><div><h2>Log it from the console</h2><p>Every goal has a key. Increment it, read it, or list them all.</p>
-<div class="chips" id="chips"></div></div>
-<div class="term"><div id="out" role="log" tabindex="0" aria-label="Console output"></div><form id="cmdF"><label for="cmd">2027&gt;</label><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="INCR health:move"></form></div></section>
-
-<style>
 #letter{background:var(--vio);color:var(--night);color-scheme:light}#letter :focus-visible{outline-color:var(--night)}#letter .btn.hot:hover{background:var(--night);color:#fff}
 .lg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px 44px;align-items:start;margin-top:24px}.lg h3{font-size:22px;font-weight:500;margin-bottom:8px}
 .lt{background:#fff;padding:clamp(20px,3vw,36px);border:1px solid var(--night)}.lt p{line-height:1.8;font-size:17px;white-space:pre-wrap;max-width:62ch}.lt p+p{margin-top:14px}.lt .to{font:400 14px var(--mono);color:#43565f;margin-bottom:14px}.lt .ask{font-weight:500;border-top:1px solid var(--night);padding-top:14px;margin-top:18px}
@@ -305,7 +292,7 @@ nav{min-height:55px;padding-block:5px}nav b{font-size:17px}.btn,nav .btn{font-si
 .mmh{margin-top:16px}.mms span{font-size:13.5px}.mmt button{font-size:14px}.md header b{font-size:17px}.md button{min-height:52px;padding-block:6px}.md em{font-size:15px}.md small{font-size:13px}.md strong{font-size:15px}#mmB h4{font-size:17px;margin-top:20px}.mb p b{font-size:14.5px}
 .qt{margin-top:18px}.qt b{font-size:19px}.qh{margin:20px 0 12px}.qh h3{font-size:20px}.rc header{font-size:13px;padding-block:5px}.rc h4{font-size:15.5px;padding-top:11px}.rc .bar{margin-top:11px}.rc .l{padding-block:10px 11px}.rc .ed,.sg .ed{font-size:14px}
 .step span{font-size:15px}dialog h2{font-size:21px}#sD header b{font-size:26px}.sg{padding-block:12px}.sg h3{font-size:15.5px}
-.term{font-size:13.5px;padding:14px}#gate h1{font-size:29px}}
+#gate h1{font-size:29px}}
 </style>
 <script src="config.js"></script><script src="vendor/supabase.js"></script><script src="cloud.js"></script>
 <script>{
@@ -591,22 +578,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.jt||d.jd||d.jn||d.mood||d.nx||d.more||d.en||d.jo)return jClick(d);
   if(d.nav||d.day||d.tick||d.rm)return calClick(d);
   if(d.e){const g=goals().find(g=>g.id==d.e);g&&openDlg(g)}
-  else if(d.c)run(d.c)});
+  });
 
-
-// ---- console
-const print=t=>{$('out').textContent+=t+'\n';$('out').scrollTop=1e6};
-function run(line){const [c='',k='',n]=line.trim().split(/\s+/),C=c.toUpperCase(),id=k.toLowerCase().split(':').pop(),g=goals().find(g=>g.id==id),row=g=>`${g.s}:${g.id}  ${g.v}/${g.n}`;
-  if(!C)return;print('2027> '+line.trim());
-  if(C=='KEYS')return print(goals().map(row).join('\n'));
-  if(C=='HELP')return print('INCR key [n]   add progress\nDECR key [n]   take it back\nGET key        read one goal\nKEYS *         list every goal');
-  if(!['INCR','DECR','GET'].includes(C))return print('Unknown command. Type HELP to see all four.');
-  if(!g)return print('No goal with that key. Type KEYS * to list them.');
-  if(C=='GET')return print(row(g)+'\n'+g.t);
-  const by=Math.max(1,Math.round(+n)||1),r=bump(id,C=='INCR'?by:-by);print(r?'(integer) '+r.v:'Not ready yet. Try again in a moment.')}
-$('chips').innerHTML=['KEYS *','INCR health:move','INCR mind:read','GET build:agent','HELP'].map(c=>`<button data-c="${c}">${c}</button>`).join('');
-$('cmdF').onsubmit=e=>{e.preventDefault();run($('cmd').value);$('cmd').value=''};
-run('GET build:agent');run('HELP');
 
 // ---- focus lists: each signed-in person's own, at data/users/<id>/<list>; never written into the page
 let F={},fbase='';let fmode='load';
@@ -808,7 +781,7 @@ function showPage(){const h=location.hash.slice(1),p=Object.hasOwn(PAGES,h)?h:'h
   if(p=='home'){drawLetter();$('blocks').classList.add('go');clearTimeout(showPage.t);showPage.t=setTimeout(()=>$('blocks').classList.remove('go'),1700);reroll(['sPct','sDone','sBehind']);firstDay()}
   if(p=='money')reroll(['mmI','mmE','mmL']);
   if(p=='focus')$('lists').querySelectorAll('textarea').forEach(fit); // a hidden box has no height to measure
-  if(p=='roadmap')$('out').scrollTop=1e6;scrollTo({top:0,behavior:'instant'})}
+  scrollTo({top:0,behavior:'instant'})}
 const go=p=>{if(location.hash=='#'+p)showPage();else location.hash=p};
 addEventListener('hashchange',showPage);
 function start(s){showPage();if(s){if(s.jt)jt=s.jt;if(s.jday)jday=s.jday;$('nI').value=s.nt||'';if(s.sel){sel=s.sel;cm=s.cm;$('pT').value=s.pt||'';$('pS').value=s.ps}}draw();drawJ();drawM();connect();
