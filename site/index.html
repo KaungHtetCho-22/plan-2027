@@ -24,15 +24,19 @@ button{cursor:pointer;min-height:44px}
 .btn:hover{background:var(--lime);border-color:var(--lime);color:var(--night)}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}.white :focus-visible{outline-color:#0b6fa0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-</style></head><body>
+/* one page shows at a time, chosen by the address: #journal, #money and so on */
+[data-p=home] [data-page]:not([data-page=home]),[data-p=journal] [data-page]:not([data-page=journal]),[data-p=calendar] [data-page]:not([data-page=calendar]),[data-p=money] [data-page]:not([data-page=money]),[data-p=focus] [data-page]:not([data-page=focus]),[data-p=roadmap] [data-page]:not([data-page=roadmap]){display:none!important}
+section[data-page]:not(.stats):not(.cli):not(#week){min-height:calc(100dvh - 63px)}
+nav [aria-current]{color:var(--lime)!important}
+</style><script>{const P=['home', 'journal', 'calendar', 'money', 'focus', 'roadmap'];document.documentElement.dataset.p=P.includes(location.hash.slice(1))?location.hash.slice(1):'home'}</script></head><body>
 
 <style>
 nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:22px;padding:8px max(16px,calc((100vw - 1200px)/2),4vw);background:var(--night);border-bottom:1px solid var(--line)}
-nav b{font-size:19px;margin-right:auto;white-space:nowrap}
+nav{min-height:63px}nav [hidden]{display:none}nav b{font-size:19px;margin-right:auto;white-space:nowrap}
 nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):hover{color:var(--lime)}
 @media(max-width:760px){nav a:not(.btn){display:none}}
 </style>
-<nav><b>Plan 2027</b><a href="#journal">Journal</a><a href="#calendar">Calendar</a><a href="#money">Money</a><a href="#focus">My focus</a><a href="#roadmap">Roadmap</a><a href="#week">Week</a><button class="btn hot" id="addTop">Add goal</button></nav>
+<nav><b>Plan 2027</b><a href="#home">Home</a><a href="#journal">Journal</a><a href="#calendar">Calendar</a><a href="#money">Money</a><a href="#focus">Focus</a><a href="#roadmap">Roadmap</a><button class="btn hot" id="addTop">Add goal</button></nav>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 40px;align-items:center;padding-block:clamp(28px,4vw,56px)}
@@ -45,12 +49,12 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 .stats strong{display:block;font:400 clamp(26px,3.6vw,40px)/1.1 var(--mono)}.stats span{color:var(--fog);font-size:15px}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){border-left:0;padding-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}}
 </style>
-<header class="band hero"><div>
+<header class="band hero" data-page="home"><div>
 <h1>A year to plan, live and write down</h1>
 <p>Your resolutions, calendar and journal in one place. Every block rises as you log progress.</p>
-<div class="acts"><a class="btn hot" href="#journal">Write today</a><a class="btn" href="#calendar">Open calendar</a></div></div>
+<div class="acts"><a class="btn hot" href="#journal">Write today</a><a class="btn" href="#money">Log money</a></div></div>
 <svg id="blocks" viewBox="0 0 600 430" role="img" aria-label="Eight blocks, one per life sector, rising with progress"></svg></header>
-<section class="band stats" aria-label="Year so far">
+<section class="band stats" data-page="home" aria-label="Year so far">
 <div><strong id="sPct">0%</strong><span>of the plan complete</span></div>
 <div><strong id="sDone">0</strong><span>goals finished</span></div>
 <div><strong id="sBehind">0</strong><span>goals behind pace</span></div>
@@ -75,7 +79,7 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 #journal [hidden]{display:none!important}
 @media(max-width:760px){.jg{grid-template-columns:minmax(0,1fr)}#jf textarea.big{min-height:220px}.jt button{font-size:14px}}
 </style>
-<section class="band white" id="journal"><h2>Journal</h2><p>Write the day down, jot notes as they come, and look back each week, month and year.</p>
+<section class="band white" id="journal" data-page="journal"><h2>Journal</h2><p>Write the day down, jot notes as they come, and look back each week, month and year.</p>
 <div class="jt" id="jt" role="group" aria-label="Journal view"><button data-jt="day">Day</button><button data-jt="week">Week</button><button data-jt="month">Month</button><button data-jt="year">Year</button><button data-jt="all">All</button></div>
 <div id="jP"><div class="jn"><h3 id="jH" aria-live="polite"></h3><button class="btn" id="jPrev" data-jn="-1" aria-label="Previous">&lt;</button><button class="btn" id="jNow" data-jn="0">Today</button><button class="btn" id="jNext" data-jn="1" aria-label="Next">&gt;</button></div>
 <div id="jw" role="group" aria-label="Days of this week"></div>
@@ -108,7 +112,7 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 @media(max-width:900px){.calw{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){#grid button{min-height:58px;padding:4px}#grid em{height:5px;padding:0;font-size:0}#grid b{font-size:14px}.dots i{width:8px;height:8px}.dow span{padding:4px;font-size:13px}.calbar h3{font-size:21px}}
 </style>
-<section class="band cal" id="calendar"><h2>See the plan day by day</h2><p>Coloured squares are progress you logged, strips are your plans, ✎ marks a journal entry, red strips are reviews and deadlines, and yellow days are holidays. Saturdays are blue and Sundays are pink. Tap a day to open it.</p>
+<section class="band cal" id="calendar" data-page="calendar"><h2>See the plan day by day</h2><p>Coloured squares are progress you logged, strips are your plans, ✎ marks a journal entry, red strips are reviews and deadlines, and yellow days are holidays. Saturdays are blue and Sundays are pink. Tap a day to open it.</p>
 <div class="calbar"><h3 id="calT" aria-live="polite"></h3><button class="btn" id="cPrev" data-nav="-1" aria-label="Previous month">&lt;</button><button class="btn" id="cToday" data-nav="0">Today</button><button class="btn" id="cNext" data-nav="1" aria-label="Next month">&gt;</button></div>
 <div class="calw"><div><div class="dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span class="sat">Sat</span><span class="sun">Sun</span></div><div id="grid"></div><p id="hols"></p></div>
 <div class="panel"><h3 id="pH"></h3><div id="pL"></div>
@@ -138,7 +142,7 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 #mmD{max-height:calc(100dvh - 24px);overflow:auto}#mmD .k{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--night)}#mmD .k button{border:0;background:#fff;font-weight:500}#mmD .k [aria-pressed=true]{background:var(--night);color:#fff}
 #mmA{font:400 26px var(--mono);height:58px}.ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:6px;margin-top:6px}.ch button{border:1px solid #9fb0b8;background:#fff;padding:6px 4px;font-size:14px;line-height:1.25;overflow-wrap:anywhere}.ch button span{display:block;font-size:19px}.ch [aria-pressed=true]{background:var(--lime);border-color:var(--night)}
 </style>
-<section class="band" id="money"><h2>Money</h2><p>Log what comes in and what goes out, then see where the month went.</p>
+<section class="band" id="money" data-page="money"><h2>Money</h2><p>Log what comes in and what goes out, then see where the month went.</p>
 <div class="mmh"><h3 id="mmH" aria-live="polite"></h3><button class="btn" data-mmn="-1" id="mmP" aria-label="Previous month">&lt;</button><button class="btn" data-mmn="0" id="mmT">This month</button><button class="btn" data-mmn="1" id="mmX" aria-label="Next month">&gt;</button></div>
 <div class="mms"><div><span>Income</span><b class="in" id="mmI"></b></div><div><span>Spent</span><b class="ex" id="mmE"></b></div><div><span>Left</span><b id="mmL"></b></div></div>
 <div class="mmt" id="mmV" role="group" aria-label="Money view"><button data-mmv="day">Daily</button><button data-mmv="cal">Calendar</button><button data-mmv="stat">Stats</button><button data-mmv="bud">Budget</button></div>
@@ -166,22 +170,9 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 .list>button{width:100%;border:0;background:none;text-align:left;padding:0 14px;font:400 15px var(--mono)}.list>button:hover,#newList:hover{background:var(--lime)}
 #newList{margin-top:20px}
 </style>
-<section class="band white" id="focus"><h2>My focus for 2027</h2>
+<section class="band white" id="focus" data-page="focus"><h2>My focus for 2027</h2>
 <p>Tap any line to rewrite it. Tick it when it's done. <span id="fNote">Loading your lists…</span></p>
 <div id="lists"></div><button class="btn" id="newList" disabled>Add a list</button></section>
-
-<style>
-.cli{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 48px;align-items:center;background:var(--red);color:var(--night)}
-.term{background:var(--night);color:#fff;padding:18px;font:15px/1.6 var(--mono)}
-#out{height:190px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
-.term form{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
-.term input{flex:1;height:44px;border:0;background:none;font-size:16px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.chips button{border:1px solid var(--night);background:none;font:400 14px var(--mono);padding:0 12px}.chips button:hover{background:var(--night);color:#fff}
-@media(max-width:760px){.cli{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="band cli"><div><h2>Log it from the console</h2><p>Every goal has a key. Increment it, read it, or list them all.</p>
-<div class="chips" id="chips"></div></div>
-<div class="term"><div id="out" role="log" tabindex="0" aria-label="Console output"></div><form id="cmdF"><label for="cmd">2027&gt;</label><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="INCR health:move"></form></div></section>
 
 <style>
 .road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:32px;border:1px solid var(--line)}
@@ -193,7 +184,20 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 @media(max-width:520px){.road{grid-template-columns:minmax(0,1fr)}.road>div+div{border-left:0;border-top:1px solid var(--line)}}
 .road .yr{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.yr ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 24px}
 </style>
-<section class="band" id="roadmap"><h2>What has to land each quarter</h2><p>One-off goals finish early. Habits run all year, so they sit in their own row underneath. Tap a goal to edit it.</p><div class="road" id="road"></div></section>
+<section class="band" id="roadmap" data-page="roadmap"><h2>What has to land each quarter</h2><p>One-off goals finish early. Habits run all year, so they sit in their own row underneath. Tap a goal to edit it.</p><div class="road" id="road"></div></section>
+
+<style>
+.cli{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 48px;align-items:center;background:var(--red);color:var(--night)}
+.term{background:var(--night);color:#fff;padding:18px;font:15px/1.6 var(--mono)}
+#out{height:190px;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.term form{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.term input{flex:1;height:44px;border:0;background:none;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.chips button{border:1px solid var(--night);background:none;font:400 14px var(--mono);padding:0 12px}.chips button:hover{background:var(--night);color:#fff}
+@media(max-width:760px){.cli{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band cli" data-page="roadmap"><div><h2>Log it from the console</h2><p>Every goal has a key. Increment it, read it, or list them all.</p>
+<div class="chips" id="chips"></div></div>
+<div class="term"><div id="out" role="log" tabindex="0" aria-label="Console output"></div><form id="cmdF"><label for="cmd">2027&gt;</label><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="INCR health:move"></form></div></section>
 
 <style>
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;margin-top:32px;background:var(--night);border:1px solid var(--night)}
@@ -202,18 +206,18 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 .days button:hover{background:#eef3f5}.days button[aria-pressed=true]{background:var(--lime)}.days .today b{background:var(--red);padding:0 6px}
 @media(max-width:900px){.days{grid-template-columns:minmax(0,1fr)}.days button{min-height:56px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px}}
 </style>
-<section class="band white" id="week"><h2>One anchor a day keeps it moving</h2><p>Tap a day when it's done. The board clears itself every Monday.</p><div class="days" id="days"></div></section>
+<section class="band white" id="week" data-page="home"><h2>One anchor a day keeps it moving</h2><p>Tap a day when it's done. The board clears itself every Monday.</p><div class="days" id="days"></div></section>
 
 <style>
 footer{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-block:28px!important;color:var(--fog)}
 </style>
-<footer class="band"><span>Plan 2027. <span id="sync">Loading saved progress…</span></span><a class="btn" href="#calendar" style="color:#fff">Back to calendar</a></footer>
+<footer class="band"><span>Plan 2027. <span id="sync">Loading saved progress…</span></span></footer>
 
 <style>
 .dock{display:none}
-@media(max-width:760px){.dock{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--night);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}.dock a{display:grid;place-items:center;min-height:52px;color:#fff;text-decoration:none;font:400 13px var(--mono)}.dock a+a{border-left:1px solid var(--line)}.dock a:active{background:var(--red);color:var(--night)}body{padding-bottom:calc(53px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}}
+@media(max-width:760px){.dock{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--night);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}.dock a{display:grid;place-items:center;min-height:52px;color:#fff;text-decoration:none;font:500 13px "Space Grotesk",system-ui,sans-serif}.dock a[aria-current]{background:var(--lime);color:var(--night)}.dock a:active{background:var(--red);color:var(--night)}body{padding-bottom:calc(53px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}}
 </style>
-<div class="dock" role="navigation" aria-label="Sections"><a href="#journal">Journal</a><a href="#calendar">Calendar</a><a href="#money">Money</a><a href="#focus">Focus</a><a href="#roadmap">Roadmap</a></div>
+<div class="dock" role="navigation" aria-label="Sections"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#calendar">Calendar</a><a href="#money">Money</a><a href="#focus">Focus</a><a href="#roadmap">Roadmap</a></div>
 <style>
 dialog{width:min(520px,calc(100vw - 32px));border:0;padding:24px;background:#fff;color:var(--night);color-scheme:light}dialog::backdrop{background:#04101799}
 dialog h2{font-size:28px}dialog label{display:block;margin-top:14px;font-weight:500}
@@ -368,7 +372,7 @@ const jEnd=k=>k[0]=='y'?k.slice(2)+'-12-31~':k[0]=='m'?k.slice(2)+'-31~':k.slice
 const jKeys=()=>Object.keys(Jn).filter(wrote).sort((a,b)=>jEnd(b).localeCompare(jEnd(a)));
 function drawAll(){const q=$('jq').value.trim().toLowerCase(),ks=jKeys().filter(k=>!q||(jTitle(k)+' '+jText(Jn[k])).toLowerCase().includes(q));
   $('jl').innerHTML=ks.slice(0,jMax).map(k=>`<button class="en" id="en-${esc(k)}" data-en="${esc(k)}"><b>${esc(jTitle(k))}${Jn[k].mood?', '+MOOD[Jn[k].mood-1]?.toLowerCase():''}</b><span>${esc(peek(Jn[k]))}</span></button>`).join('')+(ks.length>jMax?'<button class="btn" data-more="1" style="margin-top:16px">Show more</button>':'')||`<p style="margin-top:20px">${q?'Nothing matches that search.':'Nothing written yet. Start with today.'}</p>`}
-function jGo(t,k){jt=t;jday=k;drawJ();$('journal').scrollIntoView()}
+function jGo(t,k){jt=t;jday=k;drawJ();go('journal')}
 $('journal').addEventListener('input',e=>{const x=e.target.dataset.jx;if(x){const k=jKey();saveJ(k,{...jDoc(k),[x]:e.target.value})}else if(e.target.id=='jq'){jMax=40;drawAll()}});
 $('journal').addEventListener('focusout',e=>{if(e.target.dataset.jx)setTimeout(()=>{drawJ();drawCal()},150)});
 $('nF').onsubmit=e=>{e.preventDefault();const t=$('nI').value.trim();if(!t)return;if(jmode=='load')return toast('Your journal is still loading. Try again in a moment.');const k=jKey(),o=jDoc(k);
@@ -436,7 +440,7 @@ $('dD').onclick=()=>{const g=goals().find(g=>g.id==editing);$('dlg').close();if(
 $('tU').onclick=()=>{$('toast').hidden=true;undo?.()};
 $('addTop').onclick=()=>openDlg({s:'career'});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.jm){mView='day';mMon=sel.slice(0,7);drawM();return $('money').scrollIntoView()}
+  if(d.jm){mView='day';mMon=sel.slice(0,7);drawM();return go('money')}
   if(d.jt||d.jd||d.jn||d.mood||d.nx||d.more||d.en||d.jo)return jClick(d);
   if(d.nav||d.day||d.anchor||d.tick||d.rm)return calClick(d);
   if(d.e){const g=goals().find(g=>g.id==d.e);g&&openDlg(g)}
@@ -510,7 +514,7 @@ const row1=e=>`<button data-mme="${esc(e.id)}"><i>${icon(e.c)}</i><em>${esc(e.n|
 function days(a){const g=new Map();for(const e of a.sort((x,y)=>y.d.localeCompare(x.d)||y.id.localeCompare(x.id)))g.set(e.d,[...(g.get(e.d)||[]),e]);
   return [...g].map(([d,l])=>{const i=sum(l,'i'),x=sum(l,'e'),D=at(d);return `<article class="md"><header><b>${d.slice(8)}</b><span>${DF({weekday:'short'}).format(D)}${mQ?' '+DF({month:'short',year:'numeric'}).format(D):''}</span>${i?`<span class="in">+${baht(i)}</span>`:''}${x?`<span class="ex">${baht(x)}</span>`:''}</header>${l.map(row1).join('')}</article>`}).join('')}
 function drawM(){const all=ents(),a=all.filter(e=>e.d.slice(0,7)==mMon),I=sum(a,'i'),E=sum(a,'e'),f=document.activeElement?.id,now=dk(new Date());
-  $('mmH').textContent=DF({month:'long',year:'numeric'}).format(at(mMon+'-01'));$('mmI').textContent=baht(I);$('mmE').textContent=baht(E);$('mmL').textContent=baht(I-E);$('mmT').disabled=mMon==now.slice(0,7);
+  $('mmH').textContent=DF({month:'short',year:'numeric'}).format(at(mMon+'-01'));$('mmI').textContent=baht(I);$('mmE').textContent=baht(E);$('mmL').textContent=baht(I-E);$('mmT').disabled=mMon==now.slice(0,7);
   $('mmV').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mmv==mView));
   const B=$('mmB');
   if(mView=='day'){if(!$('mmQ'))B.innerHTML='<input id="mmQ" type="search" placeholder="Search all entries" aria-label="Search all entries"><div id="mmR"></div>';
@@ -574,7 +578,16 @@ async function connect(){const slow=setTimeout(()=>{if(mode=='load')$('sync').te
     St[col]=m;if(!q.metadata?.fromCache)got.add(col);if(col=='reviews')drawJ();
     if(mode=='load'&&got.size==Object.keys(St).length){mode='db';clearTimeout(slow);$('sync').textContent='Saved to your account.'}
     draw()},()=>{$('sync').textContent="Saved progress couldn't load. Reload to try again."})}
-function start(s){if(s){if(s.jt)jt=s.jt;if(s.jday)jday=s.jday;$('nI').value=s.nt||'';if(s.sel){sel=s.sel;cm=s.cm;$('pT').value=s.pt||'';$('pS').value=s.ps}}draw();drawJ();drawM();connect();
+// ---- pages
+const PAGES={home:'Plan 2027',journal:'Journal',calendar:'Calendar',money:'Money',focus:'My focus',roadmap:'Roadmap'};
+function showPage(){const h=location.hash.slice(1),p=Object.hasOwn(PAGES,h)?h:'home';document.documentElement.dataset.p=p;
+  document.title=p=='home'?PAGES.home:PAGES[p]+' | Plan 2027';$('addTop').hidden=p!='home'&&p!='roadmap';
+  document.querySelectorAll('nav a,.dock a').forEach(a=>a.hash=='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(p=='focus')$('lists').querySelectorAll('textarea').forEach(fit); // a hidden box has no height to measure
+  if(p=='roadmap')$('out').scrollTop=1e6;scrollTo({top:0,behavior:'instant'})}
+const go=p=>{if(location.hash=='#'+p)showPage();else location.hash=p};
+addEventListener('hashchange',showPage);
+function start(s){showPage();if(s){if(s.jt)jt=s.jt;if(s.jday)jday=s.jday;$('nI').value=s.nt||'';if(s.sel){sel=s.sel;cm=s.cm;$('pT').value=s.pt||'';$('pS').value=s.ps}}draw();drawJ();drawM();connect();
   if(s?.dlg){const t=setInterval(()=>{if(mode=='load')return;clearInterval(t);openDlg(s.dlg)},300)}}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({jt,jday,nt:$('nI').value,cm,sel,pt:$('pT').value,ps:$('pS').value,dlg:$('dlg').open?{id:editing,t:$('fT').value,s:$('fS').value,q:+$('fQ').value,n:+$('fN').value,u:$('fU').value}:null}));
