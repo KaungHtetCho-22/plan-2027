@@ -166,7 +166,7 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 <div class="mmh"><h3 id="mmH" aria-live="polite"></h3><button class="btn" data-mmn="-1" id="mmP" aria-label="Previous month">&lt;</button><button class="btn" data-mmn="0" id="mmT">This month</button><button class="btn" data-mmn="1" id="mmX" aria-label="Next month">&gt;</button></div>
 <div class="mms"><div><span>Income</span><b class="in" id="mmI"></b></div><div><span>Spent</span><b class="ex" id="mmE"></b></div><div><span>Left</span><b id="mmL"></b></div></div>
 <div class="mmt" id="mmV" role="group" aria-label="Money view"><button data-mmv="day">Daily</button><button data-mmv="cal">Calendar</button><button data-mmv="stat">Stats</button><button data-mmv="bud">Budget</button></div>
-<div id="mmB"></div><button class="btn hot" id="mmAdd">+ Add entry</button><p id="mmN" role="status">Loading your entries…</p></section>
+<div id="mmB"></div><button class="btn hot" id="mmAdd">+ Add entry</button><p id="mmN" role="status">Loading your entries…</p><button class="btn" id="mmX2" style="margin-top:12px" hidden>Export to Excel</button></section>
 <style>
 #sD{padding:0;max-height:calc(100dvh - 24px);overflow:auto}#sD header{display:flex;align-items:center;gap:14px;padding:20px 24px;background:var(--c);border-bottom:1px solid var(--night)}#sD header h2{flex:1}#sD header b{font:400 34px var(--mono)}#sD>p{padding:14px 24px 0;color:#555}
 .sg{padding:16px 24px;border-bottom:1px solid #ddd}.sg h3{font-size:17px;font-weight:500;line-height:1.35}.sg .bar{height:10px;background:#e5e5e5;margin-top:10px}.sg .bar i{display:block;height:100%;transition:width .4s cubic-bezier(.2,.8,.3,1);background:var(--night)}
@@ -695,7 +695,14 @@ $('money').addEventListener('click',e=>{const d=e.target.closest('button')?.data
 $('money').addEventListener('input',e=>{if(e.target.id=='mmQ'){mQ=e.target.value.trim();drawM()}});
 $('money').addEventListener('change',e=>{const c=e.target.dataset.mmb;if(!c)return;if(mmode=='load')return;const t=e.target.value.trim(),v=t?cents(t):0;if(Number.isNaN(v))return toast('Use a plain number, like 3000.');
   const n={...cfg()};if(c=='*save')n.save=v;else{n.bud={...n.bud,[c]:v};if(!v)delete n.bud[c]}saveM('cfg',n)});
-function mReady(m,t){mmode=m;$('mmN').textContent=t;drawM();drawCal()}
+// one CSV file with every entry; it opens in Excel, Numbers and Google Sheets
+$('mmX2').onclick=async()=>{const l=ents().sort((a,b)=>a.d.localeCompare(b.d)||a.id.localeCompare(b.id));if(!l.length)return toast('Nothing to export yet. Add an entry first.');
+  const q=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\r\n]/.test(v)?'"'+v.replaceAll('"','""')+'"':v};
+  const csv='\ufeff'+[['Date','Account','Category','Note','Income/Expense','Amount (THB)'],...l.map(e=>[e.d,e.ac||'Bank',e.c,e.n,e.k=='i'?'Income':'Expense',(e.a/100).toFixed(2)])].map(x=>x.map(q).join(',')).join('\r\n');
+  const name='money-'+dk(new Date())+'.csv',file=new File([csv],name,{type:'text/csv'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name=='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast(l.length+(l.length==1?' entry':' entries')+' exported')};
+function mReady(m,t){$('mmX2').hidden=false;mmode=m;$('mmN').textContent=t;drawM();drawCal()}
 function connectM(){if(fmode=='local'){try{M=JSON.parse(localStorage.getItem('plan2027money')||'{}')}catch{}return mReady('local','Your entries stay in this browser.')}
   mbase=fbase+'/lists/money/';db.collection(mbase.slice(0,-1)).onSnapshot(q=>{const m={};q.docs.forEach(d=>m[d.id]=d.data());for(const p in pend)if(p.startsWith(mbase))m[p.slice(mbase.length)]=pend[p];M=m;
     if(mmode=='load'){if(q.metadata?.fromCache)return;mReady('db','Private to your account.')}else{drawM();drawCal()}},()=>{$('mmN').textContent="Your entries couldn't load. Reload to try again."})}
