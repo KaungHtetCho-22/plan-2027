@@ -28,6 +28,20 @@ button{cursor:pointer;min-height:44px}
 [data-p=home] [data-page]:not([data-page=home]),[data-p=journal] [data-page]:not([data-page=journal]),[data-p=calendar] [data-page]:not([data-page=calendar]),[data-p=money] [data-page]:not([data-page=money]),[data-p=focus] [data-page]:not([data-page=focus]),[data-p=roadmap] [data-page]:not([data-page=roadmap]){display:none!important}
 section[data-page]:not(.stats):not(.cli):not(#week){min-height:calc(100dvh - 63px)}
 nav [aria-current]{color:var(--lime)!important}
+/* motion: transforms and opacity only; the reduced-motion rule above turns it all off */
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes drop{0%{opacity:0;transform:translateY(-150px)}60%{opacity:1;transform:translateY(9px)}80%{transform:translateY(-4px)}}
+@keyframes bob{to{transform:translateY(-7px)}}
+@keyframes hop{35%{transform:translateY(-34px)}70%{transform:translateY(5px)}}
+@keyframes grow{from{transform:scaleX(0)}}@keyframes growy{from{transform:scaleY(0)}}
+@keyframes sheet{from{opacity:0;transform:translateY(40px)}}
+[data-page]>*{animation:up .45s cubic-bezier(.2,.8,.3,1) backwards}[data-page]>:nth-child(2){animation-delay:.05s}[data-page]>:nth-child(3){animation-delay:.1s}[data-page]>:nth-child(n+4){animation-delay:.15s}
+#blocks{overflow:visible;animation:none}#blocks [data-s]{cursor:pointer}#blocks [data-s]:focus-visible{outline:none}#blocks [data-s]:focus-visible .top,#blocks [data-s]:hover .top{fill:#fff}
+#blocks.go .d{animation:drop .75s calc(var(--i)*85ms) backwards}#blocks .d.hop{animation:hop .6s}
+#blocks .f{animation:bob 2.6s calc(1s + var(--i)*260ms) ease-in-out infinite alternate}
+.mbar i,.sg .bar i{transform-origin:left;animation:grow .6s cubic-bezier(.2,.8,.3,1)}.mtr .c i{transform-origin:bottom;animation:growy .6s cubic-bezier(.2,.8,.3,1)}
+.btn,.dock a,.step button,.ck i{transition:transform .12s}.btn:active,.step button:active,.ck:active i{transform:scale(.94)}
+dialog[open]{animation:sheet .3s cubic-bezier(.2,.8,.3,1)}#toast{animation:sheet .3s}
 </style><script>{const P=['home', 'journal', 'calendar', 'money', 'focus', 'roadmap'];document.documentElement.dataset.p=P.includes(location.hash.slice(1))?location.hash.slice(1):'home'}</script></head><body>
 
 <style>
@@ -51,9 +65,9 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 </style>
 <header class="band hero" data-page="home"><div>
 <h1>A year to plan, live and write down</h1>
-<p>Your resolutions, calendar and journal in one place. Every block rises as you log progress.</p>
+<p>Your resolutions, calendar and journal in one place. Tap a block to log progress and watch it rise.</p>
 <div class="acts"><a class="btn hot" href="#journal">Write today</a><a class="btn" href="#money">Log money</a></div></div>
-<svg id="blocks" viewBox="0 0 600 430" role="img" aria-label="Eight blocks, one per life sector, rising with progress"></svg></header>
+<svg id="blocks" viewBox="0 0 600 430" role="group" aria-label="Eight life sectors. Choose one to log progress"></svg></header>
 <section class="band stats" data-page="home" aria-label="Year so far">
 <div><strong id="sPct">0%</strong><span>of the plan complete</span></div>
 <div><strong id="sDone">0</strong><span>goals finished</span></div>
@@ -147,6 +161,14 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 <div class="mms"><div><span>Income</span><b class="in" id="mmI"></b></div><div><span>Spent</span><b class="ex" id="mmE"></b></div><div><span>Left</span><b id="mmL"></b></div></div>
 <div class="mmt" id="mmV" role="group" aria-label="Money view"><button data-mmv="day">Daily</button><button data-mmv="cal">Calendar</button><button data-mmv="stat">Stats</button><button data-mmv="bud">Budget</button></div>
 <div id="mmB"></div><button class="btn hot" id="mmAdd">+ Add entry</button><p id="mmN" role="status">Loading your entries…</p></section>
+<style>
+#sD{padding:0;max-height:calc(100dvh - 24px);overflow:auto}#sD header{display:flex;align-items:center;gap:14px;padding:20px 24px;background:var(--c);border-bottom:1px solid var(--night)}#sD header h2{flex:1}#sD header b{font:400 34px var(--mono)}#sD>p{padding:14px 24px 0;color:#43565f}
+.sg{padding:16px 24px;border-bottom:1px solid #c3ced3}.sg h3{font-size:17px;font-weight:500;line-height:1.35}.sg .bar{height:10px;background:#dbe2e5;margin-top:10px}.sg .bar i{display:block;height:100%;transition:width .4s cubic-bezier(.2,.8,.3,1);background:var(--night)}
+.sg div.l{display:flex;align-items:center;gap:12px;margin-top:12px}.sg .ed{border:0;background:none;padding:0;font:400 15px var(--mono);text-decoration:underline;margin-right:auto}
+.step{display:flex;border:1px solid var(--night)}.step button{width:52px;border:0;background:#fff;font:700 20px var(--mono)}.step span{display:grid;place-items:center;min-width:80px;padding:0 8px;font:400 16px var(--mono);border-inline:1px solid var(--night)}.step .plus{background:var(--red)}.step .one{width:auto;padding:0 18px;font-size:15px}.step .one[aria-pressed=true]{background:var(--night);color:#fff}.step button:disabled{opacity:.35;cursor:default}
+#sD .acts{margin:0;padding:20px 24px}@media(max-width:600px){#sD header,.sg,#sD .acts{padding-inline:16px}#sD>p{padding-inline:16px}}
+</style>
+<dialog id="sD" aria-labelledby="sH"><header><h2 id="sH"></h2><b id="sP"></b></header><p id="sW"></p><div id="sG"></div><div class="acts"><button class="btn hot" id="sX">Done</button><button class="btn" id="sA">Add a goal</button></div></dialog>
 <dialog id="mmD" aria-labelledby="mmDT"><form id="mmF"><h2 id="mmDT">Add entry</h2>
 <div class="k" style="margin-top:14px" role="group" aria-label="Type"><button type="button" data-mmk="e">Expense</button><button type="button" data-mmk="i">Income</button></div>
 <label for="mmA">Amount (฿)<input id="mmA" inputmode="decimal" autocomplete="off" required placeholder="0"></label>
@@ -215,7 +237,7 @@ footer{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:s
 
 <style>
 .dock{display:none}
-@media(max-width:760px){.dock{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--night);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}.dock a{display:grid;place-items:center;min-height:52px;color:#fff;text-decoration:none;font:500 13px "Space Grotesk",system-ui,sans-serif}.dock a[aria-current]{background:var(--lime);color:var(--night)}.dock a:active{background:var(--red);color:var(--night)}body{padding-bottom:calc(53px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}}
+@media(max-width:760px){.dock{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--night);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}.dock a{display:grid;place-items:center;min-height:52px;color:#fff;text-decoration:none;font:500 13px "Space Grotesk",system-ui,sans-serif}.dock::before{content:"";position:absolute;top:0;left:0;width:calc(100%/6);height:52px;background:var(--lime);transform:translateX(calc(var(--k,0)*100%));transition:transform .32s cubic-bezier(.3,1.2,.4,1)}.dock a{position:relative;transition:color .2s}.dock a[aria-current]{color:var(--night)}body{padding-bottom:calc(53px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}}
 </style>
 <div class="dock" role="navigation" aria-label="Sections"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#calendar">Calendar</a><a href="#money">Money</a><a href="#focus">Focus</a><a href="#roadmap">Roadmap</a></div>
 <style>
@@ -318,14 +340,14 @@ function blocks(gs){const u=100,c=.866*u,s=.5*u,P=(x,y,z)=>[(214+(x-y)*c).toFixe
   const poly=(a,f,x='')=>`<polygon points="${a.join(' ')}" fill="${f}" ${x}/>`,H=92;let o='';
   for(let x=0;x<4;x++)for(let y=0;y<2;y++){const S=SEC[y*4+x],p=avg(gs.filter(g=>g.s==S.id)),h=16+p*(H-16),a=x+.05,b=x+.95,d=y+.05,e=y+.95;
     const [tx,ty]=P(x+.5,y+.5,h).split(',');
-    o+=`<g data-s="${S.id}"><title>${S.name}: ${Math.round(p*100)}%</title>`
+    o+=`<g data-s="${S.id}" id="bk-${S.id}" tabindex="0" role="button" aria-label="${S.name}: ${Math.round(p*100)}%. Open" style="--i:${x+y*2}">`
     +poly([P(a,d,H),P(b,d,H),P(b,e,H),P(a,e,H)],'none','stroke="#3d5b69" stroke-dasharray="4 5"')
     +[[a,e],[b,d]].map(q=>`<path d="M${P(...q,0)}L${P(...q,H)}" stroke="#3d5b69" stroke-dasharray="4 5"/>`).join('')
-    +poly([P(a,e,h),P(b,e,h),P(b,e,0),P(a,e,0)],S.col)+poly([P(a,e,h),P(b,e,h),P(b,e,0),P(a,e,0)],'#091a23','opacity=".35"')
+    +'<g class="d"><g class="f">'+poly([P(a,e,h),P(b,e,h),P(b,e,0),P(a,e,0)],S.col)+poly([P(a,e,h),P(b,e,h),P(b,e,0),P(a,e,0)],'#091a23','opacity=".35"')
     +poly([P(b,d,h),P(b,e,h),P(b,e,0),P(b,d,0)],S.col)+poly([P(b,d,h),P(b,e,h),P(b,e,0),P(b,d,0)],'#091a23','opacity=".6"')
     +poly([P(a,d,h),P(b,d,h),P(b,e,h),P(a,e,h)],S.col,'class="top"')
-    +`<text transform="matrix(.866 .5 -.866 .5 ${tx} ${ty})" y="-3">${S.short}</text><text transform="matrix(.866 .5 -.866 .5 ${tx} ${ty})" y="19">${Math.round(p*100)}%</text></g>`}
-  $('blocks').innerHTML=o}
+    +`<text transform="matrix(.866 .5 -.866 .5 ${tx} ${ty})" y="-3">${S.short}</text><text transform="matrix(.866 .5 -.866 .5 ${tx} ${ty})" y="19">${Math.round(p*100)}%</text></g></g></g>`}
+  if(blocks.was!=o)$('blocks').innerHTML=blocks.was=o}
 function draw(){const gs=goals(),f=document.activeElement?.id;blocks(gs);
   $('sPct').textContent=Math.round(avg(gs)*100)+'%';$('sDone').textContent=gs.filter(g=>g.v>=g.n).length+'/'+gs.length;$('sBehind').textContent=gs.filter(behind).length;
   const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),pre=t<T0;
@@ -334,7 +356,7 @@ function draw(){const gs=goals(),f=document.activeElement?.id;blocks(gs);
   $('road').innerHTML=[1,2,3,4].map(q=>{const m=gs.filter(g=>g.q==q&&!yr(g));return `<div class="${q==nq?'now':''}"><h3>Q${q}, ${['January to March','April to June','July to September','October to December'][q-1]}</h3><p>${focus[q-1]}</p><ul>${m.map(li).join('')||'<li>Nothing due</li>'}</ul></div>`}).join('')+`<div class="yr"><h3>All year</h3><p>Counted every week or month</p><ul>${gs.filter(yr).map(li).join('')}</ul></div>`;
   const w=St.weeks[weekKey()]||{},td=(n.getDay()+6)%7;
   $('days').innerHTML=WEEK.map(([d,t],i)=>`<button id="d-${i}" data-d="${i}" class="${i==td?'today':''}" aria-pressed="${!!w['d'+i]}"><b>${d}</b><span>${t}</span><em>${w['d'+i]?'Done':'Open'}</em></button>`).join('');
-  drawCal();if(f&&document.activeElement?.id!=f)$(f)?.focus({preventScroll:true})}
+  drawCal();if($('sD').open)drawSec();if(f&&document.activeElement?.id!=f)$(f)?.focus({preventScroll:true})}
 
 // ---- journal: private per person at data/users/<id>/lists/journal/<key>
 // keys: d-2027-01-05, w-<monday>, m-2027-01, y-2027
@@ -429,6 +451,24 @@ function calClick(d){
   if(d.anchor){const D=at(sel),w=weekKey(D),i='d'+(D.getDay()+6)%7,o={...St.weeks[w]};o[i]=!o[i];save('weeks',w,o);return draw()}
   if(d.tick)return setItems(k,it.map((x,i)=>i==d.tick?{...x,done:!x.done}:x));
   if(d.rm){const x=it[d.rm];setItems(k,it.filter((_,i)=>i!=d.rm));toast('Removed: '+x.t,()=>setItems(k,[...(St.days[k]?.items||[]),x]))}}
+
+// ---- sector panel, opened from a block on Home
+let sec=null;
+function openSec(id){sec=id;$('sG').innerHTML='';drawSec();$('sD').showModal()}
+function drawSec(){const S=SEC.find(x=>x.id==sec);if(!S)return;const m=goals().filter(g=>g.s==sec),f=document.activeElement?.id;
+  $('sD').style.setProperty('--c',S.col);$('sH').textContent=S.name;$('sP').textContent=Math.round(avg(m)*100)+'%';$('sW').textContent=S.why;
+  const h=m.map(g=>{const id=esc(g.id),t=esc(g.t),fin=g.v>=g.n;return `<div class="sg"><h3>${t}</h3><div class="bar"><i style="width:${part(g)*100}%"></i></div><div class="l"><button class="ed" data-se="${id}" aria-label="Edit: ${t}">Edit</button><div class="step">${g.n==1
+    ?`<button class="one plus" id="so-${id}" data-sb="${g.v?-1:1}" data-sg="${id}" aria-pressed="${!!g.v}">${g.v?'Undo':'Mark done'}</button>`
+    :`<button id="sm-${id}" data-sb="-1" data-sg="${id}" aria-label="Take one off: ${t}" ${g.v?'':'disabled'}>−</button><span>${esc(g.v)}/${esc(g.n)}</span><button class="plus" id="sp-${id}" data-sb="1" data-sg="${id}" aria-label="Add one: ${t}" ${fin?'disabled':''}>+</button>`}</div></div></div>`}).join('')||'<p style="padding:16px 24px">No goals here yet.</p>';
+  // keep the bars that are already there, so only the changed one moves
+  const T=document.createElement('div');T.innerHTML=h;const o=[...$('sG').querySelectorAll('.sg')],n=[...T.querySelectorAll('.sg')];
+  if(!o.length||o.length!=n.length)$('sG').innerHTML=h;else o.forEach((x,i)=>{x.querySelector('h3').textContent=n[i].querySelector('h3').textContent;x.querySelector('.bar i').style.width=n[i].querySelector('.bar i').style.width;x.querySelector('.l').replaceWith(n[i].querySelector('.l'))});
+  if(f&&document.activeElement?.id!=f&&$(f)&&!$(f).disabled)$(f).focus({preventScroll:true})}
+$('blocks').addEventListener('click',e=>{const g=e.target.closest('[data-s]');if(g)openSec(g.dataset.s)});
+$('blocks').addEventListener('keydown',e=>{const g=e.target.closest('[data-s]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();openSec(g.dataset.s)}});
+$('sX').onclick=()=>$('sD').close();$('sA').onclick=()=>{$('sD').close();openDlg({s:sec})};
+$('sD').addEventListener('close',()=>{const d=$('bk-'+sec)?.querySelector('.d');if(d){$('blocks').classList.remove('go');d.classList.add('hop');setTimeout(()=>d.classList.remove('hop'),650)}});
+$('sD').addEventListener('click',e=>{if(e.target==$('sD')&&e.offsetY<0)return $('sD').close();const d=e.target.closest('button')?.dataset||{};if(d.sb)bump(d.sg,+d.sb);else if(d.se){const g=goals().find(g=>g.id==d.se);$('sD').close();if(g)openDlg(g)}});
 
 // ---- goal dialog
 $('fS').innerHTML=SEC.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
@@ -583,6 +623,8 @@ const PAGES={home:'Plan 2027',journal:'Journal',calendar:'Calendar',money:'Money
 function showPage(){const h=location.hash.slice(1),p=Object.hasOwn(PAGES,h)?h:'home';document.documentElement.dataset.p=p;
   document.title=p=='home'?PAGES.home:PAGES[p]+' | Plan 2027';$('addTop').hidden=p!='home'&&p!='roadmap';
   document.querySelectorAll('nav a,.dock a').forEach(a=>a.hash=='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.querySelector('.dock').style.setProperty('--k',Object.keys(PAGES).indexOf(p));
+  if(p=='home'){$('blocks').classList.add('go');clearTimeout(showPage.t);showPage.t=setTimeout(()=>$('blocks').classList.remove('go'),1700)}
   if(p=='focus')$('lists').querySelectorAll('textarea').forEach(fit); // a hidden box has no height to measure
   if(p=='roadmap')$('out').scrollTop=1e6;scrollTo({top:0,behavior:'instant'})}
 const go=p=>{if(location.hash=='#'+p)showPage();else location.hash=p};
