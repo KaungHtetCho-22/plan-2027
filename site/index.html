@@ -103,7 +103,8 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 <div class="jt" id="jt" role="group" aria-label="Journal view"><button data-jt="day">Day</button><button data-jt="week">Week</button><button data-jt="month">Month</button><button data-jt="year">Year</button><button data-jt="all">All</button></div>
 <div id="jP"><div class="jn"><h3 id="jH" aria-live="polite"></h3><button class="btn" id="jPrev" data-jn="-1" aria-label="Previous">&lt;</button><button class="btn" id="jNow" data-jn="0">Today</button><button class="btn" id="jNext" data-jn="1" aria-label="Next">&gt;</button></div>
 <div id="jw" role="group" aria-label="Days of this week"></div>
-<div class="jg" id="jg"><div id="jf"></div><div id="jd"><span class="jh" id="mL">How was the day?</span><div class="mood" id="jm" role="group" aria-labelledby="mL"></div>
+<div id="jmW"><span class="jh" id="mL">How was the day?</span><div class="mood" id="jm" role="group" aria-labelledby="mL"></div></div>
+<div class="jg" id="jg"><div id="jf"></div><div id="jd">
 <label class="jh" for="nI">Quick notes</label><form id="nF"><input id="nI" maxlength="500" placeholder="Idea, link, reminder"><button class="btn hot">Add</button></form><div id="nl"></div></div></div></div>
 <div id="jA" hidden><div class="jq"><input id="jq" type="search" placeholder="Search everything you wrote" aria-label="Search journal"><button class="btn" id="jC">Copy all as text</button></div><div id="jl"></div></div>
 <p id="jS" role="status">Loading your journal…</p></section>
@@ -316,6 +317,11 @@ nav{position:fixed;top:calc(8px + var(--t));right:14px;left:auto;min-height:0!im
 #menu{display:none;position:absolute;right:0;top:48px;width:min(240px,calc(100vw - 28px));margin:0;flex-direction:column;align-items:stretch;gap:0;background:#fff;border:1px solid #000;box-shadow:0 0 0 200vmax #0005;max-height:calc(100dvh - 82px - var(--t));overflow-y:auto}#menu.on{display:flex;animation:drop1 .18s}@keyframes drop1{from{opacity:0;transform:translateY(-8px)}}
 nav #menu a{padding:0 16px;min-height:48px;display:flex;align-items:center;color:#000;font-size:15px;border-bottom:1px solid #ddd}nav #menu a:last-child{border:0}nav #menu a[aria-current]{background:#000;color:#fff!important;box-shadow:none;font-weight:600}
 [data-page]>h2:first-child,.hero h1{padding-right:120px}[data-page]{min-height:0}section[data-page]:not(.stats):not(#show):not(#hH){min-height:calc(100dvh - 80px)}}
+#jmW{margin-top:20px;max-width:620px}#jmW .mood{margin-bottom:0}#jmW .mood button{min-height:48px}#jf textarea.big{min-height:54px;resize:none;overflow:hidden;transition:min-height .2s}#jf textarea.big.open{min-height:170px}
+/* ---- the + button on Home */
+#qB{position:fixed;right:max(16px,calc((100vw - 1200px)/2));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:6;width:58px;height:58px;padding:0;border:0;border-radius:50%;background:#000;color:#fff;box-shadow:0 0 0 3px #fff,0 4px 14px 2px #0004;display:none;place-items:center;transition:transform .2s}html[data-p=home] #qB{display:grid}#qB:active{transform:scale(.93)}#qB i{width:20px;height:20px;background:linear-gradient(#fff,#fff) center/100% 2.5px no-repeat,linear-gradient(#fff,#fff) center/2.5px 100% no-repeat;transition:transform .2s}#qB[aria-expanded=true] i{transform:rotate(45deg)}#qB:focus-visible,#qM button:focus-visible{outline:3px solid #000;outline-offset:4px}
+#qM{position:fixed;inset:0;z-index:5;background:#fffffff0;display:none;flex-direction:column;justify-content:flex-end;align-items:flex-end;gap:12px;padding:0 max(16px,calc((100vw - 1200px)/2)) calc(94px + env(safe-area-inset-bottom,0px))}#qM.on{display:flex}#qM button{display:flex;align-items:center;gap:14px;min-width:190px;min-height:54px;padding:0 20px;border:1px solid #000;background:#fff;color:#000;font-weight:600;font-size:16px;text-align:left}#qM button:hover{background:#000;color:#fff}@media(prefers-reduced-motion:no-preference){#qM.on button{animation:drop2 .2s backwards}#qM.on button:nth-child(2){animation-delay:.04s}#qM.on button:nth-child(1){animation-delay:.08s}}@keyframes drop2{from{opacity:0;transform:translateY(14px)}}
+html[data-p=home] footer{padding-bottom:96px}@media(max-width:760px){html[data-p=home] #toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}#qD textarea{display:block;width:100%;min-height:110px;margin-top:4px;padding:10px;border:1px solid #000;background:#fff;font:inherit;font-size:16px;line-height:1.5;resize:vertical}#qD [hidden]{display:none}
 /* ---- phone sizes, in one place */
 @media(max-width:600px){
 body{font-size:13.5px;line-height:1.5}input,select,textarea,#lists textarea,#jf textarea{font-size:14px}
@@ -332,6 +338,8 @@ nav{min-height:52px;padding-block:4px}nav b{font-size:15px}.btn,nav .btn{font-si
 .step span,.step .one{font-size:13.5px}dialog h2{font-size:17px}#mmA{font-size:20px;height:50px}#sD header{padding-block:14px}#sD header b{font-size:19px}.sg{padding-block:12px}.sg h3{font-size:14.5px}#gate h1{font-size:22px}}
 </style>
 <script>if(/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1)document.querySelector('meta[name=viewport]').content+=',maximum-scale=1'</script>
+<div id="qM" role="group" aria-label="Add something"><button data-q="e">Expense</button><button data-q="n">Note</button><button data-q="p">Plan</button></div><button id="qB" aria-label="Add something" aria-expanded="false" aria-controls="qM"><i></i></button>
+<dialog id="qD" aria-labelledby="qT"><form id="qF"><h2 id="qT"></h2><label for="qN" id="qNl">Note<textarea id="qN" maxlength="500" placeholder="Idea, link, reminder"></textarea></label><div id="qP"><label for="qW">What?<input id="qW" maxlength="100" placeholder="Dinner with a friend" autocomplete="off"></label><div class="two"><label for="qDa">Day<input id="qDa" type="date" min="2026-01-01" max="2028-12-31"></label><label for="qSec">Sector<select id="qSec"></select></label></div></div><p id="qE" role="alert" style="color:var(--red);margin-top:10px"></p><div class="acts"><button class="btn hot">Save</button><button class="btn" type="button" id="qC">Cancel</button></div></form></dialog>
 <script src="config.js"></script><script src="vendor/supabase.js"></script><script src="cloud.js"></script><script src="papers.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -460,13 +468,15 @@ const jSaved=()=>{$('jS').textContent='Saved at '+new Date().toLocaleTimeString(
 function saveJ(k,o){if(jmode=='load')return;Jn[k]=o;
   if(jmode=='local'){try{localStorage.setItem('plan2027journal',JSON.stringify(Jn))}catch{}return}
   $('jS').textContent='Saving…';const p=jbase+k;pend[p]=o;clearTimeout(tm[p]);tm[p]=setTimeout(()=>flush(p),600)}
+function fitJ(e){if(!e||!e.offsetParent)return;e.classList.toggle('open',!!e.value||document.activeElement==e||e.classList.contains('open'));const y=scrollY;e.style.height='0';e.style.height=e.scrollHeight+2+'px';if(scrollY!=y)scrollTo({top:y,behavior:'instant'})}
+$('jf').addEventListener('focusin',e=>{if(e.target.id=='j-text'){e.target.classList.add('open');fitJ(e.target)}});$('jf').addEventListener('input',e=>{if(e.target.id=='j-text')fitJ(e.target)});
 function drawJ(){const all=jt=='all',load=jmode=='load',f=document.activeElement?.id;
   $('jt').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.jt==jt));$('jP').hidden=all;$('jA').hidden=!all;
   if(all)return drawAll();
   const k=jKey(),o=jDoc(k),day=jt=='day';$('jH').textContent=jTitle(k);$('jNow').textContent={day:'Today',week:'This week',month:'This month',year:'This year'}[jt];$('jNow').disabled=k==jKey(jt,dk(new Date()));
-  $('jw').hidden=!day;$('jd').hidden=!day;$('jg').className=day?'jg':'jg solo';
+  $('jw').hidden=!day;$('jd').hidden=$('jmW').hidden=!day;$('jg').className=day?'jg':'jg solo';
   if(jShown!=k){$('jf').innerHTML=FLD[jt].map(([x,l,p])=>`<label for="j-${x}">${l}<textarea id="j-${x}" data-jx="${x}" class="${day?'big':''}" placeholder="${p}"></textarea></label>`).join('');jShown=k}
-  FLD[jt].forEach(([x])=>{const e=$('j-'+x);e.disabled=load;if(document.activeElement!=e&&e.value!=(o[x]||''))e.value=o[x]||''});
+  FLD[jt].forEach(([x])=>{const e=$('j-'+x);e.disabled=load;if(document.activeElement!=e&&e.value!=(o[x]||''))e.value=o[x]||'';if(day)fitJ(e)});
   if(day){const m=at(weekKey(at(jday)));
     $('jw').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(m.getFullYear(),m.getMonth(),m.getDate()+i),q=dk(d);return `<button id="jw${i}" data-jd="${q}" class="${wrote('d-'+q)?'has':''}" aria-pressed="${q==jday}" aria-label="${LONG.format(d)}${wrote('d-'+q)?', written':''}">${WEEK[i]}<b>${d.getDate()}</b></button>`}).join('');
     $('jm').innerHTML=MOOD.map((t,i)=>`<button id="jm${i}" data-mood="${i+1}" aria-pressed="${o.mood==i+1}" ${load?'disabled':''}>${t}</button>`).join('');
@@ -780,11 +790,25 @@ document.addEventListener('click',e=>{if(!e.target.closest('nav')||e.target.clos
 let lastY=0;addEventListener('scroll',()=>{const y=Math.max(0,scrollY);if(Math.abs(y-lastY)<8)return;document.querySelector('nav').classList.toggle('off',y>lastY&&y>60&&!$('menu').classList.contains('on'));lastY=y},{passive:true});
 function showPage(){document.querySelector('nav').classList.remove('off');lastY=0;const h=location.hash.slice(1),p=h.startsWith('paper-')?'papers':Object.hasOwn(PAGES,h)?h:'home',K=Object.keys(PAGES),to=K.indexOf(p),was=showPage.at??to;document.documentElement.style.setProperty('--dx',to>was?'36px':to<was?'-36px':'0px');showPage.at=to;document.documentElement.dataset.p=p;
   document.title=p=='home'?PAGES.home:PAGES[p]+' | Plan 2027';$('addTop').hidden=p!='home'&&p!='roadmap';
-  menu(false);document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  menu(false);quick(false);document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(p=='home'){drawPat();$('blocks').classList.add('go');clearTimeout(showPage.t);showPage.t=setTimeout(()=>$('blocks').classList.remove('go'),1700);reroll(['sPct','sDone','sBehind']);firstDay()}
+  if(p=='journal'){const e=$('j-text');if(e&&!e.value)e.classList.remove('open');fitJ(e)}
   if(p=='money')reroll(['mmI','mmE','mmL']);
   if(p=='focus')$('lists').querySelectorAll('textarea').forEach(fit); // a hidden box has no height to measure
   scrollTo({top:0,behavior:'instant'})}
+// ---- the + button on Home: expense, note or plan, without leaving the page
+let qk='n';$('qSec').innerHTML=$('pS').innerHTML;
+function quick(on){$('qM').classList.toggle('on',on);$('qB').setAttribute('aria-expanded',on);$('qB').setAttribute('aria-label',on?'Close':'Add something')}
+$('qB').onclick=()=>{const on=!$('qM').classList.contains('on');quick(on);if(on)$('qM').firstElementChild.focus({preventScroll:true})};
+$('qM').onclick=e=>{const q=e.target.closest('button')?.dataset.q;quick(false);if(!q)return;const now=dk(new Date());if(q=='e'){mMon=now.slice(0,7);return openM()}
+  if(q=='n'?jmode=='load':!ready())return q=='n'&&toast('Your journal is still loading. Try again in a moment.');
+  qk=q;$('qT').textContent=q=='n'?'Quick note':'Add a plan';$('qNl').hidden=q!='n';$('qP').hidden=q!='p';$('qN').value=$('qW').value=$('qE').textContent='';$('qDa').value=now;$('qD').showModal();$(q=='n'?'qN':'qW').focus()};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('qM').classList.contains('on')){quick(false);$('qB').focus()}});$('qC').onclick=()=>$('qD').close();$('qF').oninput=()=>$('qE').textContent='';
+$('qF').onsubmit=e=>{e.preventDefault();const now=dk(new Date());
+  if(qk=='n'){const t=$('qN').value.trim();if(!t){$('qE').textContent='Write something first.';return $('qN').focus()}const k='d-'+now,o=jDoc(k),n={t,at:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+    saveJ(k,{...o,notes:[...(o.notes||[]),n]});$('qD').close();drawJ();drawCal();return toast("Added to today's journal",()=>{const c=jDoc(k);saveJ(k,{...c,notes:(c.notes||[]).filter(x=>x!==n&&!(x.t==n.t&&x.at==n.at))});drawJ();drawCal()})}
+  const t=$('qW').value.trim(),d=$('qDa').value;if(!t){$('qE').textContent='Name the plan first.';return $('qW').focus()}if(!okDay(d)){$('qE').textContent='Pick a day between 2026 and 2028.';return $('qDa').focus()}
+  const old=St.days[d]?.items||[];setItems(d,[...old,{t,s:$('qSec').value,done:false}]);$('qD').close();toast('Planned for '+DF({weekday:'short',day:'numeric',month:'short'}).format(at(d)),()=>setItems(d,(St.days[d]?.items||[]).filter((x,i,a)=>i!=a.findLastIndex(y=>y.t==t))))};
 const go=p=>{if(location.hash=='#'+p)showPage();else location.hash=p};
 addEventListener('hashchange',showPage);
 function start(s){showPage();if(s){if(s.jt)jt=s.jt;if(s.jday)jday=s.jday;$('nI').value=s.nt||'';if(s.sel){sel=s.sel;cm=s.cm;$('pT').value=s.pt||'';$('pS').value=s.ps}}draw();drawJ();drawM();connect();
