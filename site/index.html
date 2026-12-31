@@ -309,16 +309,19 @@ nav{color:#fff}nav{border-color:#000}nav a:not(.btn):hover{color:#fff;text-decor
 @keyframes flash{from{background:#bfe5cc}}
 /* ---- phone: no bar, only a Menu button beside the page title. It slips away while you scroll down */
 @media(max-width:860px){
-nav{position:fixed;top:12px;right:14px;left:auto;min-height:0!important;padding:0!important;background:none;border:0;transition:transform .22s}nav.off{transform:translateY(-72px)}nav #addTop{display:none}
-#mB{display:flex;align-items:center;gap:8px;min-height:40px;border:1px solid #000;background:#fff;color:#000;padding:0 13px;font-size:14px;font-weight:600}#mB:focus-visible{outline-color:#000;outline-offset:2px}#mB i{width:15px;height:9px;border-block:2px solid;transition:height .2s}#mB[aria-expanded=true]{background:#000;color:#fff}#mB[aria-expanded=true] i{height:2px;border-bottom:0}
-#menu{display:none;position:absolute;right:0;top:46px;width:min(240px,calc(100vw - 28px));margin:0;flex-direction:column;align-items:stretch;gap:0;background:#fff;border:1px solid #000;box-shadow:0 0 0 200vmax #0005;max-height:calc(100dvh - 76px);overflow-y:auto}#menu.on{display:flex;animation:drop1 .18s}@keyframes drop1{from{opacity:0;transform:translateY(-8px)}}
+/* iPhones fade whatever sits just under the status bar, so everything starts a little lower there */
+:root{--t:0px}@supports (-webkit-touch-callout:none){:root{--t:28px}}
+nav{position:fixed;top:calc(8px + var(--t));right:14px;left:auto;min-height:0!important;padding:0!important;background:none;border:0;transition:transform .22s}nav.off{transform:translateY(calc(-76px - var(--t)))}nav #addTop{display:none}
+#mB{position:relative;z-index:1;display:flex;align-items:center;gap:8px;min-height:38px;border:0;border-radius:99px;background:#000;color:#fff;padding:0 17px;font-size:14px;font-weight:600;box-shadow:0 0 0 3px #fff,0 4px 14px 2px #0004}#mB:active{transform:scale(.95)}#mB:focus-visible{outline-color:#000;outline-offset:4px}#mB i{width:15px;height:9px;border-block:2px solid;transition:height .2s}#mB[aria-expanded=true]{background:#fff;color:#000;box-shadow:none}#mB[aria-expanded=true] i{height:2px;border-bottom:0}
+#menu{display:none;position:absolute;right:0;top:48px;width:min(240px,calc(100vw - 28px));margin:0;flex-direction:column;align-items:stretch;gap:0;background:#fff;border:1px solid #000;box-shadow:0 0 0 200vmax #0005;max-height:calc(100dvh - 82px - var(--t));overflow-y:auto}#menu.on{display:flex;animation:drop1 .18s}@keyframes drop1{from{opacity:0;transform:translateY(-8px)}}
 nav #menu a{padding:0 16px;min-height:48px;display:flex;align-items:center;color:#000;font-size:15px;border-bottom:1px solid #ddd}nav #menu a:last-child{border:0}nav #menu a[aria-current]{background:#000;color:#fff!important;box-shadow:none;font-weight:600}
-[data-page]>h2:first-child,.hero h1{padding-right:104px}[data-page]{min-height:0}section[data-page]:not(.stats):not(#show):not(#hH){min-height:calc(100dvh - 80px)}}
+[data-page]>h2:first-child,.hero h1{padding-right:120px}[data-page]{min-height:0}section[data-page]:not(.stats):not(#show):not(#hH){min-height:calc(100dvh - 80px)}}
 /* ---- phone sizes, in one place */
 @media(max-width:600px){
 body{font-size:13.5px;line-height:1.5}input,select,textarea,#lists textarea,#jf textarea{font-size:14px}
 .band{padding-block:22px}h1{font-size:22px}h2{font-size:19px}h2+p,.hero p{font-size:13.5px;margin-top:6px}.hero p{margin-bottom:14px}
 nav{min-height:52px;padding-block:4px}nav b{font-size:15px}.btn,nav .btn{font-size:13.5px;min-height:44px;padding-inline:14px}
+.hero,section[data-page]:not(.stats):not(#show):not(#hH){padding-top:calc(16px + var(--t,0px))}
 .stats div{padding-block:12px}.stats strong{font-size:19px}.stats span{font-size:13px}
 #lists{gap:12px;margin-top:14px}#lists header textarea{font-size:15px;font-weight:600}#lists textarea{padding-block:12px;line-height:1.45}.it button,.it .ck{min-height:44px}.it .ck i{width:20px;height:20px}.list>button,.list header span{font-size:13px}
 .pt span{font-size:13px}
