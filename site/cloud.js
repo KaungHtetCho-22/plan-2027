@@ -12,10 +12,10 @@
 
   // ---- small status line and sign-in screen
   document.head.insertAdjacentHTML("beforeend", `<style>
-  #pill{position:fixed;z-index:8;right:12px;top:74px;background:var(--lime);color:var(--night);border:1px solid var(--night);padding:6px 12px;font-size:14px;max-width:calc(100vw - 24px)}
-  #gate{position:fixed;inset:0;z-index:20;overflow:auto;background:var(--night);color:#fff;display:grid;place-items:center;padding:24px 16px}
-  #gate form{width:min(400px,100%)}#gate label{display:block;margin-top:18px}#gate input{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid var(--line);background:var(--deep)}
-  #gate .btn{width:100%;margin-top:24px}#gate p{margin-top:14px;color:var(--fog)}#gate #gE{color:#ff9a92}#pill[hidden],#gate[hidden]{display:none}</style>`);
+  #pill{position:fixed;z-index:8;right:12px;top:74px;background:#000;color:#fff;border:1px solid #fff;padding:6px 12px;font-size:14px;max-width:calc(100vw - 24px)}
+  #gate{position:fixed;inset:0;z-index:20;overflow:auto;background:#fff;color:#000;display:grid;place-items:center;padding:24px 16px}
+  #gate form{width:min(400px,100%)}#gate label{display:block;margin-top:18px}#gate input{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid #000;background:#fff}
+  #gate .btn{width:100%;margin-top:24px}#gate p{margin-top:14px;color:var(--fog)}#gate #gE{color:var(--red)}#pill[hidden],#gate[hidden]{display:none}</style>`);
   document.body.insertAdjacentHTML("beforeend", `<div id="pill" role="status" hidden></div>
   <div id="gate" hidden><form><h1>Plan 2027</h1><p>Sign in to open your plan and journal.</p>
   <label for="gM">Email<input id="gM" type="email" autocomplete="username" required></label>
