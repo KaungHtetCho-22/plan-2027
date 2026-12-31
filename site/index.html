@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Plan 2027</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#000000"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -55,7 +55,7 @@ nav{min-height:63px}nav [hidden]{display:none}nav b{font-size:19px;margin-right:
 nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):hover{color:var(--lime)}
 @media(max-width:760px){nav a:not(.btn){display:none}}
 </style>
-<nav><b><span class="wide">Plan 2027</span><span class="slim" id="pgN">Plan 2027</span></b><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#calendar">Calendar</a><a href="#money">Money</a><a href="#papers">Papers</a><a href="#focus">Focus</a><a href="#roadmap">Roadmap</a></div><button class="btn hot" id="addTop">Add goal</button><button id="mB" aria-expanded="false" aria-controls="menu"><i></i>Menu</button></nav>
+<nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#calendar">Calendar</a><a href="#money">Money</a><a href="#papers">Papers</a><a href="#focus">Focus</a><a href="#roadmap">Roadmap</a></div><button class="btn hot" id="addTop">Add goal</button><button id="mB" aria-expanded="false" aria-controls="menu"><i></i>Menu</button></nav>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 40px;align-items:center;padding-block:clamp(28px,4vw,56px)}
@@ -279,10 +279,7 @@ dialog input,dialog select{display:block;width:100%;height:46px;margin-top:4px;p
 <div id="toast" role="status" hidden><span id="tM"></span><button id="tU">Undo</button></div>
 
 <style>
-#menu{display:flex;align-items:center;gap:22px}.slim,#mB{display:none}
-@media(max-width:860px){.wide{display:none}.slim{display:inline}#mB{display:flex;align-items:center;gap:9px;border:1px solid #fff;background:#000;color:#fff;padding:0 13px;font-weight:600}#mB i{width:16px;height:10px;border-block:2px solid;position:relative;transition:height .2s}#mB[aria-expanded=true]{background:#fff;color:#000}#mB[aria-expanded=true] i{height:2px;border-bottom:0}
-nav{gap:10px}#menu{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:0;background:#000;border-top:1px solid #444;box-shadow:0 100vh 0 100vh #0006;clip-path:inset(0 0 -100vh 0);max-height:calc(100dvh - 60px);overflow-y:auto}#menu.on{display:flex;animation:drop1 .2s}@keyframes drop1{from{opacity:0;transform:translateY(-10px)}}
-nav #menu a{padding:0 18px;min-height:50px;display:flex;align-items:center;border-bottom:1px solid #333;font-size:15px}nav #menu a[aria-current]{background:#fff;color:#000!important;box-shadow:none;font-weight:600}}
+#menu{display:flex;align-items:center;gap:22px;margin-right:auto}#mB{display:none}
 /* ---- theme: everything on white, one meaning per colour */
 body{background:#fff;color:#000;color-scheme:light;font-size:15px;font-feature-settings:"tnum"}
 h1,h2{letter-spacing:-.015em;font-weight:600}h1{font-size:36px;line-height:1.15}h2,#tell h2{font-size:26px;line-height:1.2}h3,h4,.jn h3,.calbar h3,.mmh h3,.panel h3{font-weight:600}
@@ -309,6 +306,13 @@ nav{color:#fff}nav{border-color:#000}nav a:not(.btn):hover{color:#fff;text-decor
 .rc{background:#fff;border-color:#bbb}.rc header{background:none;color:#555;font-weight:400;padding-bottom:0}.rc header b{font-weight:600}.rc.late header b{color:var(--red)}.rc.ok header b{color:var(--green)}.rc .bar{background:#e5e5e5}.rc .bar i{background:var(--green)}.rc.late .bar i{background:var(--red)}.rc .bar em{background:#000}.rc h4{padding-top:6px}
 .lt{border-color:#bbb}.lt .ask,.pt{border-color:#ddd}#toast{background:#000;color:#fff;border-color:#fff;z-index:40}
 @keyframes flash{from{background:#bfe5cc}}
+/* ---- phone: no bar, only a Menu button beside the page title. It slips away while you scroll down */
+@media(max-width:860px){
+nav{position:fixed;top:12px;right:14px;left:auto;min-height:0!important;padding:0!important;background:none;border:0;transition:transform .22s}nav.off{transform:translateY(-72px)}nav #addTop{display:none}
+#mB{display:flex;align-items:center;gap:8px;min-height:40px;border:1px solid #000;background:#fff;color:#000;padding:0 13px;font-size:14px;font-weight:600}#mB:focus-visible{outline-color:#000;outline-offset:2px}#mB i{width:15px;height:9px;border-block:2px solid;transition:height .2s}#mB[aria-expanded=true]{background:#000;color:#fff}#mB[aria-expanded=true] i{height:2px;border-bottom:0}
+#menu{display:none;position:absolute;right:0;top:46px;width:min(240px,calc(100vw - 28px));margin:0;flex-direction:column;align-items:stretch;gap:0;background:#fff;border:1px solid #000;box-shadow:0 0 0 200vmax #0005;max-height:calc(100dvh - 76px);overflow-y:auto}#menu.on{display:flex;animation:drop1 .18s}@keyframes drop1{from{opacity:0;transform:translateY(-8px)}}
+nav #menu a{padding:0 16px;min-height:48px;display:flex;align-items:center;color:#000;font-size:15px;border-bottom:1px solid #ddd}nav #menu a:last-child{border:0}nav #menu a[aria-current]{background:#000;color:#fff!important;box-shadow:none;font-weight:600}
+[data-page]>h2:first-child,.hero h1{padding-right:104px}[data-page]{min-height:0}section[data-page]:not(.stats):not(#tell):not(#letter){min-height:calc(100dvh - 80px)}}
 /* ---- phone sizes, in one place */
 @media(max-width:600px){
 body{font-size:13.5px;line-height:1.5}input,select,textarea,#lists textarea,#jf textarea{font-size:14px}
@@ -808,9 +812,10 @@ const PAGES={home:'Plan 2027',journal:'Journal',calendar:'Calendar',money:'Money
 const menu=v=>{$('menu').classList.toggle('on',v);$('mB').setAttribute('aria-expanded',v)};
 $('mB').onclick=()=>menu(!$('menu').classList.contains('on'));
 document.addEventListener('click',e=>{if(!e.target.closest('nav')||e.target.closest('#menu a'))menu(false)});document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('menu').classList.contains('on')){menu(false);$('mB').focus()}});
-function showPage(){const h=location.hash.slice(1),p=h.startsWith('paper-')?'papers':Object.hasOwn(PAGES,h)?h:'home',K=Object.keys(PAGES),to=K.indexOf(p),was=showPage.at??to;document.documentElement.style.setProperty('--dx',to>was?'36px':to<was?'-36px':'0px');showPage.at=to;document.documentElement.dataset.p=p;
+let lastY=0;addEventListener('scroll',()=>{const y=Math.max(0,scrollY);if(Math.abs(y-lastY)<8)return;document.querySelector('nav').classList.toggle('off',y>lastY&&y>60&&!$('menu').classList.contains('on'));lastY=y},{passive:true});
+function showPage(){document.querySelector('nav').classList.remove('off');lastY=0;const h=location.hash.slice(1),p=h.startsWith('paper-')?'papers':Object.hasOwn(PAGES,h)?h:'home',K=Object.keys(PAGES),to=K.indexOf(p),was=showPage.at??to;document.documentElement.style.setProperty('--dx',to>was?'36px':to<was?'-36px':'0px');showPage.at=to;document.documentElement.dataset.p=p;
   document.title=p=='home'?PAGES.home:PAGES[p]+' | Plan 2027';$('addTop').hidden=p!='home'&&p!='roadmap';
-  menu(false);$('pgN').textContent=PAGES[p];document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  menu(false);document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(p=='home'){drawLetter();$('blocks').classList.add('go');clearTimeout(showPage.t);showPage.t=setTimeout(()=>$('blocks').classList.remove('go'),1700);reroll(['sPct','sDone','sBehind']);firstDay()}
   if(p=='money')reroll(['mmI','mmE','mmL']);
   if(p=='focus')$('lists').querySelectorAll('textarea').forEach(fit); // a hidden box has no height to measure

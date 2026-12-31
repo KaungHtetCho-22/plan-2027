@@ -6,7 +6,8 @@ addEventListener("activate", e => e.waitUntil(clients.claim()));
 addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method != "GET" || !(u.origin == location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(u.host))) return;
-  e.respondWith(fetch(e.request).then(r => {
+  // ask the host whether its files changed, instead of trusting a copy that may be minutes old
+  e.respondWith((u.origin == location.origin ? fetch(e.request, { cache: "no-cache" }) : fetch(e.request)).then(r => {
     if (r.ok) { const k = r.clone(); e.waitUntil(caches.open(C).then(c => c.put(e.request, k))); }
     return r;
   }).catch(async () => (await caches.open(C).then(c => c.match(e.request, { ignoreSearch: true }))) || Response.error()));
