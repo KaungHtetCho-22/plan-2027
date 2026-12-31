@@ -15,23 +15,36 @@
   #pill{position:fixed;z-index:8;right:12px;top:74px;background:#000;color:#fff;border:1px solid #fff;padding:6px 12px;font-size:14px;max-width:calc(100vw - 24px)}
   #gate{position:fixed;inset:0;z-index:20;overflow:auto;background:#fff;color:#000;display:grid;place-items:center;padding:24px 16px}
   #gate form{width:min(400px,100%)}#gate label{display:block;margin-top:18px}#gate input{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid #000;background:#fff}
-  #gate .btn{width:100%;margin-top:24px}#gate p{margin-top:14px;color:var(--fog)}#gate #gE{color:var(--red)}#pill[hidden],#gate[hidden]{display:none}</style>`);
+  #gate .btn{width:100%;margin-top:24px}#gate p{margin-top:14px;color:var(--fog)}#gate #gE{color:var(--red)}#gate #gS{border:0;background:none;padding:0;text-decoration:underline;font-weight:500}#pill[hidden],#gate [hidden],#gate[hidden]{display:none}#acD p{margin-top:10px}</style>`);
   document.body.insertAdjacentHTML("beforeend", `<div id="pill" role="status" hidden></div>
-  <div id="gate" hidden><form><h1>Plan 2027</h1><p>Sign in to open your plan and journal.</p>
+  <div id="gate" hidden><form><h1>Plan 2027</h1><p id="gI"></p>
   <label for="gM">Email<input id="gM" type="email" autocomplete="username" required></label>
   <label for="gP">Password<input id="gP" type="password" autocomplete="current-password" required></label>
-  <button class="btn hot">Sign in</button><p id="gE" role="alert"></p></form></div>`);
+  <label for="gC" id="gCl" hidden>Invite code<input id="gC" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+  <p id="gN" hidden>Other users can't see what you save. The person who runs this site looks after the database, so they could technically open it. Keep a password you'll remember: it can't be reset by email.</p>
+  <button class="btn hot" id="gB"></button><p id="gE" role="alert"></p><button type="button" id="gS"></button></form></div>`);
   const $ = i => document.getElementById(i);
   const pill = t => { $("pill").hidden = !t; $("pill").textContent = t || ""; };
 
+  let joining = false;
+  const mode = v => { joining = v; $("gI").textContent = v ? "Create your own private plan, calendar and journal." : "Sign in to open your plan and journal."; $("gCl").hidden = $("gN").hidden = !v; $("gC").required = v;
+    $("gP").autocomplete = v ? "new-password" : "current-password"; $("gP").minLength = v ? 8 : 0; $("gB").textContent = v ? "Create account" : "Sign in"; $("gS").textContent = v ? "I already have an account" : "Create an account with an invite code"; $("gE").textContent = ""; };
+  const say = (e, v) => /fetch|network/i.test(e.message) ? "Can't connect. Check your internet and try again."
+    : !v ? (/not confirmed/i.test(e.message) ? "Confirm your email first, using the link we sent you." : "That email and password don't match. Try again.")
+    : /database error|unexpected/i.test(e.message) || e.code == "unexpected_failure" ? "That invite code didn't work. Check it, or ask for a new one."
+    : /already/i.test(e.message) ? "That email already has an account. Sign in instead." : /signups? not allowed|disabled/i.test(e.message) ? "New accounts are closed at the moment."
+    : /password/i.test(e.message) ? "Choose a stronger password, with at least 8 characters." : /rate|too many|not authorized/i.test(e.message) ? "Too many sign-ups right now. Try again in an hour." : "That didn't work. Check your details and try again.";
   function askSignIn() {
-    $("gate").hidden = false;
+    // an invite link looks like .../plan-2027/#join-CODE
+    const inv = /^#join-([\w-]{6,60})$/.exec(location.hash)?.[1]; mode(!!inv); if (inv) { $("gC").value = inv; history.replaceState(null, "", location.pathname + location.search); }
+    $("gate").hidden = false; $("gS").onclick = () => mode(!joining);
     return new Promise(done => {
       $("gate").querySelector("form").onsubmit = async e => {
-        e.preventDefault(); $("gE").textContent = "";
-        const { data, error } = await sb.auth.signInWithPassword({ email: $("gM").value.trim(), password: $("gP").value });
-        if (error) { $("gE").textContent = /fetch|network/i.test(error.message) ? "Can't connect. Check your internet and try again." : "That email and password don't match. Try again."; return; }
-        $("gP").value = ""; $("gate").hidden = true; done(data.user.id);
+        e.preventDefault(); $("gE").textContent = ""; $("gB").disabled = true; const v = joining, email = $("gM").value.trim(), password = $("gP").value;
+        const { data, error } = await (v ? sb.auth.signUp({ email, password, options: { data: { invite: $("gC").value.trim() } } }) : sb.auth.signInWithPassword({ email, password })).catch(error => ({ data: {}, error })); $("gB").disabled = false;
+        if (error) { $("gE").textContent = say(error, v); return; }
+        if (!data.session) { mode(false); $("gE").textContent = "Almost there. Check your email for a link to confirm, then sign in."; return; }
+        $("gP").value = $("gC").value = ""; $("gate").hidden = true; done(data.user.id);
       };
     });
   }
@@ -100,12 +113,18 @@
     setInterval(tick, 45000);
     addEventListener("online", tick); addEventListener("offline", status);
     document.addEventListener("visibilitychange", tick);
-    document.querySelector("footer").insertAdjacentHTML("beforeend", '<button class="btn" id="signOut">Sign out</button>');
+    document.querySelector("footer").insertAdjacentHTML("beforeend", '<span class="acts"><button class="btn" id="signOut">Sign out</button><button class="btn" id="acB">Delete account</button></span>');
+    document.body.insertAdjacentHTML("beforeend", `<dialog id="acD" aria-labelledby="acT"><form><h2 id="acT">Delete your account?</h2><p>This permanently deletes your login and everything you saved: goals, journal, money, people, papers and images. It can't be undone.</p><label for="acI">Type DELETE to confirm<input id="acI" autocomplete="off" autocapitalize="characters"></label><p id="acE" role="alert" style="color:var(--red)"></p><div class="acts"><button class="btn hot">Delete everything</button><button class="btn" type="button" id="acX">Cancel</button></div></form></dialog>`);
+    $("acB").onclick = () => { $("acI").value = ""; $("acE").textContent = ""; $("acD").showModal(); }; $("acX").onclick = () => $("acD").close();
+    $("acD").querySelector("form").onsubmit = async e => { e.preventDefault(); if ($("acI").value.trim() != "DELETE") { $("acE").textContent = "Type DELETE in capital letters first."; return; }
+      try { for (;;) { const { data, error } = await sb.storage.from("papers").list(uid, { limit: 100 }); if (error) throw error; if (!data.length) break; const r = await sb.storage.from("papers").remove(data.map(f => uid + "/" + f.name)); if (r.error) throw r.error; }
+        const { error } = await sb.rpc("delete_me"); if (error) throw error; } catch { $("acE").textContent = "That didn't work. Check your internet and try again."; return; }
+      await sb.auth.signOut({ scope: "local" }).catch(() => {}); for (const k of ["uid", "rows:" + uid, "out:" + uid, "ups:" + uid, "ai:" + uid]) localStorage.removeItem(KEY + k); await caches.delete(IMG).catch(() => {}); location.reload(); };
     $("signOut").onclick = async () => {
       await push(); await sendUps();
       if (Object.keys(out).length || ups.length) return pill("Go online first, so your unsent changes aren't lost.");
       await sb.auth.signOut({ scope: "local" });
-      for (const k of ["uid", "rows:" + uid, "out:" + uid, "ups:" + uid]) localStorage.removeItem(KEY + k);
+      for (const k of ["uid", "rows:" + uid, "out:" + uid, "ups:" + uid, "ai:" + uid]) localStorage.removeItem(KEY + k);
       await caches.delete(IMG).catch(() => {});
       location.reload();
     };
@@ -142,5 +161,6 @@
     if (error) { const b = await error.context?.json?.().catch(() => null); throw new Error(b?.code || "failed"); }
     return r.result;
   } };
-  window.claude = { use: async n => { await start; return n == "db" ? db : n == "user" ? { id: async () => uid } : n == "ai" ? ai : n == "files" ? files : null; } };
+  const mayAsk = async () => { try { const { data, error } = await sb.from("ai_access").select("cap").maybeSingle(); if (!error) put("ai:" + uid, !!data?.cap); } catch {} return get("ai:" + uid, false) ? ai : null; };
+  window.claude = { use: async n => { await start; return n == "db" ? db : n == "user" ? { id: async () => uid } : n == "ai" ? await mayAsk() : n == "files" ? files : null; } };
 })();

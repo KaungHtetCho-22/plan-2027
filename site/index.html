@@ -83,7 +83,7 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 <section class="band" id="hH" data-page="home" hidden style="border-bottom:1px solid #ddd"><h2>Get in touch</h2><div id="hHl"></div></section>
 <header class="band hero" data-page="home"><div>
 <h1 id="hT">A year to plan, live and write down</h1>
-<p>Tap a block to log progress. Green is moving, red is behind, black has not started.</p>
+<p>Tap a block to add goals or log progress. Green is moving, red is behind, black has not started.</p>
 <div class="acts"><a class="btn hot" href="#journal">Write today</a><a class="btn" href="#money">Log money</a></div></div>
 <svg id="blocks" viewBox="0 0 600 430" role="group" aria-label="Eight life sectors. Choose one to log progress"></svg></header>
 <section class="band stats" data-page="home" aria-label="Year so far">
@@ -305,6 +305,7 @@ dialog input,dialog select{display:block;width:100%;height:46px;margin-top:4px;p
 
 <style>
 #menu{display:flex;align-items:center;gap:22px;margin-right:auto}#mB{display:none}
+.noai #letter .lg>:first-child,.noai #letter>h2,.noai #letter>p{display:none}.noai #letter .lg{margin-top:0}
 /* ---- theme: everything on white, one meaning per colour */
 body{background:#fff;color:#000;color-scheme:light;font-size:15px;font-feature-settings:"tnum"}
 h1,h2{letter-spacing:-.015em;font-weight:600}h1{font-size:36px;line-height:1.15}h2,#tell h2{font-size:26px;line-height:1.2}h3,h4,.jn h3,.calbar h3,.mmh h3,.panel h3{font-weight:600}
@@ -368,32 +369,8 @@ const SEC=[
 ['joy','Travel and joy','Joy','A year worth remembering needs some plans too.',C[1]]
 ].map(([id,name,short,why,col])=>({id,name,short,why,col}));
 // [sector,id,title,target,unit,quarter] ids are storage keys: keep them stable
-const BASE=[
-['career','paper','Turn the thesis into a paper and submit it',1,'',2],
-['career','cases','Publish three project case studies',3,'case studies',3],
-['career','talks','Talk with one person in the field each month',12,'conversations',4],
-['build','agent','Ship the auto-labeling agent: data, baseline, agent loop, evaluation',4,'milestones',2],
-['build','runs','Finish six training or inference runs on a cloud GPU',6,'runs',3],
-['build','tools','Build two small tools with RAG or MCP',2,'tools',4],
-['health','move','Exercise three times a week',150,'sessions',4],
-['health','sleep','Keep a steady bedtime five nights a week',52,'weeks',4],
-['health','check','Book a full health check',1,'',1],
-['money','budget','Review spending at the end of each month',12,'reviews',4],
-['money','fund','Set aside three months of living costs',3,'months saved',4],
-['money','cap','Set a monthly cap for cloud and subscriptions',1,'',1],
-['people','family','Call family every week',52,'calls',4],
-['people','friends','Meet a friend in person twice a month',24,'meetups',4],
-['people','thanks','Send one proper thank-you a month',12,'notes',4],
-['mind','read','Read one book a month',12,'books',4],
-['mind','language','Study a language three days a week',150,'sessions',4],
-['mind','quiet','Take one screen-free evening a week',52,'evenings',4],
-['home','papers','Put IDs, certificates and contracts in one backed-up folder',1,'',1],
-['home','clear','Clear one drawer, shelf or folder a month',12,'clear-outs',4],
-['home','backup','Back up laptop and phone every month',12,'backups',4],
-['joy','trips','Take a short trip every quarter',4,'trips',4],
-['joy','fresh','Try something new every month',12,'firsts',4],
-['joy','hobby','Give a hobby two hours a week',52,'weeks',4]
-].map(([s,id,t,n,u,q])=>({s,id,t,n,u,q,v:0}));
+const BASE=[]; // a new account starts empty
+const START=[['health','move','Exercise three times a week',150,'sessions',4],['health','sleep','Keep a steady bedtime five nights a week',52,'weeks',4],['money','budget','Review spending at the end of each month',12,'reviews',4],['people','family','Call family every week',52,'calls',4],['mind','read','Read one book a month',12,'books',4],['joy','fresh','Try something new every month',12,'firsts',4]];
 const WEEK='Mon Tue Wed Thu Fri Sat Sun'.split(' ');
 const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),MS=864e5;
 const St={goals:{},weeks:{},reviews:{},days:{}};
@@ -501,7 +478,7 @@ const DF=(o)=>new Intl.DateTimeFormat('en-GB',o);
 function jTitle(k){const t=k[0],v=k.slice(2);if(t=='d')return DF({weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(at(v));
   if(t=='w'){const a=at(v),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6),f=DF({day:'numeric',month:'short'});return 'Week of '+f.format(a)+' to '+f.format(b)}
   return t=='m'?DF({month:'long',year:'numeric'}).format(at(v+'-01')):v}
-const jSaved=()=>{$('jS').textContent='Saved at '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'. Only you can read your journal.'};
+const jSaved=()=>{$('jS').textContent='Saved at '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'. Private to your account.'};
 function saveJ(k,o){if(jmode=='load')return;Jn[k]=o;
   if(jmode=='local'){try{localStorage.setItem('plan2027journal',JSON.stringify(Jn))}catch{}return}
   $('jS').textContent='Saving…';const p=jbase+k;pend[p]=o;clearTimeout(tm[p]);tm[p]=setTimeout(()=>flush(p),600)}
@@ -542,7 +519,7 @@ document.addEventListener('visibilitychange',()=>{const n=dk(new Date());if(docu
 function jReady(m,note){jmode=m;$('jS').textContent=note;drawJ();drawCal()}
 function connectJ(){if(fmode=='local'){try{Jn=JSON.parse(localStorage.getItem('plan2027journal')||'{}')}catch{}return jReady('local','Your journal stays in this browser.')}
   jbase=fbase+'/lists/journal/';db.collection(jbase.slice(0,-1)).onSnapshot(q=>{const m={};q.docs.forEach(d=>m[d.id]=d.data());for(const p in pend)if(p.startsWith(jbase))m[p.slice(jbase.length)]=pend[p];Jn=m;
-    if(jmode=='load'){if(q.metadata?.fromCache)return;jReady('db','Only you can read your journal. It saves as you type.')}else{drawJ();drawCal()}},()=>{$('jS').textContent="Your journal couldn't load. Reload to try again."})}
+    if(jmode=='load'){if(q.metadata?.fromCache)return;jReady('db','Private to your account. It saves as you type.')}else{drawJ();drawCal()}},()=>{$('jS').textContent="Your journal couldn't load. Reload to try again."})}
 
 // ---- calendar
 const LONG=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long'});
@@ -594,14 +571,14 @@ function drawRoad(gs){const inQ=q=>gs.filter(g=>q=='y'?habit(g):g.q==q&&!habit(g
   const h=L.map((g,i)=>{const S=SEC.find(x=>x.id==g.s),id=esc(g.id),t=esc(g.t),fin=g.v>=g.n,gap=Math.floor(pace(g)*g.n)-g.v,pc=pace(g);
     return `<article class="rc ${fin?'ok':behind(g)?'late':''}" data-id="${id}" style="--n:${Math.min(i,8)}"><header><span>${S.name}</span><b>${fin?'Done':behind(g)?g.n>1?gap+' behind':'Overdue':g.v?'On pace':'Not started'}</b></header><h4>${t}</h4><div class="bar"><i style="width:${part(g)*100}%"></i>${g.n>1&&pc>0&&pc<1&&!fin?`<em style="left:${pc*100}%"></em>`:''}</div>
     <div class="l"><button class="ed" id="e-${id}" data-e="${id}" aria-label="Edit: ${t}">Edit</button><div class="step">${g.n==1?`<button class="one plus" id="ro-${id}" data-rb="${g.v?-1:1}" data-rg="${id}" aria-pressed="${!!g.v}">${g.v?'Undo':'Mark done'}</button>`
-    :`<button id="rm-${id}" data-rb="-1" data-rg="${id}" aria-label="Take one off: ${t}" ${g.v?'':'disabled'}>−</button><span>${esc(g.v)}/${esc(g.n)}</span><button class="plus" id="rp-${id}" data-rb="1" data-rg="${id}" aria-label="Add one: ${t}" ${fin?'disabled':''}>+</button>`}</div></div></article>`}).join('')||`<p class="re">${y?'No habits yet. Add one you want to repeat all year.':'Nothing due this quarter. Add a goal, or edit another one to finish here.'}</p>`;
+    :`<button id="rm-${id}" data-rb="-1" data-rg="${id}" aria-label="Take one off: ${t}" ${g.v?'':'disabled'}>−</button><span>${esc(g.v)}/${esc(g.n)}</span><button class="plus" id="rp-${id}" data-rb="1" data-rg="${id}" aria-label="Add one: ${t}" ${fin?'disabled':''}>+</button>`}</div></div></article>`}).join('')||`<p class="re">${!gs.length?'Nothing here yet. Add your own goal, or begin with a few common habits.<br><button class="btn hot" data-start="1" style="margin-top:14px">Add six starter habits</button>':y?'No habits yet. Add one you want to repeat all year.':'Nothing due this quarter. Add a goal, or edit another one to finish here.'}</p>`;
   // same cards as before: update them in place so the bars slide instead of the list reloading
   const T=document.createElement('div');T.innerHTML=h;const o=[...$('rl').children],n=[...T.children],same=o.length==n.length&&o.every((x,i)=>x.dataset.id&&x.dataset.id==n[i].dataset.id);
   if(!same){$('rl').classList.toggle('still',drawRoad.q==rq);$('rl').innerHTML=h}
   else o.forEach((x,i)=>{const y=n[i];x.className=y.className;for(const q of['header','h4','.l'])if(x.querySelector(q).outerHTML!=y.querySelector(q).outerHTML)x.querySelector(q).replaceWith(y.querySelector(q));
     x.querySelector('.bar i').style.width=y.querySelector('.bar i').style.width;x.querySelector('.bar em')?.remove();const e=y.querySelector('.bar em');if(e)x.querySelector('.bar').append(e)});
   drawRoad.q=rq}
-$('roadmap').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.rq){rq=d.rq=='y'?'y':+d.rq;draw()}else if(d.rb)bump(d.rg,+d.rb)});
+$('roadmap').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.start){if(!ready())return;for(const[s,id,t,n,u,q]of START)save('goals',id,{s,t,n,u,q,v:0});rq='y';draw();return toast('Six habits added. Edit or delete any of them.')}if(d.rq){rq=d.rq=='y'?'y':+d.rq;draw()}else if(d.rb)bump(d.rg,+d.rb)});
 const addHere=()=>openDlg(rq=='y'?{s:'health',q:4,n:52,u:'weeks'}:{s:'career',q:rq,n:1});
 $('qA').onclick=addHere;
 
@@ -671,7 +648,7 @@ async function connectF(){let u=null,uid=null;try{u=db&&await claude.use('user')
   if(!uid){try{F=JSON.parse(localStorage.getItem('plan2027focus')||'{}')}catch{}return fReady('local','These lists stay in this browser.')}
   fbase='data/users/'+uid;
   db.collection(fbase).onSnapshot(q=>{const m={};q.docs.forEach(d=>m[d.id]=d.data());for(const p in pend)if(p.startsWith(fbase+'/')&&!p.slice(fbase.length+1).includes('/'))m[p.slice(fbase.length+1)]=pend[p];F=m;
-    if(fmode=='load'){if(q.metadata?.fromCache)return;fReady('db','Only you can see these lists.')}else drawF()},()=>{$('fNote').textContent="Your lists couldn't load. Reload to try again."})}
+    if(fmode=='load'){if(q.metadata?.fromCache)return;fReady('db','Private to your account.')}else drawF()},()=>{$('fNote').textContent="Your lists couldn't load. Reload to try again."})}
 
 // ---- money: private per person at data/users/<id>/lists/money/<entry>. Amounts are whole satang.
 // entry: {d:'2027-01-05', k:'e' expense | 'i' income, a:9400, c:'Food', n:'Lunch', ac:'Bank'}; cfg: {bud:{Food:300000}, save, e:[], i:[]}
@@ -743,7 +720,7 @@ $('money').addEventListener('change',e=>{const c=e.target.dataset.mmb;if(!c)retu
 function mReady(m,t){mmode=m;$('mmN').textContent=t;drawM();drawCal()}
 function connectM(){if(fmode=='local'){try{M=JSON.parse(localStorage.getItem('plan2027money')||'{}')}catch{}return mReady('local','Your entries stay in this browser.')}
   mbase=fbase+'/lists/money/';db.collection(mbase.slice(0,-1)).onSnapshot(q=>{const m={};q.docs.forEach(d=>m[d.id]=d.data());for(const p in pend)if(p.startsWith(mbase))m[p.slice(mbase.length)]=pend[p];M=m;
-    if(mmode=='load'){if(q.metadata?.fromCache)return;mReady('db','Only you can see your entries.')}else{drawM();drawCal()}},()=>{$('mmN').textContent="Your entries couldn't load. Reload to try again."})}
+    if(mmode=='load'){if(q.metadata?.fromCache)return;mReady('db','Private to your account.')}else{drawM();drawCal()}},()=>{$('mmN').textContent="Your entries couldn't load. Reload to try again."})}
 
 // ---- AI: sorts a messy day into entries, and writes a weekly letter. Nothing is saved without a tap.
 let AI=null,A={},amode='load',abase='',todo=[],then=null;
@@ -816,7 +793,7 @@ $('letter').addEventListener('click',e=>{const b=e.target.closest('button'),d=b?
   const w=week7();if(!w.days.some(d=>d.mood||d.journal||d.notes.length||d.spent_baht||d.goals_logged.length))return $('lE').textContent='There is nothing logged in the last seven days yet. Write a day in the journal first.';
   consent(()=>working(b,'lE','Writing…',async()=>{const x=await AI.ask('letter',w);if(typeof x?.letter!='string'||!x.letter.trim())throw new Error('failed');saveA(lKey(),{letter:x.letter,noticed:(x.noticed||[]).slice(0,3),step:x.step&&okDay(x.step.date)&&x.step.date>=w.today?x.step:null,question:x.question||'',support:!!x.support});drawLetter()}))});
 async function connectP(){let files=null;try{files=await window.claude?.use?.('files')}catch{}if(!files||fmode!='db'){$('pp-list').innerHTML='<p>Sign in to use boards.</p>';return}window.Papers({db,files,base:fbase,esc,toast})}
-async function connectA(){try{AI=await window.claude?.use?.('ai')||null}catch{AI=null}$('tell').hidden=!AI;
+async function connectA(){try{AI=await window.claude?.use?.('ai')||null}catch{AI=null}$('tell').hidden=!AI;document.documentElement.classList.toggle('noai',!AI);
   if(!AI||fmode!='db'){amode='local';return drawLetter()}abase=fbase+'/lists/ai/';
   db.collection(abase.slice(0,-1)).onSnapshot(q=>{const m={};q.docs.forEach(d=>m[d.id]=d.data());for(const p in pend)if(p.startsWith(abase))m[p.slice(abase.length)]=pend[p];A=m;amode='db';$('lB').hidden=false;drawLetter()},()=>{})}
 
@@ -855,7 +832,7 @@ $('hD').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset
 $('hN').addEventListener('input',()=>saveH(hid,{...H[hid],n:$('hN').value}));
 function hReady(m,t){hmode=m;$('hS').textContent=t;drawH();drawCal()}
 function connectH(){if(fmode=='local'){try{H=JSON.parse(localStorage.getItem('plan2027people')||'{}')}catch{}return hReady('local','Your people stay in this browser.')}
-  hbase=fbase+'/lists/people/';db.collection(hbase.slice(0,-1)).onSnapshot(q=>{const m={};q.docs.forEach(d=>m[d.id]=d.data());for(const p in pend)if(p.startsWith(hbase))m[p.slice(hbase.length)]=pend[p];H=m;if(hmode=='load'){if(q.metadata?.fromCache)return;hReady('db','Only you can see this page.')}else{drawH();drawCal()}},()=>{$('hS').textContent="Your people couldn't load. Reload to try again."})}
+  hbase=fbase+'/lists/people/';db.collection(hbase.slice(0,-1)).onSnapshot(q=>{const m={};q.docs.forEach(d=>m[d.id]=d.data());for(const p in pend)if(p.startsWith(hbase))m[p.slice(hbase.length)]=pend[p];H=m;if(hmode=='load'){if(q.metadata?.fromCache)return;hReady('db','Private to your account.')}else{drawH();drawCal()}},()=>{$('hS').textContent="Your people couldn't load. Reload to try again."})}
 
 // ---- storage
 function local(){mode='local';try{const s=JSON.parse(localStorage.getItem('plan2027')||'{}');for(const k in St)Object.assign(St[k],s[k])}catch{}$('sync').textContent='Progress is saved in this browser only.';draw()}

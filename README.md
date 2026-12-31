@@ -15,11 +15,19 @@ A resolution plan, calendar and private journal. It is a static page on GitHub P
 ## Set up
 
 1. **Supabase:** create a project, open the SQL Editor and run the files in `supabase/migrations/` in order.
-2. **Your account:** in Authentication, add a user with your email and a strong password, marked as confirmed. Then turn off new sign-ups.
+2. **Your account:** in Authentication, add a user with your email and a strong password, marked as confirmed. 
 3. **Config:** copy the project URL and the *publishable* (or `anon`) key into `site/config.js`. Never use the `secret` or `service_role` key.
 4. **GitHub:** push to `main`, then in Settings, Pages, set the source to **GitHub Actions**.
 
 With `config.js` empty, the page still works and saves in the browser only.
+
+## Letting others in
+
+- People register with an invite code. Add one in the SQL Editor: `insert into private.invites (code, max_uses) values ('something-long', 20);` Never commit a code.
+- In Authentication, turn **Allow new users to sign up** on. Supabase's built-in email reaches only your own team, so either turn **Confirm email** off or connect your own SMTP server.
+- An invite link looks like `.../plan-2027/#join-CODE`.
+- To stop new registrations: `update private.invites set active = false;`
+- AI is off for new people, because it runs on your key. Allow someone with `insert into public.ai_access (user_id, cap) values ('their-id', 10);`
 
 ## AI (optional)
 
