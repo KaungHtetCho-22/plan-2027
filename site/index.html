@@ -197,16 +197,25 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 <div id="lists"></div><button class="btn" id="newList" disabled>Add a list</button></section>
 
 <style>
-.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:32px;border:1px solid var(--line)}
-.road>div{padding:20px}.road>div+div{border-left:1px solid var(--line)}.road .now{background:var(--deep);box-shadow:inset 0 4px var(--lime)}
-.road h3{font-size:24px;font-weight:500}.road p{color:var(--fog);font-size:15px;margin:4px 0 14px}
-.road ul{list-style:none;margin:0;padding:0}.road li{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.35}
-.road li i{flex:none;width:12px;height:12px;margin-top:4px}.road li button{flex:1;min-height:44px;margin:-9px 0;padding:9px 0;border:0;background:none;text-align:left;line-height:1.35}.road li button:hover{color:var(--lime)}.road li small{font:400 14px var(--mono);color:var(--fog)}.road li.ok{color:var(--fog);text-decoration:line-through}
-@media(max-width:900px){.road{grid-template-columns:repeat(2,minmax(0,1fr))}.road>div:nth-child(3){border-left:0}.road>div:nth-child(n+3){border-top:1px solid var(--line)}}
-@media(max-width:520px){.road{grid-template-columns:minmax(0,1fr)}.road>div+div{border-left:0;border-top:1px solid var(--line)}}
-.road .yr{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}.yr ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 24px}
+.qt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);margin-top:26px;border:1px solid var(--line)}
+.qt button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px 14px 20px;border:0;background:none;text-align:left;min-height:104px;transition:background .2s}.qt button+button{border-left:1px solid var(--line)}
+.qt b{font-size:26px;font-weight:500;line-height:1.1}.qt span{font-size:14px;color:var(--fog);line-height:1.35}.qt u{position:absolute;inset:auto 0 0;height:6px;background:var(--line)}.qt u i{display:block;height:100%;background:var(--lime);transition:width .4s}
+.qt em{position:absolute;top:10px;right:10px;font:700 13px var(--mono);background:var(--red);color:var(--night);padding:0 6px}
+.qt button:hover{background:var(--deep)}.qt [aria-pressed=true],.qt [aria-pressed=true]:hover{background:#fff;color:var(--night)}.qt [aria-pressed=true] span{color:#43565f}.qt [aria-pressed=true] u{background:#c3ced3}.qt [aria-pressed=true] u i{background:var(--red)}
+.qh{display:flex;flex-wrap:wrap;align-items:end;gap:10px 24px;margin:30px 0 16px}.qh div{flex:1 1 240px}.qh h3{font-size:clamp(24px,3.4vw,34px);line-height:1.15;font-weight:500}.qh p{color:var(--fog);margin-top:4px}
+#rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}#rl>*{animation:up .35s calc(var(--n)*45ms) backwards}#rl.still>*{animation:none}
+.rc{display:flex;flex-direction:column;background:var(--deep);border:1px solid var(--line)}.rc header{display:flex;align-items:center;gap:8px;padding:7px 14px;background:var(--c);color:var(--night);font-size:14px;font-weight:500}.rc header span{flex:1}
+.rc h4{margin:0;padding:14px 14px 0;font-size:18px;line-height:1.35;font-weight:500;flex:1}.rc .bar{position:relative;height:8px;background:var(--line);margin:14px 14px 0}.rc .bar i{display:block;height:100%;background:var(--c);transition:width .4s cubic-bezier(.2,.8,.3,1)}.rc .bar em{position:absolute;top:-4px;width:2px;height:16px;background:#fff}
+.rc .l{display:flex;align-items:center;gap:12px;padding:12px 14px 14px}.rc .ed{border:0;background:none;padding:0;margin-right:auto;font:400 15px var(--mono);text-decoration:underline}.rc .ed:hover{color:var(--lime)}.rc .step{border-color:#fff;color:var(--night)}.rc .step span{color:#fff}
+#qA{margin-top:16px}
+.rc.ok h4{color:var(--fog);text-decoration:line-through}
+.re{grid-column:1/-1;border:1px dashed var(--fog);padding:28px 18px;color:var(--fog)}
+@media(max-width:760px){.qt{grid-template-columns:repeat(4,minmax(0,1fr))}.qt button{padding:10px 8px 16px;min-height:96px}.qt b{font-size:22px}.qt span{font-size:13px}.qt em{position:static;order:-1;font-size:13px;line-height:1.4}.qt button:last-child{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);min-height:62px;padding:10px 12px 16px;flex-direction:row;align-items:baseline;gap:12px}#qA{width:100%}}
 </style>
-<section class="band" id="roadmap" data-page="roadmap"><h2>What has to land each quarter</h2><p>One-off goals finish early. Habits run all year, so they sit in their own row underneath. Tap a goal to edit it.</p><div class="road" id="road"></div></section>
+<section class="band" id="roadmap" data-page="roadmap"><h2>Roadmap</h2><p>Pick a quarter to see what has to land. Habits that run all year have their own tab.</p>
+<div class="qt" id="qt" role="group" aria-label="Choose a quarter"></div>
+<div class="qh"><div><h3 id="qH"></h3><p id="qS"></p></div></div>
+<div id="rl"></div><button class="btn" id="qA">Add a goal</button></section>
 
 <style>
 .cli{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px 48px;align-items:center;background:var(--red);color:var(--night)}
@@ -352,8 +361,7 @@ function draw(){const gs=goals(),f=document.activeElement?.id;blocks(gs);
   $('sPct').textContent=Math.round(avg(gs)*100)+'%';$('sDone').textContent=gs.filter(g=>g.v>=g.n).length+'/'+gs.length;$('sBehind').textContent=gs.filter(behind).length;
   const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),pre=t<T0;
   $('sDays').textContent=Math.max(0,Math.round(((pre?T0:new Date(2028,0,1))-t)/MS));$('sDaysL').textContent=pre?($('sDays').textContent=='1'?'day':'days')+' until 2027 starts':'days left in 2027';
-  const nq=pre?1:n.getFullYear()>2027?0:Math.floor(n.getMonth()/3)+1,yr=g=>g.q==4&&g.n>=12,li=g=>`<li class="${g.v>=g.n?'ok':''}"><i style="background:${SEC.find(s=>s.id==g.s).col}"></i><button id="e-${esc(g.id)}" data-e="${esc(g.id)}" aria-label="Edit: ${esc(g.t)}">${esc(g.t)}${g.n>1?` <small>${esc(g.v)}/${esc(g.n)}</small>`:''}</button></li>`,focus=['Set up and book','Ship the first big things','Show the work','Finish and look back'];
-  $('road').innerHTML=[1,2,3,4].map(q=>{const m=gs.filter(g=>g.q==q&&!yr(g));return `<div class="${q==nq?'now':''}"><h3>Q${q}, ${['January to March','April to June','July to September','October to December'][q-1]}</h3><p>${focus[q-1]}</p><ul>${m.map(li).join('')||'<li>Nothing due</li>'}</ul></div>`}).join('')+`<div class="yr"><h3>All year</h3><p>Counted every week or month</p><ul>${gs.filter(yr).map(li).join('')}</ul></div>`;
+  drawRoad(gs);
   const w=St.weeks[weekKey()]||{},td=(n.getDay()+6)%7;
   $('days').innerHTML=WEEK.map(([d,t],i)=>`<button id="d-${i}" data-d="${i}" class="${i==td?'today':''}" aria-pressed="${!!w['d'+i]}"><b>${d}</b><span>${t}</span><em>${w['d'+i]?'Done':'Open'}</em></button>`).join('');
   drawCal();if($('sD').open)drawSec();if(f&&document.activeElement?.id!=f)$(f)?.focus({preventScroll:true})}
@@ -452,6 +460,34 @@ function calClick(d){
   if(d.tick)return setItems(k,it.map((x,i)=>i==d.tick?{...x,done:!x.done}:x));
   if(d.rm){const x=it[d.rm];setItems(k,it.filter((_,i)=>i!=d.rm));toast('Removed: '+x.t,()=>setItems(k,[...(St.days[k]?.items||[]),x]))}}
 
+// ---- roadmap: one quarter, or the year-long habits, at a time
+const QM=[['Jan','Mar'],['Apr','Jun'],['Jul','Sep'],['Oct','Dec']],QN=['January to March','April to June','July to September','October to December'];
+const habit=g=>g.q==4&&g.n>=12,nowQ=()=>{const n=new Date();return n.getFullYear()<2027?1:n.getFullYear()>2027?4:Math.floor(n.getMonth()/3)+1};
+let rq=nowQ();
+function qWhen(q){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),a=new Date(2027,q*3-3,1),b=new Date(2027,q*3,1),d=x=>x+(x==1?' day':' days');
+  return t<a?'Starts in '+d(Math.round((a-t)/MS)):t>=b?'Ended':d(Math.round((b-t)/MS))+' left'}
+function drawRoad(gs){const inQ=q=>gs.filter(g=>q=='y'?habit(g):g.q==q&&!habit(g)),tab=(q,t,sub)=>{const m=inQ(q),d=m.filter(g=>g.v>=g.n).length;
+    return `<button data-rq="${q}" id="rq-${q}" aria-pressed="${rq==q}">${q==nowQ()&&new Date().getFullYear()==2027?'<em>Now</em>':''}<b>${t}</b><span>${sub}</span><span>${q=='y'?m.length+' habits':d+'/'+m.length+' done'}</span><u><i style="width:${avg(m)*100}%"></i></u></button>`};
+  $('qt').innerHTML=[1,2,3,4].map(q=>tab(q,'Q'+q,QM[q-1].join(' to '))).join('')+tab('y','All year','Jan to Dec');
+  const m=inQ(rq),y=rq=='y',late=m.filter(behind).length,done=m.filter(g=>g.v>=g.n).length;
+  $('qH').textContent=y?'Habits for the whole year':'Q'+rq+', '+QN[rq-1];
+  $('qS').textContent=y?(late?late+' of '+m.length+' behind pace. Those come first.':'Log each one as you go. A white mark on the bar shows where an even pace would be.'):qWhen(rq)+(m.length?', '+done+' of '+m.length+' done':'');
+  $('qA').textContent=y?'Add a habit':'Add a goal to Q'+rq;
+  const rank=g=>g.v>=g.n?2:behind(g)?0:1,was=drawRoad.q==rq?drawRoad.ids:[],at0=g=>{const i=was.indexOf(g.id);return i<0?999:i},L=[...m].sort((a,b)=>was.length?at0(a)-at0(b):rank(a)-rank(b));drawRoad.ids=L.map(g=>g.id);
+  const h=L.map((g,i)=>{const S=SEC.find(x=>x.id==g.s),id=esc(g.id),t=esc(g.t),fin=g.v>=g.n,gap=Math.floor(pace(g)*g.n)-g.v,pc=pace(g);
+    return `<article class="rc ${fin?'ok':''}" data-id="${id}" style="--c:${S.col};--n:${Math.min(i,8)}"><header><span>${S.name}</span>${fin?'Done':behind(g)?g.n>1?gap+' behind':'Overdue':g.v?'On pace':'Not started'}</header><h4>${t}</h4><div class="bar"><i style="width:${part(g)*100}%"></i>${g.n>1&&pc>0&&pc<1&&!fin?`<em style="left:${pc*100}%"></em>`:''}</div>
+    <div class="l"><button class="ed" id="e-${id}" data-e="${id}" aria-label="Edit: ${t}">Edit</button><div class="step">${g.n==1?`<button class="one plus" id="ro-${id}" data-rb="${g.v?-1:1}" data-rg="${id}" aria-pressed="${!!g.v}">${g.v?'Undo':'Mark done'}</button>`
+    :`<button id="rm-${id}" data-rb="-1" data-rg="${id}" aria-label="Take one off: ${t}" ${g.v?'':'disabled'}>−</button><span>${esc(g.v)}/${esc(g.n)}</span><button class="plus" id="rp-${id}" data-rb="1" data-rg="${id}" aria-label="Add one: ${t}" ${fin?'disabled':''}>+</button>`}</div></div></article>`}).join('')||`<p class="re">${y?'No habits yet. Add one you want to repeat all year.':'Nothing due this quarter. Add a goal, or edit another one to finish here.'}</p>`;
+  // same cards as before: update them in place so the bars slide instead of the list reloading
+  const T=document.createElement('div');T.innerHTML=h;const o=[...$('rl').children],n=[...T.children],same=o.length==n.length&&o.every((x,i)=>x.dataset.id&&x.dataset.id==n[i].dataset.id);
+  if(!same){$('rl').classList.toggle('still',drawRoad.q==rq);$('rl').innerHTML=h}
+  else o.forEach((x,i)=>{const y=n[i];x.className=y.className;x.style.setProperty('--c',y.style.getPropertyValue('--c'));for(const q of['header','h4','.l'])if(x.querySelector(q).outerHTML!=y.querySelector(q).outerHTML)x.querySelector(q).replaceWith(y.querySelector(q));
+    x.querySelector('.bar i').style.width=y.querySelector('.bar i').style.width;x.querySelector('.bar em')?.remove();const e=y.querySelector('.bar em');if(e)x.querySelector('.bar').append(e)});
+  drawRoad.q=rq}
+$('roadmap').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.rq){rq=d.rq=='y'?'y':+d.rq;draw()}else if(d.rb)bump(d.rg,+d.rb)});
+const addHere=()=>openDlg(rq=='y'?{s:'health',q:4,n:52,u:'weeks'}:{s:'career',q:rq,n:1});
+$('qA').onclick=addHere;
+
 // ---- sector panel, opened from a block on Home
 let sec=null;
 function openSec(id){sec=id;$('sG').innerHTML='';drawSec();$('sD').showModal()}
@@ -472,13 +508,13 @@ $('sD').addEventListener('click',e=>{if(e.target==$('sD')&&e.offsetY<0)return $(
 
 // ---- goal dialog
 $('fS').innerHTML=SEC.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
-function openDlg(g){if(!ready())return;editing=g.id||null;$('dT').textContent=editing?'Edit goal':'Add a goal';$('fT').value=g.t||'';$('fS').value=g.s;$('fQ').value=g.q||4;$('fN').value=g.n||12;$('fU').value=g.u||'';$('dD').hidden=!editing;$('dlg').showModal()}
+function openDlg(g){if(!ready())return;editing=g.id||null;$('dT').textContent=editing?'Edit goal':g.u?'Add a habit':'Add a goal';$('fT').value=g.t||'';$('fS').value=g.s;$('fQ').value=g.q||4;$('fN').value=g.n||12;$('fU').value=g.u||'';$('dD').hidden=!editing;$('dlg').showModal()}
 $('dX').onclick=()=>$('dlg').close();
 $('dF').onsubmit=e=>{e.preventDefault();const old=goals().find(g=>g.id==editing),n=Math.max(1,Math.round(+$('fN').value)||1),t=$('fT').value.trim();if(!t)return;
   const g={id:editing||'g'+Date.now().toString(36),t,s:$('fS').value,q:+$('fQ').value,n,u:$('fU').value.trim(),v:Math.min(n,old?.v||0)};$('dlg').close();setGoal(g,old?'Goal updated':'Goal added',old||{...g,gone:true})};
 $('dD').onclick=()=>{const g=goals().find(g=>g.id==editing);$('dlg').close();if(g)setGoal({...g,gone:true},'Goal deleted',g)};
 $('tU').onclick=()=>{$('toast').hidden=true;undo?.()};
-$('addTop').onclick=()=>openDlg({s:'career'});
+$('addTop').onclick=()=>document.documentElement.dataset.p=='roadmap'?addHere():openDlg({s:'career'});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.jm){mView='day';mMon=sel.slice(0,7);drawM();return go('money')}
   if(d.jt||d.jd||d.jn||d.mood||d.nx||d.more||d.en||d.jo)return jClick(d);
