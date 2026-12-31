@@ -283,6 +283,24 @@ dialog input,dialog select{display:block;width:100%;height:46px;margin-top:4px;p
 <div class="acts"><button class="btn hot">Save goal</button><button class="btn" type="button" id="dX">Cancel</button><button class="btn" type="button" id="dD">Delete</button></div></form></dialog>
 <div id="toast" role="status" hidden><span id="tM"></span><button id="tU">Undo</button></div>
 
+<style>
+/* Phone type scale, in one place. Boxes you type in stay at 16px: below that, iPhones zoom the page on tap. */
+@media(max-width:600px){
+body{font-size:14.5px;line-height:1.5}
+input,select,textarea,#lists textarea,#jf textarea{font-size:16px}
+.band,#tell{padding-block:26px}
+h1{font-size:29px}h2,#tell h2{font-size:24px}h2+p,.hero p{font-size:14.5px;margin-top:8px}.hero p{margin-bottom:16px}
+nav{min-height:55px;padding-block:5px}nav b{font-size:17px}.btn,nav .btn{font-size:14px;min-height:44px;padding-inline:15px}
+.stats div{padding-block:14px}.stats strong{font-size:23px}.stats span{font-size:13.5px}
+#lists{gap:14px;margin-top:18px}#lists header textarea{font-size:18px}#lists textarea{padding-block:10px;line-height:1.5}.list>button{font-size:14px}
+.lg{margin-top:16px;gap:22px}.lg h3{font-size:18px}.lt{padding:16px}.lt p{font-size:15px;line-height:1.65}.pt span{font-size:14px}
+.jn{margin-top:16px}.jn h3{font-size:18px}#jf label,.jh{font-size:15.5px}.mood button{font-size:14px}
+.calbar{margin-top:18px}.calbar h3,.mmh h3{font-size:20px}.panel{padding:16px}.panel h3{font-size:18px}.panel h4{font-size:14px;margin-top:14px}#hols{font-size:14px}
+.mmh{margin-top:16px}.mms span{font-size:13.5px}.mmt button{font-size:14px}.md header b{font-size:17px}.md button{min-height:52px;padding-block:6px}.md em{font-size:15px}.md small{font-size:13px}.md strong{font-size:15px}#mmB h4{font-size:17px;margin-top:20px}.mb p b{font-size:14.5px}
+.qt{margin-top:18px}.qt b{font-size:19px}.qh{margin:20px 0 12px}.qh h3{font-size:20px}.rc header{font-size:13px;padding-block:5px}.rc h4{font-size:15.5px;padding-top:11px}.rc .bar{margin-top:11px}.rc .l{padding-block:10px 11px}.rc .ed,.sg .ed{font-size:14px}
+.step span{font-size:15px}dialog h2{font-size:21px}#sD header b{font-size:26px}.sg{padding-block:12px}.sg h3{font-size:15.5px}
+.term{font-size:13.5px;padding:14px}#gate h1{font-size:29px}}
+</style>
 <script src="config.js"></script><script src="vendor/supabase.js"></script><script src="cloud.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
