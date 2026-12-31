@@ -15,7 +15,7 @@
   #pill{position:fixed;z-index:8;right:12px;top:74px;background:#000;color:#fff;border:1px solid #fff;padding:6px 12px;font-size:14px;max-width:calc(100vw - 24px)}
   #gate{position:fixed;inset:0;z-index:20;overflow:auto;background:#fff;color:#000;display:grid;place-items:center;padding:24px 16px}
   #gate form{width:min(400px,100%)}#gate label{display:block;margin-top:18px}#gate input{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid #000;background:#fff}
-  #gate .btn{width:100%;margin-top:24px}#gate p{margin-top:14px;color:var(--fog)}#gate #gE{color:var(--red)}#gate #gS{border:0;background:none;padding:0;text-decoration:underline;font-weight:500}#pill[hidden],#gate [hidden],#gate[hidden]{display:none}#acD p{margin-top:10px}</style>`);
+  #gate .btn{width:100%;margin-top:24px}#gate p{margin-top:14px;color:var(--fog)}#gate #gE{color:var(--red)}#gate #gS{border:0;background:none;padding:0;text-decoration:underline;font-weight:500}#pill[hidden],#gate [hidden],#gate[hidden]{display:none}#acD p,#adD p{margin-top:10px}#adL>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;border-top:1px solid #ddd;padding:12px 0}#adL code{display:block;font-size:14px;overflow-wrap:anywhere;user-select:all}#adL small{color:#555}#adL .off code{text-decoration:line-through;color:#777}#adL h3{margin-top:24px;margin-bottom:8px}#adL .btn{min-height:40px;padding:0 12px}#adS{color:var(--red)}@media(min-width:901px){#menu #adM{display:none}}</style>`);
   document.body.insertAdjacentHTML("beforeend", `<div id="pill" role="status" hidden></div>
   <div id="gate" hidden><form><h1>Plan 2027</h1><p id="gI"></p>
   <label for="gM">Email<input id="gM" type="email" autocomplete="username" required></label>
@@ -115,20 +115,49 @@
     document.addEventListener("visibilitychange", tick);
     document.querySelector("footer").insertAdjacentHTML("beforeend", '<span class="acts"><button class="btn" id="signOut">Sign out</button><button class="btn" id="acB">Delete account</button></span>');
     document.body.insertAdjacentHTML("beforeend", `<dialog id="acD" aria-labelledby="acT"><form><h2 id="acT">Delete your account?</h2><p>This permanently deletes your login and everything you saved: goals, journal, money, people, papers and images. It can't be undone.</p><label for="acI">Type DELETE to confirm<input id="acI" autocomplete="off" autocapitalize="characters"></label><p id="acE" role="alert" style="color:var(--red)"></p><div class="acts"><button class="btn hot">Delete everything</button><button class="btn" type="button" id="acX">Cancel</button></div></form></dialog>`);
+    admin();
     $("acB").onclick = () => { $("acI").value = ""; $("acE").textContent = ""; $("acD").showModal(); }; $("acX").onclick = () => $("acD").close();
     $("acD").querySelector("form").onsubmit = async e => { e.preventDefault(); if ($("acI").value.trim() != "DELETE") { $("acE").textContent = "Type DELETE in capital letters first."; return; }
       try { for (;;) { const { data, error } = await sb.storage.from("papers").list(uid, { limit: 100 }); if (error) throw error; if (!data.length) break; const r = await sb.storage.from("papers").remove(data.map(f => uid + "/" + f.name)); if (r.error) throw r.error; }
         const { error } = await sb.rpc("delete_me"); if (error) throw error; } catch { $("acE").textContent = "That didn't work. Check your internet and try again."; return; }
-      await sb.auth.signOut({ scope: "local" }).catch(() => {}); for (const k of ["uid", "rows:" + uid, "out:" + uid, "ups:" + uid, "ai:" + uid]) localStorage.removeItem(KEY + k); await caches.delete(IMG).catch(() => {}); location.reload(); };
+      await sb.auth.signOut({ scope: "local" }).catch(() => {}); for (const k of ["uid", "rows:" + uid, "out:" + uid, "ups:" + uid]) localStorage.removeItem(KEY + k); await caches.delete(IMG).catch(() => {}); location.reload(); };
     $("signOut").onclick = async () => {
       await push(); await sendUps();
       if (Object.keys(out).length || ups.length) return pill("Go online first, so your unsent changes aren't lost.");
       await sb.auth.signOut({ scope: "local" });
-      for (const k of ["uid", "rows:" + uid, "out:" + uid, "ups:" + uid, "ai:" + uid]) localStorage.removeItem(KEY + k);
+      for (const k of ["uid", "rows:" + uid, "out:" + uid, "ups:" + uid]) localStorage.removeItem(KEY + k);
       await caches.delete(IMG).catch(() => {});
       location.reload();
     };
   })();
+
+  // ---- invite codes: only for people in private.admins; the database checks this on every call
+  async function admin() {
+    const { data: yes } = await sb.rpc("is_admin").then(r => r, () => ({})); if (yes !== true) return;
+    $("signOut").insertAdjacentHTML("beforebegin", '<button class="btn" id="adB">Invite people</button>');
+    $("menu").insertAdjacentHTML("beforeend", '<a href="#invite" id="adM">Invite people</a>');
+    document.body.insertAdjacentHTML("beforeend", `<dialog id="adD" aria-labelledby="adT"><form><h2 id="adT">Invite people</h2><p>Make a code and send the link. Each person gets their own empty, private plan.</p><p id="adS" hidden>New accounts are switched off in Supabase, so codes won't work yet. <a href="https://supabase.com/dashboard/project/${new URL(cfg.url).hostname.split(".")[0]}/auth/providers" target="_blank" rel="noopener" style="color:inherit">Open the setting</a> and turn on "Allow new users to sign up".</p>
+      <div class="two"><label for="adN">Who is it for?<input id="adN" maxlength="60" placeholder="Optional" autocomplete="off"></label><label for="adU">How many people?<input id="adU" type="number" inputmode="numeric" min="1" max="100" value="1" required></label></div>
+      <p id="adE" role="status"></p><div class="acts"><button class="btn hot" id="adG">Create code</button><button class="btn" type="button" id="adX">Close</button></div></form><div id="adL"></div></dialog>`);
+    const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"), note = t => { $("adE").textContent = t; };
+    const fail = () => note("That didn't work. Check your internet and try again."), link = c => location.origin + location.pathname + "#join-" + c;
+    const draw = async () => {
+      const { data, error } = await sb.rpc("invite_list"); if (error) return fail();
+      $("adL").innerHTML = "<h3>Your codes</h3>" + (data.length ? data.map(i => { const full = i.uses >= i.max_uses, c = esc(i.code);
+        return `<div class="${i.active && !full ? "" : "off"}"><span><code>${c}</code><small>${i.note ? esc(i.note) + ". " : ""}${i.uses} of ${i.max_uses} used${i.active ? "" : ", switched off"}</small></span><span style="display:flex;gap:8px">${i.active && !full ? `<button class="btn hot" data-send="${c}">Send</button>` : ""}${full ? "" : `<button class="btn" data-set="${c}" data-on="${i.active ? "" : 1}">${i.active ? "Turn off" : "Turn on"}</button>`}</span></div>`; }).join("") : "<p>No codes yet.</p>");
+    };
+    const open = e => { e.preventDefault(); if ($("mB").getAttribute("aria-expanded") == "true") $("mB").click(); note(""); $("adD").showModal(); draw();
+      fetch(cfg.url + "/auth/v1/settings", { headers: { apikey: cfg.key } }).then(r => r.json()).then(s => { $("adS").hidden = !s.disable_signup; }).catch(() => {}); };
+    $("adB").onclick = $("adM").onclick = open; $("adX").onclick = () => $("adD").close();
+    $("adD").querySelector("form").onsubmit = async e => { e.preventDefault(); $("adG").disabled = true;
+      const { data, error } = await sb.rpc("invite_make", { p_note: $("adN").value, p_uses: +$("adU").value }); $("adG").disabled = false; if (error) return fail();
+      $("adN").value = ""; $("adU").value = 1; note("Code created: " + data); draw(); };
+    $("adL").onclick = async e => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+      if (d.send) { const url = link(d.send);
+        if (navigator.share) { try { await navigator.share({ title: "Plan 2027", text: "Join me on Plan 2027", url }); } catch {} return; }
+        try { await navigator.clipboard.writeText(url); note("Invite link copied."); } catch { note(url); } return; }
+      b.disabled = true; const { error } = await sb.rpc("invite_set", { p_code: d.set, p_active: !!d.on }); if (error) { b.disabled = false; return fail(); } draw(); };
+  }
 
   const db = {
     collection: c => ({ onSnapshot: f => { subs.push({ c, f }); if (loaded) f(snap(c)); } }),
@@ -154,13 +183,5 @@
       if (!b) { const { data, error } = await sb.storage.from("papers").download(p); if (error) throw error; b = data; c.put(at(p), new Response(b, { headers: { "Content-Type": "image/jpeg" } })).catch(() => {}); } return urls[p] = URL.createObjectURL(b); },
     async remove(l) { l = l.filter(okPath); if (!l.length) return; ups = ups.filter(p => !l.includes(p)); put("ups:" + uid, ups); const c = await caches.open(IMG); for (const p of l) c.delete(at(p)); await sb.storage.from("papers").remove(l).catch(() => {}); }
   };
-  // AI requests go through the server function, which holds the key
-  const ai = { ask: async (kind, data) => {
-    if (!navigator.onLine) throw new Error("offline");
-    const { data: r, error } = await sb.functions.invoke("day-ai", { body: { kind, data } });
-    if (error) { const b = await error.context?.json?.().catch(() => null); throw new Error(b?.code || "failed"); }
-    return r.result;
-  } };
-  const mayAsk = async () => { try { const { data, error } = await sb.from("ai_access").select("cap").maybeSingle(); if (!error) put("ai:" + uid, !!data?.cap); } catch {} return get("ai:" + uid, false) ? ai : null; };
-  window.claude = { use: async n => { await start; return n == "db" ? db : n == "user" ? { id: async () => uid } : n == "ai" ? await mayAsk() : n == "files" ? files : null; } };
+  window.claude = { use: async n => { await start; return n == "db" ? db : n == "user" ? { id: async () => uid } : n == "files" ? files : null; } };
 })();

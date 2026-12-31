@@ -9,7 +9,6 @@ A resolution plan, calendar and private journal. It is a static page on GitHub P
 | `site/papers.js`, `site/papers.css` | Paper boards: notes, drawing, arrows and images |
 | `site/config.js` | Supabase project URL and publishable key |
 | `supabase/migrations/` | Database table and access rules |
-| `supabase/functions/day-ai/` | AI server function: sorts a day into entries and writes the weekly letter |
 | `.github/workflows/pages.yml` | Deploys `site/` on every push to `main` |
 
 ## Set up
@@ -23,19 +22,9 @@ With `config.js` empty, the page still works and saves in the browser only.
 
 ## Letting others in
 
-- People register with an invite code. Add one in the SQL Editor: `insert into private.invites (code, max_uses) values ('something-long', 20);` Never commit a code.
+- People register with an invite code. Admins make codes from **Invite people** (in the phone menu and at the bottom of the page). Make someone an admin in the SQL Editor: `insert into private.admins (user_id) select id from auth.users where email = '...';` Never commit a code.
 - In Authentication, turn **Allow new users to sign up** on. Supabase's built-in email reaches only your own team, so either turn **Confirm email** off or connect your own SMTP server.
 - An invite link looks like `.../plan-2027/#join-CODE`.
-- To stop new registrations: `update private.invites set active = false;`
-- AI is off for new people, because it runs on your key. Allow someone with `insert into public.ai_access (user_id, cap) values ('their-id', 10);`
-
-## AI (optional)
-
-1. Run the `ai_usage` migration and deploy the `day-ai` function, with JWT checking on.
-2. Add your Claude API key as the function secret `ANTHROPIC_API_KEY`. It never belongs in this repository.
-3. The cap is 40 requests a day per person. Change `cap` in `ai_take()` to adjust it.
-
-Nothing is sent until you turn AI on in the page, and nothing it suggests is saved until you approve it.
 
 ## Good to know
 
