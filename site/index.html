@@ -25,8 +25,8 @@ button{cursor:pointer;min-height:44px}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}.white :focus-visible{outline-color:#000}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 /* one page shows at a time, chosen by the address: #journal, #money and so on */
-[data-p=home] [data-page]:not([data-page=home]),[data-p=journal] [data-page]:not([data-page=journal]),[data-p=calendar] [data-page]:not([data-page=calendar]),[data-p=money] [data-page]:not([data-page=money]),[data-p=papers] [data-page]:not([data-page=papers]),[data-p=focus] [data-page]:not([data-page=focus]),[data-p=roadmap] [data-page]:not([data-page=roadmap]){display:none!important}
-section[data-page]:not(.stats):not(#tell):not(#letter){min-height:calc(100dvh - 63px)}
+[data-p=home] [data-page]:not([data-page=home]),[data-p=journal] [data-page]:not([data-page=journal]),[data-p=calendar] [data-page]:not([data-page=calendar]),[data-p=money] [data-page]:not([data-page=money]),[data-p=people] [data-page]:not([data-page=people]),[data-p=papers] [data-page]:not([data-page=papers]),[data-p=focus] [data-page]:not([data-page=focus]),[data-p=roadmap] [data-page]:not([data-page=roadmap]){display:none!important}
+section[data-page]:not(.stats):not(#tell):not(#letter):not(#hH){min-height:calc(100dvh - 63px)}
 nav [aria-current]{color:var(--lime)!important}
 /* motion: transforms and opacity only; the reduced-motion rule above turns it all off */
 @keyframes up{from{opacity:0;transform:translateY(18px)}}
@@ -47,7 +47,7 @@ nav [aria-current]{color:var(--lime)!important}
 #fx{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;pointer-events:none;z-index:30}
 #sDays.live{cursor:pointer;color:var(--lime)}
 dialog[open]{animation:sheet .3s cubic-bezier(.2,.8,.3,1)}#toast{animation:sheet .3s}
-</style><link rel="stylesheet" href="papers.css"><script>{const P=['home', 'journal', 'calendar', 'money', 'papers', 'focus', 'roadmap'];document.documentElement.dataset.p=/^#paper-/.test(location.hash)?'papers':P.includes(location.hash.slice(1))?location.hash.slice(1):'home'}</script></head><body>
+</style><link rel="stylesheet" href="papers.css"><script>{const P=['home', 'journal', 'calendar', 'money', 'people', 'papers', 'focus', 'roadmap'];document.documentElement.dataset.p=/^#paper-/.test(location.hash)?'papers':P.includes(location.hash.slice(1))?location.hash.slice(1):'home'}</script></head><body>
 
 <style>
 nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:22px;padding:8px max(16px,calc((100vw - 1200px)/2),4vw);background:var(--night);border-bottom:1px solid var(--line)}
@@ -55,7 +55,7 @@ nav{min-height:63px}nav [hidden]{display:none}nav b{font-size:19px;margin-right:
 nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):hover{color:var(--lime)}
 @media(max-width:760px){nav a:not(.btn){display:none}}
 </style>
-<nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#calendar">Calendar</a><a href="#money">Money</a><a href="#papers">Papers</a><a href="#focus">Focus</a><a href="#roadmap">Roadmap</a></div><button class="btn hot" id="addTop">Add goal</button><button id="mB" aria-expanded="false" aria-controls="menu"><i></i>Menu</button></nav>
+<nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#calendar">Calendar</a><a href="#money">Money</a><a href="#people">People</a><a href="#papers">Papers</a><a href="#focus">Focus</a><a href="#roadmap">Roadmap</a></div><button class="btn hot" id="addTop">Add goal</button><button id="mB" aria-expanded="false" aria-controls="menu"><i></i>Menu</button></nav>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 40px;align-items:center;padding-block:clamp(28px,4vw,56px)}
@@ -80,6 +80,7 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 </style>
 <section class="band" id="tell" data-page="home" hidden><h2>Tell it your day</h2><p>Write it messy, in Burmese or English. It sorts your words into your journal, money, goals and calendar, and you check everything first.</p>
 <form id="tF"><textarea id="tT" maxlength="4000" aria-label="Your day" placeholder="Lunch 65, taxi 280. Gym after work, felt good. Read a paper on Friday."></textarea><div class="acts"><button class="btn hot" id="tB">Sort my day</button></div><p id="tE" role="status"></p></form></section>
+<section class="band" id="hH" data-page="home" hidden style="border-bottom:1px solid #ddd"><h2>Get in touch</h2><div id="hHl"></div></section>
 <header class="band hero" data-page="home"><div>
 <h1 id="hT">A year to plan, live and write down</h1>
 <p>Tap a block to log progress. Green is moving, red is behind, black has not started.</p>
@@ -190,6 +191,16 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 <p style="margin-top:12px"><b>Sort my day</b> sends what you typed, your goal names, categories and focus lines.</p><p style="margin-top:12px"><b>The weekly letter</b> sends your last seven days: journal, moods, notes, money totals, goals and focus lists, including anything about health or debt in them.</p>
 <div class="acts"><button class="btn hot" id="cY">Turn on</button><button class="btn" id="cN">Not now</button></div></dialog>
 <dialog id="sD" aria-labelledby="sH"><header><h2 id="sH"></h2><b id="sP"></b></header><p id="sW"></p><div id="sG"></div><div class="acts"><button class="btn hot" id="sX">Done</button><button class="btn" id="sA">Add a goal</button></div></dialog>
+<dialog id="hD" aria-labelledby="hT1"><div class="ht"><div id="hA"></div><div><h2 id="hT1"></h2><p id="hT2"></p></div></div>
+<label for="hW">What did you talk about?<input id="hW" maxlength="200" placeholder="Optional"></label><label for="hDt">When<input id="hDt" type="date"></label>
+<div class="h3b"><button class="btn hot" data-hk="c">Called</button><button class="btn hot" data-hk="m">Met</button><button class="btn hot" data-hk="s">Messaged</button></div>
+<label for="hN">Remember for next time<textarea id="hN" maxlength="3000" placeholder="Ask about the new job"></textarea></label><div id="hL"></div>
+<div class="acts"><button class="btn" id="hC">Close</button><button class="btn" id="hEd">Edit</button></div></dialog>
+<dialog id="hE" aria-labelledby="hET"><form id="hF"><h2 id="hET">Add a person</h2><label for="hfN">Name<input id="hfN" maxlength="60" required autocomplete="off"></label>
+<div class="two"><label for="hfG">Who they are<select id="hfG"><option>Family</option><option>Friend</option><option>Work</option><option>Teacher or mentor</option></select></label><label for="hfE">Keep in touch<select id="hfE"><option value="7">Every week</option><option value="14">Every 2 weeks</option><option value="30">Every month</option><option value="90">Every 3 months</option><option value="180">Every 6 months</option><option value="0">No reminder</option></select></label>
+<label for="hfM">Birthday month<select id="hfM"><option value="">Not set</option></select></label><label for="hfD">Birthday day<input id="hfD" type="number" min="1" max="31" inputmode="numeric"></label></div>
+<label for="hfL" id="hfLl">Last time you talked<input id="hfL" type="date"></label><p id="hfX" role="alert" style="color:var(--red);margin-top:10px"></p>
+<div class="acts"><button class="btn hot">Save</button><button class="btn" type="button" id="hfC">Cancel</button><button class="btn" type="button" id="hfR">Delete</button></div></form></dialog>
 <dialog id="mmD" aria-labelledby="mmDT"><form id="mmF"><h2 id="mmDT">Add entry</h2>
 <div class="k" style="margin-top:14px" role="group" aria-label="Type"><button type="button" data-mmk="e">Expense</button><button type="button" data-mmk="i">Income</button></div>
 <label for="mmA">Amount (฿)<input id="mmA" inputmode="decimal" autocomplete="off" required placeholder="0"></label>
@@ -213,6 +224,20 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 .list>button{width:100%;border:0;background:none;text-align:left;padding:0 14px;font:400 15px var(--mono)}.list>button:hover,#newList:hover{background:var(--lime)}
 #newList{margin-top:20px}
 </style>
+<style>
+.hg h3{font-size:15px;margin:20px 0 0;display:flex;gap:8px}.hg h3 span{color:#555;font-weight:400}
+.hr{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid #ddd;padding:10px 0}
+.hr>i,#hA{width:40px;height:40px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:14px}.late>i,.late#hA{background:var(--red)}.fine>i,.fine#hA{background:var(--green)}
+.hr .nm{border:0;background:none;padding:0;text-align:left;min-height:44px}.hr b{display:block;font-weight:600;overflow-wrap:anywhere}.hr small{display:block;font-size:13px;color:#555;line-height:1.4}.late small u{color:var(--red)}.hr u{text-decoration:none}
+#hH h2{font-size:19px}#hH .hr:last-child{border:0}
+#hD,#hE{max-height:calc(100dvh - 24px);overflow:auto}.ht{display:flex;align-items:center;gap:12px}.ht h2{margin:0;overflow-wrap:anywhere}.ht p{color:#555;font-size:13.5px}#hA{flex:none}
+.h3b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.h3b .btn{padding:0 6px}
+#hN{display:block;width:100%;min-height:74px;margin-top:4px;padding:10px 12px;border:1px solid #bbb;background:#fff;font-weight:400;line-height:1.5;resize:vertical}
+#hL{margin-top:16px}#hL h3{font-size:15px}#hL .nt button{min-height:40px}
+</style>
+<section class="band" id="people" data-page="people"><h2>People</h2><p>The people you want to keep in touch with, and who is due a call.</p>
+<div class="acts" style="margin-top:14px"><button class="btn hot" id="hAdd">Add a person</button></div><div id="hG" class="hg"></div><p id="hS" role="status" style="color:#555;font-size:13px;margin-top:16px">Loading your people…</p></section>
+
 <section class="band" id="papers" data-page="papers"><h2>Papers</h2><p>One board for each paper you read: notes, drawings, arrows and screenshots, anywhere you like.</p>
 <form class="pf" id="pp-form"><input id="pp-t" maxlength="200" placeholder="Paper title or link" aria-label="Paper title or link"><button class="btn hot">Start a board</button></form>
 <div class="pc" id="pp-f" role="group" aria-label="Filter by status"></div><form class="pf" onsubmit="return false"><input id="pp-q" type="search" placeholder="Search titles and notes" aria-label="Search papers"></form><div id="pp-list"></div></section>
@@ -295,7 +320,7 @@ nav{color:#fff}nav{border-color:#000}nav a:not(.btn):hover{color:#fff;text-decor
 #jw .has{background:var(--green);border-color:var(--green);color:#fff}.mood [aria-pressed=true],.mood [aria-pressed=true]:hover{background:#000;color:#fff}
 #grid{background:#ddd;border-color:#ddd}#grid>i{background:#fff}#grid .sat:not([aria-pressed=true]),#grid .sun:not([aria-pressed=true]),.dow .sat,.dow .sun{background:#efefef}#grid .sat:not([aria-pressed=true]):hover,#grid .sun:not([aria-pressed=true]):hover{background:#e2e2e2}
 #grid .hol:not([aria-pressed=true]),#hols b{background:var(--green);color:#fff;border-color:var(--green)}#grid em.h,#grid [aria-pressed=true] em.h{background:none;color:#fff;font-weight:600;padding-inline:0}
-#grid em{background:#000;color:#fff;border:1px solid #fff}#grid em.ok{background:var(--green)}#grid em.due{background:var(--red)}#grid .today b span:first-child{background:#000;color:#fff}#grid .today b span{background:none;color:inherit}#grid .today[aria-pressed=true] b span:first-child{background:#fff;color:#000}
+#grid em{background:#000;color:#fff;border:1px solid #fff}#grid em.ok{background:var(--green)}#grid em.bd{text-decoration:none}#grid em.due{background:var(--red)}#grid .today b span:first-child{background:#000;color:#fff}#grid .today b span{background:none;color:inherit}#grid .today[aria-pressed=true] b span:first-child{background:#fff;color:#000}
 .dots i{background:var(--green);border-color:#fff}
 .panel{background:#fff;color:#000;border:1px solid #000;color-scheme:light}.panel input,.panel select{background:#fff;color:#000;border-color:#bbb}.row button:hover,.rc .ed:hover{color:var(--red)}
 .mms{border-color:#bbb}.mmt,.mmt button+button{border-color:#bbb}.mmt [aria-pressed=true],.mmt [aria-pressed=true]:hover{background:#000;color:#fff}#mmQ,.bl input{background:#fff;border-color:#bbb}
@@ -312,7 +337,7 @@ nav{position:fixed;top:12px;right:14px;left:auto;min-height:0!important;padding:
 #mB{display:flex;align-items:center;gap:8px;min-height:40px;border:1px solid #000;background:#fff;color:#000;padding:0 13px;font-size:14px;font-weight:600}#mB:focus-visible{outline-color:#000;outline-offset:2px}#mB i{width:15px;height:9px;border-block:2px solid;transition:height .2s}#mB[aria-expanded=true]{background:#000;color:#fff}#mB[aria-expanded=true] i{height:2px;border-bottom:0}
 #menu{display:none;position:absolute;right:0;top:46px;width:min(240px,calc(100vw - 28px));margin:0;flex-direction:column;align-items:stretch;gap:0;background:#fff;border:1px solid #000;box-shadow:0 0 0 200vmax #0005;max-height:calc(100dvh - 76px);overflow-y:auto}#menu.on{display:flex;animation:drop1 .18s}@keyframes drop1{from{opacity:0;transform:translateY(-8px)}}
 nav #menu a{padding:0 16px;min-height:48px;display:flex;align-items:center;color:#000;font-size:15px;border-bottom:1px solid #ddd}nav #menu a:last-child{border:0}nav #menu a[aria-current]{background:#000;color:#fff!important;box-shadow:none;font-weight:600}
-[data-page]>h2:first-child,.hero h1{padding-right:104px}[data-page]{min-height:0}section[data-page]:not(.stats):not(#tell):not(#letter){min-height:calc(100dvh - 80px)}}
+[data-page]>h2:first-child,.hero h1{padding-right:104px}[data-page]{min-height:0}section[data-page]:not(.stats):not(#tell):not(#letter):not(#hH){min-height:calc(100dvh - 80px)}}
 /* ---- phone sizes, in one place */
 @media(max-width:600px){
 body{font-size:13.5px;line-height:1.5}input,select,textarea,#lists textarea,#jf textarea{font-size:14px}
@@ -513,7 +538,7 @@ function jClick(d){const k=jKey(),o=jt=='all'?{}:jDoc(k);
   else if(d.jo)return jGo(d.jo,sel);
   drawJ();drawCal()}
 // a page left open overnight moves on to the new day
-document.addEventListener('visibilitychange',()=>{const n=dk(new Date());if(document.hidden||n==jToday)return;if(jday==jToday)jday=n;jToday=n;draw();drawJ()});
+document.addEventListener('visibilitychange',()=>{const n=dk(new Date());if(document.hidden||n==jToday)return;if(jday==jToday)jday=n;jToday=n;draw();drawJ();drawH()});
 function jReady(m,note){jmode=m;$('jS').textContent=note;drawJ();drawCal()}
 function connectJ(){if(fmode=='local'){try{Jn=JSON.parse(localStorage.getItem('plan2027journal')||'{}')}catch{}return jReady('local','Your journal stays in this browser.')}
   jbase=fbase+'/lists/journal/';db.collection(jbase.slice(0,-1)).onSnapshot(q=>{const m={};q.docs.forEach(d=>m[d.id]=d.data());for(const p in pend)if(p.startsWith(jbase))m[p.slice(jbase.length)]=pend[p];Jn=m;
@@ -529,14 +554,14 @@ function drawCal(){const gs=goals(),a=new Date(2027,cm,1),n=new Date(2027,cm+1,0
   $('calT').textContent=a.toLocaleString('en-GB',{month:'long',year:'numeric'});$('cPrev').disabled=cm<=-1;$('cNext').disabled=cm>=11;$('cToday').disabled=mNow()<-1||mNow()>11;
   let o='<i></i>'.repeat(lead);
   for(let i=1;i<=n;i++){const d=new Date(2027,cm,i),k=dk(d),D=St.days[k]||{},it=D.items||[],lg=Object.keys(D.log||{}),due=dueOn(d,gs).length;
-    const h=hol(k),st=[...(h?[`<em class="h">${esc(h)}</em>`]:[]),...(due?[`<em class="due">${due} goals due</em>`]:isRev(d)?['<em class="due">Review</em>']:[]),...it.map(x=>`<em class="${x.done?'ok':''}">${esc(x.t)}</em>`)];
+    const h=hol(k),bd=ppl().filter(p=>bday(p,d.getFullYear())==k),st=[...(h?[`<em class="h">${esc(h)}</em>`]:[]),...(due?[`<em class="due">${due} goals due</em>`]:isRev(d)?['<em class="due">Review</em>']:[]),...bd.map(p=>`<em class="ok bd">${esc(p.name)}'s birthday</em>`),...it.map(x=>`<em class="${x.done?'ok':''}">${esc(x.t)}</em>`)];
     o+=`<button id="c-${k}" data-day="${k}" class="${k==today?'today':''}${h?' hol':['',' sun',' sat'][d.getDay()==0?1:d.getDay()==6?2:0]}" aria-pressed="${k==sel}" aria-label="${LONG.format(d)}: ${h?esc(h)+' holiday, ':''}${wrote('d-'+k)?'journal written, ':''}${it.length} planned, ${lg.length} logged${due?', '+due+' goals due':isRev(d)?', monthly review':''}"><b><span>${i}</span>${wrote('d-'+k)?'<span>✎</span>':''}</b>${st.slice(0,h?3:2).join('')}<span class="dots">${lg.slice(0,8).map(()=>'<i></i>').join('')}</span></button>`}
   $('grid').innerHTML=o+'<i></i>'.repeat((7-(lead+n)%7)%7);
   const hs=Object.entries(HOL).filter(([k])=>cm>=0&&+k.slice(0,2)==cm+1);
   $('hols').innerHTML=hs.length?hs.map(([k,t])=>`<span><b>${+k.slice(3)}</b> ${esc(t)}</span>`).join(''):'No holidays this month.';
   const d=at(sel),D=St.days[sel]||{},w=(d.getDay()+6)%7,due=dueOn(d,gs),row=(c,t,x,ok)=>`<div class="row"><i style="background:${c}"></i><span class="${ok?'ok':''}">${t}</span>${x}</div>`;
   $('pH').textContent=LONG.format(d);
-  $('pL').innerHTML='<h4>Journal</h4>'+row(BLACK,wrote('d-'+sel)?esc(peek(Jn['d-'+sel])):'Nothing written',`<button id="pj" data-jo="day">${wrote('d-'+sel)?'Open':'Write'}</button>`)+(mSpent(sel)?'<h4>Money</h4>'+row(RED,'Spent '+baht(mSpent(sel)),'<button id="pmm" data-jm="1">Open</button>'):'')+(hol(sel)?'<h4>Holiday</h4>'+row(GREEN,esc(hol(sel)),''):'')
+  $('pL').innerHTML='<h4>Journal</h4>'+row(BLACK,wrote('d-'+sel)?esc(peek(Jn['d-'+sel])):'Nothing written',`<button id="pj" data-jo="day">${wrote('d-'+sel)?'Open':'Write'}</button>`)+(mSpent(sel)?'<h4>Money</h4>'+row(RED,'Spent '+baht(mSpent(sel)),'<button id="pmm" data-jm="1">Open</button>'):'')+(()=>{const b=ppl().filter(p=>bday(p,+sel.slice(0,4))==sel),l=ppl().flatMap(p=>p.log.filter(l=>l.d==sel).map(l=>[p,l]));return b.length||l.length?'<h4>People</h4>'+b.map(p=>row(GREEN,esc(p.name)+"'s birthday",'')).join('')+l.map(([p,l])=>row(GREEN,(HOW[l.h]||'Talked')+' '+esc(p.name)+(l.t?': '+esc(l.t):''),'')).join(''):''})()+(hol(sel)?'<h4>Holiday</h4>'+row(GREEN,esc(hol(sel)),''):'')
     +((D.items||[]).length?'<h4>Planned</h4>'+D.items.map((x,i)=>row(x.done?GREEN:BLACK,esc(x.t),`<button id="pi${i}" data-tick="${i}">${x.done?'Undo':'Done'}</button><button id="px${i}" data-rm="${i}" aria-label="Remove ${esc(x.t)}">Remove</button>`,x.done)).join(''):'')
     +(Object.keys(D.log||{}).length?'<h4>Logged</h4>'+Object.entries(D.log).map(([id,v])=>{const g=gs.find(g=>g.id==id);return row(GREEN,esc(g?.t||'Deleted goal'),'+'+esc(v))}).join(''):'')
     +(isRev(d)?'<h4>Deadlines</h4>'+row(RED,'Monthly review','<button id="pm" data-jo="month">Write</button>')+due.map(g=>row(g.v>=g.n?GREEN:RED,esc(g.t),g.v>=g.n?'Done':esc(g.v)+'/'+esc(g.n),g.v>=g.n)).join(''):'');
@@ -795,11 +820,48 @@ async function connectA(){try{AI=await window.claude?.use?.('ai')||null}catch{AI
   if(!AI||fmode!='db'){amode='local';return drawLetter()}abase=fbase+'/lists/ai/';
   db.collection(abase.slice(0,-1)).onSnapshot(q=>{const m={};q.docs.forEach(d=>m[d.id]=d.data());for(const p in pend)if(p.startsWith(abase))m[p.slice(abase.length)]=pend[p];A=m;amode='db';$('lB').hidden=false;drawLetter()},()=>{})}
 
+// ---- people: private per person at data/users/<id>/lists/people/<key>
+// {name, g:'Friend', ev:30 days between talks, b:'MM-DD', n:'remember', at:'first saved', log:[{d,h:'c'|'m'|'s',t}]}
+let H={},hmode='load',hbase='',hid=null;
+const HOW={c:'Called',m:'Met',s:'Messaged',x:'Talked'},gap=(a,b)=>Math.round((at(b)-at(a))/MS),nDays=n=>n==1?'1 day':n+' days';
+const ppl=()=>Object.entries(H).filter(([,p])=>p&&!p.gone&&p.name).map(([id,p])=>({id,...p,log:Array.isArray(p.log)?p.log.filter(l=>l&&okDay(l.d)):[]}));
+function touch(p){const t=dk(new Date()),last=p.log.filter(l=>l.d<=t).sort((a,b)=>b.d.localeCompare(a.d))[0],ago=last?gap(last.d,t):null,left=p.ev?(last?p.ev-ago:0):null;
+  return{last,left,due:left!==null&&left<=0,when:left===null?'No reminder':left<0?nDays(-left)+' late':left==0?(last?'Due today':'Say hello'):'Due in '+nDays(left),said:last?(HOW[last.h]||'Talked')+' '+(ago==0?'today':ago==1?'yesterday':ago<60?ago+' days ago':'on '+DF({day:'numeric',month:'short',year:'numeric'}).format(at(last.d))):'Not logged yet'}}
+const bday=(p,y)=>{if(!/^\d\d-\d\d$/.test(p.b||''))return '';const d=y+'-'+p.b;return p.b=='02-29'&&!okDay(d)?y+'-02-28':d};
+const bdayIn=p=>{const t=dk(new Date()),y=+t.slice(0,4);let d=bday(p,y);if(!d)return null;if(d<t)d=bday(p,y+1);return gap(t,d)};
+const low=t=>t[0].toLowerCase()+t.slice(1),init=n=>[...n.trim().split(/\s+/)].slice(0,2).map(w=>[...w][0]).join('').toUpperCase();
+function saveH(id,o){H[id]=o;if(hmode=='local'){try{localStorage.setItem('plan2027people',JSON.stringify(H))}catch{}}else{const p=hbase+id;pend[p]=o;clearTimeout(tm[p]);tm[p]=setTimeout(()=>flush(p),350)}drawH();drawCal()}
+const hRow=(p,home)=>{const s=touch(p),b=bdayIn(p),bt=b!==null&&b<=14?(b==0?'Birthday today':'Birthday in '+nDays(b)):'';return `<div class="hr ${s.due?'late':s.left===null?'':'fine'}"><i>${esc(init(p.name))}</i><button class="nm" data-ho="${esc(p.id)}" id="h${home?'h':'o'}-${esc(p.id)}"><b>${esc(p.name)}</b><small><u>${bt&&(b==0||!s.due)?bt:s.when}</u>, ${low(s.said)}</small></button><button class="btn" data-ho="${esc(p.id)}" aria-label="Log a talk with ${esc(p.name)}">Log</button></div>`};
+function drawH(){const l=ppl().map(p=>({p,s:touch(p)})).sort((a,b)=>(a.s.left??1e6)-(b.s.left??1e6)||a.p.name.localeCompare(b.p.name)),due=l.filter(x=>x.s.due),ok=l.filter(x=>!x.s.due),f=document.activeElement?.id,
+    bs=l.map(x=>[x.p,bdayIn(x.p)]).filter(x=>x[1]!==null&&x[1]<=45).sort((a,b)=>a[1]-b[1]);
+  const grp=(t,a)=>a.length?`<h3>${t} <span>${a.length}</span></h3>`+a.map(x=>hRow(x.p)).join(''):'';
+  $('hG').innerHTML=grp('Due now',due)+grp(due.length?'In touch':'Everyone',ok)+(bs.length?'<h3>Birthdays coming up</h3>'+bs.map(([p,n])=>`<div class="nt"><span>${esc(p.name)}</span><time>${DF({day:'numeric',month:'short'}).format(at(bday(p,2028)))}, ${n==0?'today':'in '+nDays(n)}</time></div>`).join(''):'')||(hmode=='load'?'':'<p style="color:#555;margin-top:16px">No one here yet. Start with three people you would miss if a month went by.</p>');
+  const hm=l.filter(x=>x.s.due||bdayIn(x.p)===0);$('hH').hidden=!hm.length;$('hHl').innerHTML=hm.slice(0,3).map(x=>hRow(x.p,1)).join('')+(hm.length>3?`<p style="margin-top:10px"><a href="#people" style="color:#000">See all ${hm.length}</a></p>`:'');
+  if($('hD').open)drawHD();if(f&&document.activeElement?.id!=f&&/^h[oh]-/.test(f))$(f)?.focus({preventScroll:true})}
+function drawHD(){const p=ppl().find(p=>p.id==hid);if(!p)return $('hD').close();const s=touch(p);$('hA').textContent=init(p.name);$('hA').className=s.due?'late':s.left===null?'':'fine';$('hT1').textContent=p.name;$('hT2').textContent=p.g+'. '+s.when+', '+low(s.said)+(p.b?'. Birthday '+DF({day:'numeric',month:'long'}).format(at(bday(p,2028))):'');
+  if(document.activeElement!=$('hN')&&$('hN').value!=(p.n||''))$('hN').value=p.n||'';
+  const L=p.log.map((l,i)=>[l,i]).sort((a,b)=>b[0].d.localeCompare(a[0].d)||b[1]-a[1]);$('hL').innerHTML=L.length?'<h3>History</h3>'+L.slice(0,30).map(([l,i])=>`<div class="nt"><time>${DF({day:'numeric',month:'short'}).format(at(l.d))}</time><span>${HOW[l.h]||'Talked'}${l.t?': '+esc(l.t):''}</span><button data-hx="${i}" aria-label="Remove this entry">×</button></div>`).join('')+(L.length>30?`<p style="margin-top:8px;color:#555">Showing the latest 30 of ${L.length}.</p>`:''):''}
+function openH(id){hid=id;$('hW').value='';$('hDt').value=$('hDt').max=dk(new Date());$('hN').value='';drawHD();if(!$('hD').open)$('hD').showModal();$('hD').scrollTop=0;$('hD').focus()}
+function editH(id){if(hmode=='load')return toast('Your people are still loading. Try again in a moment.');hid=id;const p=id?H[id]:{};$('hET').textContent=id?'Edit person':'Add a person';$('hfN').value=p.name||'';$('hfG').value=p.g||'Friend';$('hfE').value=String(p.ev??30);const[m,d]=(p.b||'-').split('-');$('hfM').value=m;$('hfD').value=d?+d:'';$('hfLl').hidden=!!id;$('hfL').value='';$('hfL').max=dk(new Date());$('hfX').textContent='';$('hfR').hidden=!id;$('hE').showModal()}
+$('hfM').insertAdjacentHTML('beforeend',MON.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${DF({month:'long'}).format(new Date(2027,i,1))}</option>`).join(''));
+$('hAdd').onclick=()=>editH(null);$('hfC').onclick=()=>$('hE').close();$('hC').onclick=()=>$('hD').close();$('hEd').onclick=()=>{$('hD').close();editH(hid)};
+for(const i of ['people','hH'])$(i).addEventListener('click',e=>{const d=e.target.closest('[data-ho]')?.dataset;if(d)openH(d.ho)});
+$('hF').onsubmit=e=>{e.preventDefault();const name=$('hfN').value.trim(),m=$('hfM').value,d=+$('hfD').value,t=dk(new Date());if(!name)return $('hfN').focus();
+  if(!!m!=!!d||m&&!okDay('2028-'+m+'-'+String(d).padStart(2,'0'))){$('hfX').textContent='That birthday is not a real date. Set both the month and the day, or leave both empty.';return}
+  const id=hid||'h'+Date.now().toString(36),old=H[id]||{at:t,log:[]},l=$('hfL').value;saveH(id,{...old,name,g:$('hfG').value,ev:+$('hfE').value,b:m?m+'-'+String(d).padStart(2,'0'):'',log:!hid&&l&&l<=t?[{d:l,h:'x',t:''}]:old.log||[]});$('hE').close();toast(hid?'Saved':name+' added')};
+$('hfR').onclick=()=>{const id=hid,o=H[id];$('hE').close();saveH(id,{gone:true});toast(o.name+' deleted',()=>saveH(id,o))};
+$('hD').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset||{},id=hid,o=H[id];if(d.hk){const t=dk(new Date()),v=$('hDt').value;if(!okDay(v)||v>t)return $('hDt').focus();saveH(id,{...o,log:[...(o.log||[]),{d:v,h:d.hk,t:$('hW').value.trim()}]});$('hD').close();puff();toast(HOW[d.hk]+' '+o.name,()=>saveH(id,{...H[id],log:o.log||[]}))}
+  else if(d.hx){const x=ppl().find(p=>p.id==id).log[d.hx];saveH(id,{...o,log:o.log.filter(l=>l!==x)})}});
+$('hN').addEventListener('input',()=>saveH(hid,{...H[hid],n:$('hN').value}));
+function hReady(m,t){hmode=m;$('hS').textContent=t;drawH();drawCal()}
+function connectH(){if(fmode=='local'){try{H=JSON.parse(localStorage.getItem('plan2027people')||'{}')}catch{}return hReady('local','Your people stay in this browser.')}
+  hbase=fbase+'/lists/people/';db.collection(hbase.slice(0,-1)).onSnapshot(q=>{const m={};q.docs.forEach(d=>m[d.id]=d.data());for(const p in pend)if(p.startsWith(hbase))m[p.slice(hbase.length)]=pend[p];H=m;if(hmode=='load'){if(q.metadata?.fromCache)return;hReady('db','Only you can see this page.')}else{drawH();drawCal()}},()=>{$('hS').textContent="Your people couldn't load. Reload to try again."})}
+
 // ---- storage
 function local(){mode='local';try{const s=JSON.parse(localStorage.getItem('plan2027')||'{}');for(const k in St)Object.assign(St[k],s[k])}catch{}$('sync').textContent='Progress is saved in this browser only.';draw()}
 async function connect(){const slow=setTimeout(()=>{if(mode=='load')$('sync').textContent="Can't reach your saved progress yet. Reload to try again."},10000);
   try{db=window.claude?.use?await claude.use('db'):null}catch{db=null}
-  connectF().then(()=>{connectJ();connectM();connectA();connectP()});
+  connectF().then(()=>{connectJ();connectM();connectA();connectP();connectH()});
   if(!db){clearTimeout(slow);return local()}
   const got=new Set();
   for(const col in St)db.collection(col).onSnapshot(q=>{const m={};q.docs.forEach(d=>m[d.id]=d.data());
@@ -808,7 +870,7 @@ async function connect(){const slow=setTimeout(()=>{if(mode=='load')$('sync').te
     if(mode=='load'&&got.size==Object.keys(St).length){mode='db';clearTimeout(slow);$('sync').textContent='Saved to your account.'}
     draw()},()=>{$('sync').textContent="Saved progress couldn't load. Reload to try again."})}
 // ---- pages
-const PAGES={home:'Plan 2027',journal:'Journal',calendar:'Calendar',money:'Money',papers:'Papers',focus:'My focus',roadmap:'Roadmap'};
+const PAGES={home:'Plan 2027',journal:'Journal',calendar:'Calendar',money:'Money',people:'People',papers:'Papers',focus:'My focus',roadmap:'Roadmap'};
 const menu=v=>{$('menu').classList.toggle('on',v);$('mB').setAttribute('aria-expanded',v)};
 $('mB').onclick=()=>menu(!$('menu').classList.contains('on'));
 document.addEventListener('click',e=>{if(!e.target.closest('nav')||e.target.closest('#menu a'))menu(false)});document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('menu').classList.contains('on')){menu(false);$('mB').focus()}});
