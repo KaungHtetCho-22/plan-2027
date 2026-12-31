@@ -38,7 +38,7 @@
 
   // ---- sync: unsent changes wait in `out` on the device until the server has them
   const persist = () => put("rows:" + uid, { rows, since });
-  const status = () => { const n = Object.keys(out).length; pill(n && (blocked || !navigator.onLine) ? `${n} ${n == 1 ? "change" : "changes"} kept on this device, will sync` : ""); };
+  const status = () => { const n = Object.keys(out).length + ups.length; pill(n && (blocked || !navigator.onLine || (ups.length && !upBusy)) ? `${n} ${n == 1 ? "change" : "changes"} kept on this device, will sync` : ""); };
   const snap = c => ({ metadata: { fromCache: false }, docs: Object.keys(rows)
     .filter(p => p.startsWith(c + "/") && !p.slice(c.length + 1).includes("/"))
     .map(p => ({ id: p.slice(c.length + 1), data: () => rows[p] })) });
@@ -88,24 +88,25 @@
     uid = data?.session?.user?.id || (!navigator.onLine && get("uid", null)) || await askSignIn();
     put("uid", uid);
     const c = get("rows:" + uid, null); if (c) { rows = c.rows; since = c.since; }
-    out = get("out:" + uid, {}); Object.assign(rows, out);
+    out = get("out:" + uid, {}); Object.assign(rows, out); ups = get("ups:" + uid, []);
     // with a copy on the device, give the server a short head start and then open from the copy
     const first = () => c ? Promise.race([pull(), new Promise(r => setTimeout(() => r(false), navigator.onLine ? 3000 : 0))]) : pull();
     while (!(await first())) {
       if (c) break; // nothing new reachable, but this device has a copy
       pill("Can't reach your saved plan. Trying again…"); await new Promise(r => setTimeout(r, 4000));
     }
-    loaded = true; pill(""); emit(); push();
-    const tick = async () => { if (document.hidden) return; await push(); pull(); };
+    loaded = true; pill(""); emit(); push(); sendUps();
+    const tick = async () => { if (document.hidden) return; await push(); sendUps(); pull(); };
     setInterval(tick, 45000);
     addEventListener("online", tick); addEventListener("offline", status);
     document.addEventListener("visibilitychange", tick);
     document.querySelector("footer").insertAdjacentHTML("beforeend", '<button class="btn" id="signOut">Sign out</button>');
     $("signOut").onclick = async () => {
-      await push();
-      if (Object.keys(out).length) return pill("Go online first, so your unsent changes aren't lost.");
+      await push(); await sendUps();
+      if (Object.keys(out).length || ups.length) return pill("Go online first, so your unsent changes aren't lost.");
       await sb.auth.signOut({ scope: "local" });
-      for (const k of ["uid", "rows:" + uid, "out:" + uid]) localStorage.removeItem(KEY + k);
+      for (const k of ["uid", "rows:" + uid, "out:" + uid, "ups:" + uid]) localStorage.removeItem(KEY + k);
+      await caches.delete(IMG).catch(() => {});
       location.reload();
     };
   })();
@@ -119,6 +120,21 @@
       if (blocked && !kept) throw new Error("not saved");
     } })
   };
+  // Images for paper boards. Kept on the device first, so they show at once and can upload later.
+  const IMG = "plan-2027-img", at = p => location.origin + "/__img/" + p, urls = {}; let ups = [], upBusy = false;
+  const okPath = p => typeof p == "string" && p.startsWith(uid + "/") && !p.includes("..");
+  async function sendUps() {
+    if (upBusy || !ups.length) return; upBusy = true;
+    try { const c = await caches.open(IMG);
+      for (const p of [...ups]) { const r = await c.match(at(p)); if (r) { const { error } = await sb.storage.from("papers").upload(p, await r.blob(), { contentType: "image/jpeg" }); if (error && !/exists|duplicate/i.test(error.message)) break; } ups = ups.filter(x => x != p); put("ups:" + uid, ups); }
+    } catch {} upBusy = false; status();
+  }
+  const files = {
+    async save(blob) { const p = uid + "/" + crypto.randomUUID() + ".jpg"; await (await caches.open(IMG)).put(at(p), new Response(blob, { headers: { "Content-Type": "image/jpeg" } })); urls[p] = URL.createObjectURL(blob); ups.push(p); put("ups:" + uid, ups); sendUps(); return p; },
+    async url(p) { if (urls[p]) return urls[p]; if (!okPath(p)) throw new Error("bad path"); const c = await caches.open(IMG); let b = await (await c.match(at(p)))?.blob();
+      if (!b) { const { data, error } = await sb.storage.from("papers").download(p); if (error) throw error; b = data; c.put(at(p), new Response(b, { headers: { "Content-Type": "image/jpeg" } })).catch(() => {}); } return urls[p] = URL.createObjectURL(b); },
+    async remove(l) { l = l.filter(okPath); if (!l.length) return; ups = ups.filter(p => !l.includes(p)); put("ups:" + uid, ups); const c = await caches.open(IMG); for (const p of l) c.delete(at(p)); await sb.storage.from("papers").remove(l).catch(() => {}); }
+  };
   // AI requests go through the server function, which holds the key
   const ai = { ask: async (kind, data) => {
     if (!navigator.onLine) throw new Error("offline");
@@ -126,5 +142,5 @@
     if (error) { const b = await error.context?.json?.().catch(() => null); throw new Error(b?.code || "failed"); }
     return r.result;
   } };
-  window.claude = { use: async n => { await start; return n == "db" ? db : n == "user" ? { id: async () => uid } : n == "ai" ? ai : null; } };
+  window.claude = { use: async n => { await start; return n == "db" ? db : n == "user" ? { id: async () => uid } : n == "ai" ? ai : n == "files" ? files : null; } };
 })();

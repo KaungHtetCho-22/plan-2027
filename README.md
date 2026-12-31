@@ -6,6 +6,7 @@ A resolution plan, calendar and private journal. It is a static page on GitHub P
 |---|---|
 | `site/index.html` | The page |
 | `site/cloud.js` | Sign-in, sync and the offline copy |
+| `site/papers.js`, `site/papers.css` | Paper boards: notes, drawing, arrows and images |
 | `site/config.js` | Supabase project URL and publishable key |
 | `supabase/migrations/` | Database table and access rules |
 | `supabase/functions/day-ai/` | AI server function: sorts a day into entries and writes the weekly letter |
@@ -13,7 +14,7 @@ A resolution plan, calendar and private journal. It is a static page on GitHub P
 
 ## Set up
 
-1. **Supabase:** create a project, open the SQL Editor and run the file in `supabase/migrations/`.
+1. **Supabase:** create a project, open the SQL Editor and run the files in `supabase/migrations/` in order.
 2. **Your account:** in Authentication, add a user with your email and a strong password, marked as confirmed. Then turn off new sign-ups.
 3. **Config:** copy the project URL and the *publishable* (or `anon`) key into `site/config.js`. Never use the `secret` or `service_role` key.
 4. **GitHub:** push to `main`, then in Settings, Pages, set the source to **GitHub Actions**.
