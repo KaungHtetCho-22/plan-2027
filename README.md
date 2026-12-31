@@ -7,6 +7,7 @@ A resolution plan, calendar and private journal. It is a static page on GitHub P
 | `site/index.html` | The page |
 | `site/cloud.js` | Sign-in, sync and the offline copy |
 | `site/papers.js`, `site/papers.css` | Paper boards: notes, drawing, arrows and images |
+| `site/moments.js`, `site/moments.css` | Moments: a private photo and note album |
 | `site/config.js` | Supabase project URL and publishable key |
 | `supabase/migrations/` | Database table and access rules |
 | `.github/workflows/pages.yml` | Deploys `site/` on every push to `main` |

@@ -174,7 +174,7 @@
   async function sendUps() {
     if (upBusy || !ups.length) return; upBusy = true;
     try { const c = await caches.open(IMG);
-      for (const p of [...ups]) { const r = await c.match(at(p)); if (r) { const { error } = await sb.storage.from("papers").upload(p, await r.blob(), { contentType: "image/jpeg" }); if (error && !/exists|duplicate/i.test(error.message)) break; } ups = ups.filter(x => x != p); put("ups:" + uid, ups); }
+      while (ups.length) { const p = ups[0], r = await c.match(at(p)); if (r) { const { error } = await sb.storage.from("papers").upload(p, await r.blob(), { contentType: "image/jpeg" }); if (error && !/exists|duplicate/i.test(error.message)) break; } ups = ups.filter(x => x != p); put("ups:" + uid, ups); }
     } catch {} upBusy = false; status();
   }
   const files = {

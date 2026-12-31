@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="moments.css"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* White, black, red, green. Black: text, buttons, plans. Green: done, logged, income, days off. Red: spending, behind, deadlines. */
 :root{--night:#000;--deep:#f5f5f5;--line:#ddd;--fog:#555;--red:#e00000;--green:#008a35;--lime:var(--green);--sky:var(--green);--vio:#fff;--font:Inter,"Noto Sans Myanmar","Myanmar Text",system-ui,-apple-system,sans-serif;--mono:var(--font)}
@@ -55,7 +55,7 @@ nav{min-height:63px}nav [hidden]{display:none}nav b{font-size:19px;margin-right:
 nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):hover{color:var(--lime)}
 @media(max-width:760px){nav a:not(.btn){display:none}}
 </style>
-<nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#calendar">Calendar</a><a href="#money">Money</a><a href="#people">People</a><a href="#papers">Papers</a><a href="#focus">Focus</a><a href="#roadmap">Roadmap</a></div><button class="btn hot" id="addTop">Add goal</button><button id="mB" aria-expanded="false" aria-controls="menu"><i></i>Menu</button></nav>
+<nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#calendar">Calendar</a><a href="#money">Money</a><a href="#people">Moments</a><a href="#papers">Papers</a><a href="#focus">Focus</a><a href="#roadmap">Roadmap</a></div><button class="btn hot" id="addTop">Add goal</button><button id="mB" aria-expanded="false" aria-controls="menu"><i></i>Menu</button></nav>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 40px;align-items:center;padding-block:clamp(28px,4vw,56px)}
@@ -220,8 +220,11 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 #hN{display:block;width:100%;min-height:74px;margin-top:4px;padding:10px 12px;border:1px solid #bbb;background:#fff;font-weight:400;line-height:1.5;resize:vertical}
 #hL{margin-top:16px}#hL h3{font-size:15px}#hL .nt button{min-height:40px}
 </style>
-<section class="band" id="people" data-page="people"><h2>People</h2><p>The people you want to keep in touch with, and who is due a call.</p>
-<div class="acts" style="margin-top:14px"><button class="btn hot" id="hAdd">Add a person</button></div><div id="hG" class="hg"></div><p id="hS" role="status" style="color:#555;font-size:13px;margin-top:16px">Loading your people…</p></section>
+<section class="band" id="people" data-page="people"><h2>Moments</h2><p>Your private album of the good times: photos, a few words, where and with whom.</p>
+<div class="mt" id="moM" role="group" aria-label="Show"><button data-mt="m" aria-pressed="true">Moments</button><button data-mt="p" aria-pressed="false">People</button></div>
+<div id="moAll"><div class="acts" style="margin-top:14px"><button class="btn hot" id="moB">Add a moment</button></div><input id="mo-q" type="search" placeholder="Search moments" aria-label="Search moments" hidden><div id="mo-l"><p style="margin-top:20px;color:#555">Loading your moments…</p></div></div>
+<div id="hAll" hidden><p style="margin-top:14px">People you want to keep in touch with, and who is due a call.</p>
+<div class="acts" style="margin-top:14px"><button class="btn hot" id="hAdd">Add a person</button></div><div id="hG" class="hg"></div><p id="hS" role="status" style="color:#555;font-size:13px;margin-top:16px">Loading your people…</p></div></section>
 
 <section class="band" id="papers" data-page="papers"><h2>Papers</h2><p>One board for each paper you read: notes, drawings, arrows and screenshots, anywhere you like.</p>
 <form class="pf" id="pp-form"><input id="pp-t" maxlength="200" placeholder="Paper title or link" aria-label="Paper title or link"><button class="btn hot">Start a board</button></form>
@@ -338,9 +341,14 @@ nav{min-height:52px;padding-block:4px}nav b{font-size:15px}.btn,nav .btn{font-si
 .step span,.step .one{font-size:13.5px}dialog h2{font-size:17px}#mmA{font-size:20px;height:50px}#sD header{padding-block:14px}#sD header b{font-size:19px}.sg{padding-block:12px}.sg h3{font-size:14.5px}#gate h1{font-size:22px}}
 </style>
 <script>if(/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1)document.querySelector('meta[name=viewport]').content+=',maximum-scale=1'</script>
-<div id="qM" role="group" aria-label="Add something"><button data-q="e">Expense</button><button data-q="n">Note</button><button data-q="p">Plan</button></div><button id="qB" aria-label="Add something" aria-expanded="false" aria-controls="qM"><i></i></button>
+<dialog id="moD" aria-labelledby="moH"><form id="moG"><h2 id="moH" tabindex="-1" style="outline:0"></h2><div id="moP"></div><input type="file" id="moF" accept="image/*" multiple hidden aria-label="Photos">
+<label for="moT">What did you do?<input id="moT" maxlength="100" placeholder="Football with the AIT team" autocomplete="off"></label><label for="moN">Note<textarea id="moN" maxlength="4000" placeholder="What do you want to remember?"></textarea></label>
+<div class="two"><label for="moW">With<input id="moW" maxlength="120" list="moWl" autocomplete="off" placeholder="Names"></label><label for="moL">Where<input id="moL" maxlength="80" autocomplete="off" placeholder="Place"></label></div><datalist id="moWl"></datalist><label for="moDa">Day<input id="moDa" type="date" min="1950-01-01" max="2028-12-31" required></label>
+<p id="moE" role="status" style="color:var(--red);margin-top:10px"></p><div class="acts"><button class="btn hot" id="moS">Save</button><button class="btn" type="button" id="moC">Cancel</button><button class="btn" type="button" id="moX">Delete</button></div></form></dialog>
+<dialog id="moV" aria-label="Photo"><img id="moVi" alt=""><p id="moVc" aria-live="polite"></p><button id="moVx" aria-label="Close">×</button><button id="moVp" aria-label="Previous photo">‹</button><button id="moVn" aria-label="Next photo">›</button></dialog>
+<div id="qM" role="group" aria-label="Add something"><button data-q="e">Expense</button><button data-q="n">Note</button><button data-q="p">Plan</button><button data-q="m">Moment</button></div><button id="qB" aria-label="Add something" aria-expanded="false" aria-controls="qM"><i></i></button>
 <dialog id="qD" aria-labelledby="qT"><form id="qF"><h2 id="qT"></h2><label for="qN" id="qNl">Note<textarea id="qN" maxlength="500" placeholder="Idea, link, reminder"></textarea></label><div id="qP"><label for="qW">What?<input id="qW" maxlength="100" placeholder="Dinner with a friend" autocomplete="off"></label><div class="two"><label for="qDa">Day<input id="qDa" type="date" min="2026-01-01" max="2028-12-31"></label><label for="qSec">Sector<select id="qSec"></select></label></div></div><p id="qE" role="alert" style="color:var(--red);margin-top:10px"></p><div class="acts"><button class="btn hot">Save</button><button class="btn" type="button" id="qC">Cancel</button></div></form></dialog>
-<script src="config.js"></script><script src="vendor/supabase.js"></script><script src="cloud.js"></script><script src="papers.js"></script>
+<script src="config.js"></script><script src="vendor/supabase.js"></script><script src="cloud.js"></script><script src="papers.js"></script><script src="moments.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const C=['#e00000','#008a35','#000000','#ffffff'],RED='#e00000',GREEN='#008a35',BLACK='#000';
@@ -450,7 +458,7 @@ function draw(){const gs=goals(),f=document.activeElement?.id;blocks(gs);
 
 // ---- journal: private per person at data/users/<id>/lists/journal/<key>
 // keys: d-2027-01-05, w-<monday>, m-2027-01, y-2027
-let Jn={},jmode='load',jbase='data/users/?/lists/journal/',jt='day',jday=dk(new Date()),jToday=jday,jShown='',jMax=40;
+let Mo=null,Jn={},jmode='load',jbase='data/users/?/lists/journal/',jt='day',jday=dk(new Date()),jToday=jday,jShown='',jMax=40;
 const FLD={day:[['text','Journal','What happened today? How did it feel? What do you want to remember?']],
 week:[['a','What went well this week?',''],['b','What was hard?',''],['c','What matters most next week?','']],
 month:[['a','What moved forward?',''],['b','What got stuck, and why?',''],['c','What changes next month?',''],['text','Notes for the month','Anything else worth keeping']],
@@ -526,7 +534,7 @@ function drawCal(){drawPat();const gs=goals(),a=new Date(2027,cm,1),n=new Date(2
   $('hols').innerHTML=hs.length?hs.map(([k,t])=>`<span><b>${+k.slice(3)}</b> ${esc(t)}</span>`).join(''):'No holidays this month.';
   const d=at(sel),D=St.days[sel]||{},w=(d.getDay()+6)%7,due=dueOn(d,gs),row=(c,t,x,ok)=>`<div class="row"><i style="background:${c}"></i><span class="${ok?'ok':''}">${t}</span>${x}</div>`;
   $('pH').textContent=LONG.format(d);
-  $('pL').innerHTML='<h4>Journal</h4>'+row(BLACK,wrote('d-'+sel)?esc(peek(Jn['d-'+sel])):'Nothing written',`<button id="pj" data-jo="day">${wrote('d-'+sel)?'Open':'Write'}</button>`)+(mSpent(sel)?'<h4>Money</h4>'+row(RED,'Spent '+baht(mSpent(sel)),'<button id="pmm" data-jm="1">Open</button>'):'')+(()=>{const b=ppl().filter(p=>bday(p,+sel.slice(0,4))==sel),l=ppl().flatMap(p=>p.log.filter(l=>l.d==sel).map(l=>[p,l]));return b.length||l.length?'<h4>People</h4>'+b.map(p=>row(GREEN,esc(p.name)+"'s birthday",'')).join('')+l.map(([p,l])=>row(GREEN,(HOW[l.h]||'Talked')+' '+esc(p.name)+(l.t?': '+esc(l.t):''),'')).join(''):''})()+(hol(sel)?'<h4>Holiday</h4>'+row(GREEN,esc(hol(sel)),''):'')
+  $('pL').innerHTML='<h4>Journal</h4>'+row(BLACK,wrote('d-'+sel)?esc(peek(Jn['d-'+sel])):'Nothing written',`<button id="pj" data-jo="day">${wrote('d-'+sel)?'Open':'Write'}</button>`)+(Mo?.on(sel).length?'<h4>Moments</h4>'+Mo.on(sel).map((m,i)=>row(GREEN,esc(m.t||'Moment')+(m.ph.length?', '+m.ph.length+(m.ph.length==1?' photo':' photos'):''),`<button id="pmo${i}" data-mo="${esc(m.id)}">Open</button>`)).join(''):'')+(mSpent(sel)?'<h4>Money</h4>'+row(RED,'Spent '+baht(mSpent(sel)),'<button id="pmm" data-jm="1">Open</button>'):'')+(()=>{const b=ppl().filter(p=>bday(p,+sel.slice(0,4))==sel),l=ppl().flatMap(p=>p.log.filter(l=>l.d==sel).map(l=>[p,l]));return b.length||l.length?'<h4>People</h4>'+b.map(p=>row(GREEN,esc(p.name)+"'s birthday",'')).join('')+l.map(([p,l])=>row(GREEN,(HOW[l.h]||'Talked')+' '+esc(p.name)+(l.t?': '+esc(l.t):''),'')).join(''):''})()+(hol(sel)?'<h4>Holiday</h4>'+row(GREEN,esc(hol(sel)),''):'')
     +((D.items||[]).length?'<h4>Planned</h4>'+D.items.map((x,i)=>row(x.done?GREEN:BLACK,esc(x.t),`<button id="pi${i}" data-tick="${i}">${x.done?'Undo':'Done'}</button><button id="px${i}" data-rm="${i}" aria-label="Remove ${esc(x.t)}">Remove</button>`,x.done)).join(''):'')
     +(Object.keys(D.log||{}).length?'<h4>Logged</h4>'+Object.entries(D.log).map(([id,v])=>{const g=gs.find(g=>g.id==id);return row(GREEN,esc(g?.t||'Deleted goal'),'+'+esc(v))}).join(''):'')
     +(isRev(d)?'<h4>Deadlines</h4>'+row(RED,'Monthly review','<button id="pm" data-jo="month">Write</button>')+due.map(g=>row(g.v>=g.n?GREEN:RED,esc(g.t),g.v>=g.n?'Done':esc(g.v)+'/'+esc(g.n),g.v>=g.n)).join(''):'');
@@ -598,6 +606,7 @@ $('dD').onclick=()=>{const g=goals().find(g=>g.id==editing);$('dlg').close();if(
 $('tU').onclick=()=>{$('toast').hidden=true;undo?.()};
 $('addTop').onclick=()=>document.documentElement.dataset.p=='roadmap'?addHere():openDlg({s:'career'});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.mo)return Mo?.open(d.mo);
   if(d.jm){mView='day';mMon=sel.slice(0,7);drawM();return go('money')}
   if(d.jt||d.jd||d.jn||d.mood||d.nx||d.more||d.en||d.jo)return jClick(d);
   if(d.nav||d.day||d.tick||d.rm)return calClick(d);
@@ -731,7 +740,10 @@ function patterns(){const spent={};for(const e of ents())if(e.k=='e')spent[e.d]=
   return out}
 function drawPat(){const p=patterns();$('lP').innerHTML=p.map(([a,b])=>`<div class="pt"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')+(p.length?'<p style="font-size:14px;margin-top:8px">Things seen together, not proof that one causes the other.</p>':'<p>No clear pattern yet. Rate your days in the journal and log your spending, and links between mood, money and exercise will show up here.</p>')}
 
-async function connectP(){let files=null;try{files=await window.claude?.use?.('files')}catch{}if(!files||fmode!='db'){$('pp-list').innerHTML='<p>Sign in to use boards.</p>';return}window.Papers({db,files,base:fbase,esc,toast})}
+async function connectP(){let files=null;try{files=await window.claude?.use?.('files')}catch{}if(!files||fmode!='db'){$('pp-list').innerHTML='<p>Sign in to use boards.</p>';$('mo-l').innerHTML='<p>Sign in to keep moments.</p>';return}window.Papers({db,files,base:fbase,esc,toast});
+  Mo=window.Moments({db,files,base:fbase,esc,toast,okDay:d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d>='1950'&&d<'2029'&&dk(at(d))==d,today:()=>dk(new Date()),fmt:(d,o)=>DF(o).format(at(d)),names:()=>ppl().map(p=>p.name),changed:()=>drawCal()})}
+function tabP(t){$('moAll').hidden=t!='m';$('hAll').hidden=t!='p';$('moM').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mt==t))}
+$('moM').onclick=e=>{const t=e.target.closest('button')?.dataset.mt;if(t)tabP(t)};$('hH').addEventListener('click',e=>{if(e.target.closest('a'))tabP('p')});$('moB').onclick=()=>toast('Your moments are still loading. Try again in a moment.');
 
 // ---- people: private per person at data/users/<id>/lists/people/<key>
 // {name, g:'Friend', ev:30 days between talks, b:'MM-DD', n:'remember', at:'first saved', log:[{d,h:'c'|'m'|'s',t}]}
@@ -783,7 +795,7 @@ async function connect(){const slow=setTimeout(()=>{if(mode=='load')$('sync').te
     if(mode=='load'&&got.size==Object.keys(St).length){mode='db';clearTimeout(slow);$('sync').textContent='Saved to your account.'}
     draw()},()=>{$('sync').textContent="Saved progress couldn't load. Reload to try again."})}
 // ---- pages
-const PAGES={home:'Plan 2027',journal:'Journal',calendar:'Calendar',money:'Money',people:'People',papers:'Papers',focus:'My focus',roadmap:'Roadmap'};
+const PAGES={home:'Plan 2027',journal:'Journal',calendar:'Calendar',money:'Money',people:'Moments',papers:'Papers',focus:'My focus',roadmap:'Roadmap'};
 const menu=v=>{$('menu').classList.toggle('on',v);$('mB').setAttribute('aria-expanded',v)};
 $('mB').onclick=()=>menu(!$('menu').classList.contains('on'));
 document.addEventListener('click',e=>{if(!e.target.closest('nav')||e.target.closest('#menu a'))menu(false)});document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('menu').classList.contains('on')){menu(false);$('mB').focus()}});
@@ -800,7 +812,7 @@ function showPage(){document.querySelector('nav').classList.remove('off');lastY=
 let qk='n';$('qSec').innerHTML=$('pS').innerHTML;
 function quick(on){$('qM').classList.toggle('on',on);$('qB').setAttribute('aria-expanded',on);$('qB').setAttribute('aria-label',on?'Close':'Add something')}
 $('qB').onclick=()=>{const on=!$('qM').classList.contains('on');quick(on);if(on)$('qM').firstElementChild.focus({preventScroll:true})};
-$('qM').onclick=e=>{const q=e.target.closest('button')?.dataset.q;quick(false);if(!q)return;const now=dk(new Date());if(q=='e'){mMon=now.slice(0,7);return openM()}
+$('qM').onclick=e=>{const q=e.target.closest('button')?.dataset.q;quick(false);if(!q)return;const now=dk(new Date());if(q=='m')return Mo?Mo.open():toast('Your moments are still loading. Try again in a moment.');if(q=='e'){mMon=now.slice(0,7);return openM()}
   if(q=='n'?jmode=='load':!ready())return q=='n'&&toast('Your journal is still loading. Try again in a moment.');
   qk=q;$('qT').textContent=q=='n'?'Quick note':'Add a plan';$('qNl').hidden=q!='n';$('qP').hidden=q!='p';$('qN').value=$('qW').value=$('qE').textContent='';$('qDa').value=now;$('qD').showModal();$(q=='n'?'qN':'qW').focus()};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('qM').classList.contains('on')){quick(false);$('qB').focus()}});$('qC').onclick=()=>$('qD').close();$('qF').oninput=()=>$('qE').textContent='';
