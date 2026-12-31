@@ -26,7 +26,7 @@ button{cursor:pointer;min-height:44px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 /* one page shows at a time, chosen by the address: #journal, #money and so on */
 [data-p=home] [data-page]:not([data-page=home]),[data-p=journal] [data-page]:not([data-page=journal]),[data-p=calendar] [data-page]:not([data-page=calendar]),[data-p=money] [data-page]:not([data-page=money]),[data-p=focus] [data-page]:not([data-page=focus]),[data-p=roadmap] [data-page]:not([data-page=roadmap]){display:none!important}
-section[data-page]:not(.stats):not(.cli):not(#week):not(#tell):not(#letter){min-height:calc(100dvh - 63px)}
+section[data-page]:not(.stats):not(.cli):not(#tell):not(#letter){min-height:calc(100dvh - 63px)}
 nav [aria-current]{color:var(--lime)!important}
 /* motion: transforms and opacity only; the reduced-motion rule above turns it all off */
 @keyframes up{from{opacity:0;transform:translateY(18px)}}
@@ -75,24 +75,6 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 </style>
 <section class="band" id="tell" data-page="home" hidden><h2>Tell it your day</h2><p>Write it messy, in Burmese or English. It sorts your words into your journal, money, goals and calendar, and you check everything first.</p>
 <form id="tF"><textarea id="tT" maxlength="4000" aria-label="Your day" placeholder="Lunch 65, taxi 280. Gym after work, felt good. Read a paper on Friday."></textarea><div class="acts"><button class="btn hot" id="tB">Sort my day</button></div><p id="tE" role="status"></p></form></section>
-<style>
-#week{padding-block:clamp(24px,3.5vw,44px)}.wh{display:flex;align-items:baseline;gap:14px}.wh h2{flex:1;font-size:clamp(28px,4vw,40px)}.wh b{font:400 18px var(--mono)}
-#ws{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
-#ws button{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid #9fb0b8;background:#fff;padding:9px 0 10px;font:400 14px var(--mono);transition:background .2s}#ws button:hover{border-color:var(--night)}
-#ws i{width:26px;height:26px;border:1.5px solid #9fb0b8;border-radius:50%;display:grid;place-items:center;font:700 15px/1 var(--mono);color:var(--night)}#ws .ok i{background:var(--lime);border-color:var(--night)}#ws .rest i{border-style:dashed}
-#ws .now{color:#b3170d;font-weight:700}#ws [aria-pressed=true]{outline:3px solid var(--night);outline-offset:-1px}
-#wc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:center;margin-top:14px;padding:20px;background:#eef3f5;border:1px solid var(--night);transition:background .3s}#wc.ok{background:var(--lime)}
-#wc small{display:block;font-size:15px;color:#43565f}#wc.ok small{color:var(--night)}#wc h3{font-size:clamp(21px,2.8vw,28px);line-height:1.25;font-weight:500;margin-top:2px;overflow-wrap:anywhere}#wc.ok h3{text-decoration:line-through;text-decoration-thickness:1px}
-#wc .r{display:flex;align-items:center;gap:18px}#wE{border:0;background:none;padding:0;font:400 15px var(--mono);text-decoration:underline}#wc .btn{min-width:140px}
-#wF{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;grid-column:1/-1}#wF label{grid-column:1/-1;font-weight:500}#wF input{height:48px;padding:0 12px;border:1px solid var(--night);background:#fff;width:100%}#week [hidden]{display:none!important}
-@keyframes pop{40%{transform:scale(1.35)}}#ws .pop i{animation:pop .35s}#wN{font-size:14px;color:#43565f;margin-top:12px}
-@media(max-width:600px){#ws{gap:4px}#wc{grid-template-columns:minmax(0,1fr);padding:16px}#wc .r{flex-direction:row-reverse;justify-content:space-between}#wc .btn{flex:1}#wF{grid-template-columns:1fr 1fr}#wF input{grid-column:1/-1}}
-</style>
-<section class="band white" id="week" data-page="home"><div class="wh"><h2>This week</h2><b id="wP"></b></div>
-<div id="ws" role="group" aria-label="Choose a day"></div>
-<div id="wc"><div id="wT"><small id="wD"></small><h3 id="wK"></h3></div><div class="r" id="wR"><button class="btn hot" id="wB">Mark done</button><button id="wE">Edit task</button></div>
-<form id="wF" hidden><label for="wI" id="wL"></label><input id="wI" maxlength="90" placeholder="Leave empty for a rest day"><button class="btn hot">Save</button><button class="btn" type="button" id="wX">Cancel</button></form></div>
-<p id="wN"></p></section>
 <header class="band hero" data-page="home"><div>
 <h1>A year to plan, live and write down</h1>
 <p>Your resolutions, calendar and journal in one place. Tap a block to log progress and watch it rise.</p>
@@ -342,7 +324,7 @@ const BASE=[
 ['joy','fresh','Try something new every month',12,'firsts',4],
 ['joy','hobby','Give a hobby two hours a week',52,'weeks',4]
 ].map(([s,id,t,n,u,q])=>({s,id,t,n,u,q,v:0}));
-const WEEK=[['Mon','Plan the week, then exercise','health'],['Tue','Project night: build one small piece','build'],['Wed','Exercise and language study','health'],['Thu','Write or research for one hour','career'],['Fri','See a friend, or keep a screen-free evening','people'],['Sat','Exercise, then hobby or somewhere new','joy'],['Sun','Call family, reset home, check spending','home']];
+const WEEK='Mon Tue Wed Thu Fri Sat Sun'.split(' ');
 const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),MS=864e5;
 const St={goals:{},weeks:{},reviews:{},days:{}};
 let db=null,mode='load',editing=null,undo=null,tt;
@@ -399,7 +381,6 @@ function draw(){const gs=goals(),f=document.activeElement?.id;blocks(gs);
   const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),pre=t<T0;
   $('sDays').textContent=Math.max(0,Math.round(((pre?T0:new Date(2028,0,1))-t)/MS));$('sDaysL').textContent=pre?($('sDays').textContent=='1'?'day':'days')+' until 2027 starts':'days left in 2027';
   drawRoad(gs);
-  drawWeek();
   drawCal();if($('sD').open)drawSec();if(f&&document.activeElement?.id!=f)$(f)?.focus({preventScroll:true})}
 
 // ---- journal: private per person at data/users/<id>/lists/journal/<key>
@@ -430,7 +411,7 @@ function drawJ(){const all=jt=='all',load=jmode=='load',f=document.activeElement
   if(jShown!=k){$('jf').innerHTML=FLD[jt].map(([x,l,p])=>`<label for="j-${x}">${l}<textarea id="j-${x}" data-jx="${x}" class="${day?'big':''}" placeholder="${p}"></textarea></label>`).join('');jShown=k}
   FLD[jt].forEach(([x])=>{const e=$('j-'+x);e.disabled=load;if(document.activeElement!=e&&e.value!=(o[x]||''))e.value=o[x]||''});
   if(day){const m=at(weekKey(at(jday)));
-    $('jw').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(m.getFullYear(),m.getMonth(),m.getDate()+i),q=dk(d);return `<button id="jw${i}" data-jd="${q}" class="${wrote('d-'+q)?'has':''}" aria-pressed="${q==jday}" aria-label="${LONG.format(d)}${wrote('d-'+q)?', written':''}">${WEEK[i][0]}<b>${d.getDate()}</b></button>`}).join('');
+    $('jw').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(m.getFullYear(),m.getMonth(),m.getDate()+i),q=dk(d);return `<button id="jw${i}" data-jd="${q}" class="${wrote('d-'+q)?'has':''}" aria-pressed="${q==jday}" aria-label="${LONG.format(d)}${wrote('d-'+q)?', written':''}">${WEEK[i]}<b>${d.getDate()}</b></button>`}).join('');
     $('jm').innerHTML=MOOD.map((t,i)=>`<button id="jm${i}" data-mood="${i+1}" aria-pressed="${o.mood==i+1}" ${load?'disabled':''}>${t}</button>`).join('');
     $('nl').innerHTML=(o.notes||[]).map((n,i)=>`<div class="nt"><time>${esc(n.at)}</time><span>${esc(n.t)}</span><button data-nx="${i}" id="nx${i}" aria-label="Remove note: ${esc(n.t)}">×</button></div>`).join('')}
   if(f&&document.activeElement?.id!=f)$(f)?.focus({preventScroll:true})}
@@ -455,7 +436,7 @@ function jClick(d){const k=jKey(),o=jt=='all'?{}:jDoc(k);
   else if(d.jo)return jGo(d.jo,sel);
   drawJ();drawCal()}
 // a page left open overnight moves on to the new day
-document.addEventListener('visibilitychange',()=>{const n=dk(new Date());if(document.hidden||n==jToday)return;if(jday==jToday)jday=n;jToday=n;wd=null;draw();drawJ()});
+document.addEventListener('visibilitychange',()=>{const n=dk(new Date());if(document.hidden||n==jToday)return;if(jday==jToday)jday=n;jToday=n;draw();drawJ()});
 function jReady(m,note){jmode=m;$('jS').textContent=note;drawJ();drawCal()}
 function connectJ(){if(fmode=='local'){try{Jn=JSON.parse(localStorage.getItem('plan2027journal')||'{}')}catch{}return jReady('local','Your journal stays in this browser.')}
   jbase=fbase+'/lists/journal/';db.collection(jbase.slice(0,-1)).onSnapshot(q=>{const m={};q.docs.forEach(d=>m[d.id]=d.data());for(const p in pend)if(p.startsWith(jbase))m[p.slice(jbase.length)]=pend[p];Jn=m;
@@ -467,19 +448,18 @@ const dueOn=(d,gs)=>d.getFullYear()==2027&&d.getMonth()%3==2&&new Date(2027,d.ge
 const HOL={'01-01':"New Year's Day",'04-13':'Songkran','04-14':'Songkran','04-15':'Songkran','05-20':'Visakha Bucha Day','06-03':"Queen Suthida's Birthday",'07-28':"King's Birthday",'08-12':"Mother's Day",'10-13':'King Bhumibol Memorial Day','12-31':"New Year's Eve"};
 const hol=k=>k.startsWith('2027-')?HOL[k.slice(5)]:'';
 const isRev=d=>d.getFullYear()==2027&&new Date(2027,d.getMonth()+1,0).getDate()==d.getDate();
-const anchor=d=>!!(St.weeks[weekKey(d)]||{})['d'+(d.getDay()+6)%7];
 function drawCal(){const gs=goals(),a=new Date(2027,cm,1),n=new Date(2027,cm+1,0).getDate(),lead=(a.getDay()+6)%7,today=dk(new Date());
   $('calT').textContent=a.toLocaleString('en-GB',{month:'long',year:'numeric'});$('cPrev').disabled=cm<=-1;$('cNext').disabled=cm>=11;$('cToday').disabled=mNow()<-1||mNow()>11;
   let o='<i></i>'.repeat(lead);
   for(let i=1;i<=n;i++){const d=new Date(2027,cm,i),k=dk(d),D=St.days[k]||{},it=D.items||[],lg=Object.keys(D.log||{}),due=dueOn(d,gs).length;
     const h=hol(k),st=[...(h?[`<em class="h">${esc(h)}</em>`]:[]),...(due?[`<em class="due">${due} goals due</em>`]:isRev(d)?['<em class="due">Review</em>']:[]),...it.map(x=>`<em class="${x.done?'ok':''}" style="background:${col(x.s)}">${esc(x.t)}</em>`)];
-    o+=`<button id="c-${k}" data-day="${k}" class="${k==today?'today':''}${h?' hol':['',' sun',' sat'][d.getDay()==0?1:d.getDay()==6?2:0]}" aria-pressed="${k==sel}" aria-label="${LONG.format(d)}: ${h?esc(h)+' holiday, ':''}${wrote('d-'+k)?'journal written, ':''}${it.length} planned, ${lg.length} logged${due?', '+due+' goals due':isRev(d)?', monthly review':''}"><b><span>${i}</span>${anchor(d)||wrote('d-'+k)?`<span>${wrote('d-'+k)?'✎':''}${anchor(d)?'✓':''}</span>`:''}</b>${st.slice(0,h?3:2).join('')}<span class="dots">${lg.slice(0,8).map(id=>`<i style="background:${col(gs.find(g=>g.id==id)?.s)}"></i>`).join('')}</span></button>`}
+    o+=`<button id="c-${k}" data-day="${k}" class="${k==today?'today':''}${h?' hol':['',' sun',' sat'][d.getDay()==0?1:d.getDay()==6?2:0]}" aria-pressed="${k==sel}" aria-label="${LONG.format(d)}: ${h?esc(h)+' holiday, ':''}${wrote('d-'+k)?'journal written, ':''}${it.length} planned, ${lg.length} logged${due?', '+due+' goals due':isRev(d)?', monthly review':''}"><b><span>${i}</span>${wrote('d-'+k)?'<span>✎</span>':''}</b>${st.slice(0,h?3:2).join('')}<span class="dots">${lg.slice(0,8).map(id=>`<i style="background:${col(gs.find(g=>g.id==id)?.s)}"></i>`).join('')}</span></button>`}
   $('grid').innerHTML=o+'<i></i>'.repeat((7-(lead+n)%7)%7);
   const hs=Object.entries(HOL).filter(([k])=>cm>=0&&+k.slice(0,2)==cm+1);
   $('hols').innerHTML=hs.length?hs.map(([k,t])=>`<span><b>${+k.slice(3)}</b> ${esc(t)}</span>`).join(''):'No holidays this month.';
   const d=at(sel),D=St.days[sel]||{},w=(d.getDay()+6)%7,due=dueOn(d,gs),row=(c,t,x,ok)=>`<div class="row"><i style="background:${c}"></i><span class="${ok?'ok':''}">${t}</span>${x}</div>`;
   $('pH').textContent=LONG.format(d);
-  $('pL').innerHTML='<h4>Journal</h4>'+row('#fff',wrote('d-'+sel)?esc(peek(Jn['d-'+sel])):'Nothing written',`<button id="pj" data-jo="day">${wrote('d-'+sel)?'Open':'Write'}</button>`)+(mSpent(sel)?'<h4>Money</h4>'+row('#ff4438','Spent '+baht(mSpent(sel)),'<button id="pmm" data-jm="1">Open</button>'):'')+(hol(sel)?'<h4>Holiday</h4>'+row('#ffe02e',esc(hol(sel)),''):'')+(task(w)?'<h4>Weekly task</h4>'+row(col(WEEK[w][2]),esc(task(w)),`<button id="pa" data-anchor="1">${anchor(d)?'Undo':'Mark done'}</button>`,anchor(d)):'')
+  $('pL').innerHTML='<h4>Journal</h4>'+row('#fff',wrote('d-'+sel)?esc(peek(Jn['d-'+sel])):'Nothing written',`<button id="pj" data-jo="day">${wrote('d-'+sel)?'Open':'Write'}</button>`)+(mSpent(sel)?'<h4>Money</h4>'+row('#ff4438','Spent '+baht(mSpent(sel)),'<button id="pmm" data-jm="1">Open</button>'):'')+(hol(sel)?'<h4>Holiday</h4>'+row('#ffe02e',esc(hol(sel)),''):'')
     +((D.items||[]).length?'<h4>Planned</h4>'+D.items.map((x,i)=>row(col(x.s),esc(x.t),`<button id="pi${i}" data-tick="${i}">${x.done?'Undo':'Done'}</button><button id="px${i}" data-rm="${i}" aria-label="Remove ${esc(x.t)}">Remove</button>`,x.done)).join(''):'')
     +(Object.keys(D.log||{}).length?'<h4>Logged</h4>'+Object.entries(D.log).map(([id,v])=>{const g=gs.find(g=>g.id==id);return row(col(g?.s),esc(g?.t||'Deleted goal'),'+'+esc(v))}).join(''):'')
     +(isRev(d)?'<h4>Deadlines</h4>'+row('#ff4438','Monthly review','<button id="pm" data-jo="month">Write</button>')+due.map(g=>row(col(g.s),esc(g.t),g.v>=g.n?'Done':esc(g.v)+'/'+esc(g.n),g.v>=g.n)).join(''):'');
@@ -492,25 +472,8 @@ function calClick(d){
   if(d.nav){if(d.nav=='0'){cm=mNow();sel=dk(new Date())}else{cm=Math.max(-1,Math.min(11,cm+ +d.nav));sel=cm==mNow()?dk(new Date()):dk(new Date(2027,cm,1))}return draw()}
   if(d.day){sel=d.day;return draw()}
   if(!ready())return;const it=St.days[sel]?.items||[],k=sel;
-  if(d.anchor){const D=at(sel),w=weekKey(D),i='d'+(D.getDay()+6)%7,o={...St.weeks[w]};o[i]=!o[i];save('weeks',w,o);return draw()}
   if(d.tick)return setItems(k,it.map((x,i)=>i==d.tick?{...x,done:!x.done}:x));
   if(d.rm){const x=it[d.rm];setItems(k,it.filter((_,i)=>i!=d.rm));toast('Removed: '+x.t,()=>setItems(k,[...(St.days[k]?.items||[]),x]))}}
-
-// ---- this week: one small task a day, the same seven each week until edited (saved as weeks/plan)
-let wd=null,wPop=-1;
-const today7=()=>(new Date().getDay()+6)%7,task=i=>String(St.weeks.plan?.t?.[i]??WEEK[i][1]),FULL='Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' ');
-function drawWeek(){const w=St.weeks[weekKey()]||{},t=today7(),k=wd??t,on=!!w['d'+k],has=[0,1,2,3,4,5,6].filter(task),n=has.filter(i=>w['d'+i]).length,N=new Date(),lw=St.weeks[weekKey(new Date(N.getFullYear(),N.getMonth(),N.getDate()-7))]||{},ln=has.filter(i=>lw['d'+i]).length;
-  $('wP').textContent=n+' of '+has.length+' done';
-  $('ws').innerHTML=WEEK.map(([d],i)=>`<button id="wd${i}" data-wd="${i}" class="${w['d'+i]?'ok ':''}${task(i)?'':'rest '}${i==t?'now ':''}${i==wPop?'pop':''}" aria-pressed="${i==k}" aria-label="${FULL[i]}${i==t?', today':''}: ${esc(task(i)||'Rest day')}${w['d'+i]?', done':''}">${d}<i>${w['d'+i]?'✓':''}</i></button>`).join('');wPop=-1;
-  $('wc').className=on?'ok':'';$('wD').textContent=(k==t?'Today, ':k==t+1?'Tomorrow, ':k==t-1?'Yesterday, ':'')+FULL[k];$('wK').textContent=task(k)||'Rest day';
-  $('wB').hidden=!task(k);$('wB').textContent=on?'Undo':'Mark done';$('wB').className=on?'btn':'btn hot';
-  $('wN').textContent=(n==has.length&&n?'Every task done this week. ':'')+(ln?'Last week you did '+ln+' of '+has.length+'. ':'')+'Ticks start fresh every Monday.'}
-const editing7=v=>{$('wF').hidden=!v;$('wT').hidden=$('wR').hidden=v};
-$('ws').addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(!b)return;wd=+b.dataset.wd;if(wd==today7())wd=null;editing7(false);drawWeek();$(b.id)?.focus({preventScroll:true})});
-$('wB').onclick=()=>{if(!ready())return;const k=wd??today7(),id=weekKey(),w={...St.weeks[id]};w['d'+k]=!w['d'+k];if(w['d'+k])wPop=k;save('weeks',id,w);draw()};
-$('wE').onclick=()=>{if(!ready())return;const k=wd??today7();$('wL').textContent='Every '+FULL[k];$('wI').value=task(k);$('wF').dataset.k=k;editing7(true);$('wI').focus()};
-$('wX').onclick=()=>{editing7(false);$('wE').focus()};
-$('wF').onsubmit=e=>{e.preventDefault();const k=+$('wF').dataset.k,old=[0,1,2,3,4,5,6].map(task),t=[...old];t[k]=$('wI').value.trim();editing7(false);save('weeks','plan',{t});draw();toast(t[k]?'Every '+FULL[k]+': '+t[k]:FULL[k]+' is a rest day now',()=>{save('weeks','plan',{t:old});draw()})};
 
 // ---- roadmap: one quarter, or the year-long habits, at a time
 const QM=[['Jan','Mar'],['Apr','Jun'],['Jul','Sep'],['Oct','Dec']],QN=['January to March','April to June','July to September','October to December'];
@@ -570,7 +533,7 @@ $('addTop').onclick=()=>document.documentElement.dataset.p=='roadmap'?addHere():
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.jm){mView='day';mMon=sel.slice(0,7);drawM();return go('money')}
   if(d.jt||d.jd||d.jn||d.mood||d.nx||d.more||d.en||d.jo)return jClick(d);
-  if(d.nav||d.day||d.anchor||d.tick||d.rm)return calClick(d);
+  if(d.nav||d.day||d.tick||d.rm)return calClick(d);
   if(d.e){const g=goals().find(g=>g.id==d.e);g&&openDlg(g)}
   else if(d.c)run(d.c)});
 
