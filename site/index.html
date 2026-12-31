@@ -35,12 +35,17 @@ nav [aria-current]{color:var(--lime)!important}
 @keyframes hop{35%{transform:translateY(-34px)}70%{transform:translateY(5px)}}
 @keyframes grow{from{transform:scaleX(0)}}@keyframes growy{from{transform:scaleY(0)}}
 @keyframes sheet{from{opacity:0;transform:translateY(40px)}}
-[data-page]>*{animation:up .45s cubic-bezier(.2,.8,.3,1) backwards}[data-page]>:nth-child(2){animation-delay:.05s}[data-page]>:nth-child(3){animation-delay:.1s}[data-page]>:nth-child(n+4){animation-delay:.15s}
+@keyframes page{from{opacity:0;transform:translate(var(--dx,0px),12px)}}@keyframes flash{from{background:var(--lime);color:var(--night)}}@keyframes rise{from{opacity:.15;transform:translateY(34px) scale(.97)}}
+[data-page]{overflow-x:clip}[data-page]>*{animation:page .45s cubic-bezier(.2,.8,.3,1) backwards}[data-page]>:nth-child(2){animation-delay:.05s}[data-page]>:nth-child(3){animation-delay:.1s}[data-page]>:nth-child(n+4){animation-delay:.15s}
 #blocks{overflow:visible;animation:none}#blocks [data-s]{cursor:pointer}#blocks [data-s]:focus-visible{outline:none}#blocks [data-s]:focus-visible .top,#blocks [data-s]:hover .top{fill:#fff}
-#blocks.go .d{animation:drop .75s calc(var(--i)*85ms) backwards}#blocks .d.hop{animation:hop .6s}
+#blocks.go .d{animation:drop .75s calc(var(--i)*85ms) backwards}#blocks .d.hop{animation:hop .6s calc(var(--w,0)*70ms) backwards}@media(hover:hover){#blocks .top{transition:fill .2s}#blocks [data-s] .d{transition:transform .25s}#blocks [data-s]:hover .d{transform:translateY(-12px)}}
 #blocks .f{animation:bob 2.6s calc(1s + var(--i)*260ms) ease-in-out infinite alternate}
 .mbar i,.sg .bar i{transform-origin:left;animation:grow .6s cubic-bezier(.2,.8,.3,1)}.mtr .c i{transform-origin:bottom;animation:growy .6s cubic-bezier(.2,.8,.3,1)}
 .btn,.dock a,.step button,.ck i{transition:transform .12s}.btn:active,.step button:active,.ck:active i{transform:scale(.94)}
+@supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.stats div,.lt,.pt,.list,.mb,.bl{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 55%}}}
+.md button.new{animation:flash 1.3s}.it.new{animation:flash .9s}
+#fx{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;pointer-events:none;z-index:30}
+#sDays.live{cursor:pointer;color:var(--lime)}
 dialog[open]{animation:sheet .3s cubic-bezier(.2,.8,.3,1)}#toast{animation:sheet .3s}
 </style><script>{const P=['home', 'journal', 'calendar', 'money', 'focus', 'roadmap'];document.documentElement.dataset.p=P.includes(location.hash.slice(1))?location.hash.slice(1):'home'}</script></head><body>
 
@@ -76,7 +81,7 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 <section class="band" id="tell" data-page="home" hidden><h2>Tell it your day</h2><p>Write it messy, in Burmese or English. It sorts your words into your journal, money, goals and calendar, and you check everything first.</p>
 <form id="tF"><textarea id="tT" maxlength="4000" aria-label="Your day" placeholder="Lunch 65, taxi 280. Gym after work, felt good. Read a paper on Friday."></textarea><div class="acts"><button class="btn hot" id="tB">Sort my day</button></div><p id="tE" role="status"></p></form></section>
 <header class="band hero" data-page="home"><div>
-<h1>A year to plan, live and write down</h1>
+<h1 id="hT">A year to plan, live and write down</h1>
 <p>Your resolutions, calendar and journal in one place. Tap a block to log progress and watch it rise.</p>
 <div class="acts"><a class="btn hot" href="#journal">Write today</a><a class="btn" href="#money">Log money</a></div></div>
 <svg id="blocks" viewBox="0 0 600 430" role="group" aria-label="Eight life sectors. Choose one to log progress"></svg></header>
@@ -281,6 +286,7 @@ dialog input,dialog select{display:block;width:100%;height:46px;margin-top:4px;p
 <div class="two"><label for="fS">Sector<select id="fS"></select></label><label for="fQ">Finish by<select id="fQ"><option value="1">End of March</option><option value="2">End of June</option><option value="3">End of September</option><option value="4">End of December</option></select></label>
 <label for="fN">Target number<input id="fN" type="number" min="1" max="100000" step="1" required></label><label for="fU">Counted in<input id="fU" maxlength="24" placeholder="sessions"></label></div>
 <div class="acts"><button class="btn hot">Save goal</button><button class="btn" type="button" id="dX">Cancel</button><button class="btn" type="button" id="dD">Delete</button></div></form></dialog>
+<canvas id="fx" popover="manual" aria-hidden="true"></canvas>
 <div id="toast" role="status" hidden><span id="tM"></span><button id="tU">Undo</button></div>
 
 <style>
@@ -379,7 +385,39 @@ const pack=g=>({s:g.s,t:g.t,n:g.n,u:g.u||'',q:g.q,v:g.v,...(g.gone?{gone:true}:{
 function setGoal(g,msg,old){save('goals',g.id,pack(g));draw();if(msg)toast(msg,old&&(()=>setGoal(old)))}
 function bump(id,by,day=dk(new Date())){if(!ready())return null;const g=goals().find(x=>x.id==id);if(!g)return null;
   const v=Math.max(0,Math.min(g.n,g.v+by));if(v==g.v)return g;const n={...g,v};
-  const dv=v-g.v;logDay(day,id,dv);setGoal(n);toast(v==g.n?'Finished: '+g.t:g.t+': '+v+' of '+g.n,()=>{const c=goals().find(x=>x.id==id);if(c){logDay(day,id,-dv);setGoal({...c,v:Math.max(0,Math.min(c.n,c.v-dv))})}});return n}
+  const dv=v-g.v;if(dv>0){if(v==g.n)cheer();else puff()}logDay(day,id,dv);setGoal(n);toast(v==g.n?'Finished: '+g.t:g.t+': '+v+' of '+g.n,()=>{const c=goals().find(x=>x.id==id);if(c){logDay(day,id,-dv);setGoal({...c,v:Math.max(0,Math.min(c.n,c.v-dv))})}});return n}
+
+// ---- effects: little cubes that burst, numbers that count. Off when the device asks for less motion
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let bits=[],raf=0,pt=[innerWidth/2,innerHeight/2];
+addEventListener('pointerdown',e=>{pt=[e.clientX,e.clientY]},{capture:true,passive:true});
+function burst(x,y,n=14,power=1,cols=C){if(calm.matches||document.hidden)return;
+  for(let i=0;i<n&&bits.length<420;i++){const a=Math.random()*Math.PI*2,v=(2+Math.random()*5)*power;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2.5*power,z:3+Math.random()*5*Math.min(1.5,power),c:cols[i%cols.length],l:1,d:.011+Math.random()*.012})}
+  // the top layer keeps the cubes above an open panel; older phones fall back to z-index
+  const f=$('fx');try{if(f.matches(':popover-open'))f.hidePopover();f.showPopover()}catch{f.style.display='block'}
+  if(!raf){const k=Math.min(2,devicePixelRatio||1);f.width=innerWidth*k;f.height=innerHeight*k;f.getContext('2d').setTransform(k,0,0,k,0,0);burst.t=performance.now();raf=requestAnimationFrame(tickFx)}}
+function tickFx(t){const g=$('fx').getContext('2d'),dt=Math.min(3,(t-burst.t)/16.7);burst.t=t;g.clearRect(0,0,innerWidth,innerHeight);
+  bits=bits.filter(b=>(b.l-=b.d*dt)>0&&b.y<innerHeight+40);
+  for(const b of bits){b.vy+=.17*dt;b.vx*=.99;b.x+=b.vx*dt;b.y+=b.vy*dt;const w=b.z,h=w/2;g.globalAlpha=Math.min(1,b.l*2);
+    const face=(p,sh)=>{g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(b.x+x,b.y+y):g.moveTo(b.x+x,b.y+y));g.closePath();g.fillStyle=b.c;g.fill();if(sh){g.fillStyle='rgba(9,26,35,'+sh+')';g.fill()}};
+    face([[-w,0],[0,h],[0,h+w],[-w,w]],.35);face([[w,0],[0,h],[0,h+w],[w,w]],.6);face([[0,-h],[w,0],[0,h],[-w,0]],0)}
+  g.globalAlpha=1;if(bits.length)raf=requestAnimationFrame(tickFx);else{raf=0;try{$('fx').hidePopover()}catch{$('fx').style.display='none'}}}
+const puff=()=>burst(pt[0],pt[1],10,.7),cheer=()=>{burst(innerWidth/2,innerHeight*.38,60,1.7);setTimeout(()=>burst(innerWidth*.25,innerHeight*.45,30,1.3),180);setTimeout(()=>burst(innerWidth*.75,innerHeight*.45,30,1.3),320)};
+function fireworks(n=9){for(let i=0;i<n;i++)setTimeout(()=>burst(innerWidth*(.15+Math.random()*.7),innerHeight*(.15+Math.random()*.4),44,1.6),i*380)}
+const rolls={};
+function roll(id,to,fmt){const e=$(id),o=rolls[id],from=o?o.v:0;if(o&&o.to===to){if(!o.f)e.textContent=fmt(to);else o.fmt=fmt;return}
+  if(o)cancelAnimationFrame(o.f);const R=rolls[id]={v:from,to,fmt,f:0};if(calm.matches||!e.offsetParent||document.hidden){R.v=to;e.textContent=fmt(to);return}
+  const t0=performance.now(),go=t=>{const p=Math.min(1,Math.max(0,(t-t0)/650)),q=1-(1-p)**3;R.v=p<1?Math.round(from+(to-from)*q):to;e.textContent=R.fmt(R.v);R.f=p<1?requestAnimationFrame(go):0};R.f=requestAnimationFrame(go)}
+const reroll=ids=>ids.forEach(id=>{const o=rolls[id];if(o){cancelAnimationFrame(o.f);const{to,fmt}=o;rolls[id]={v:0,to:NaN,f:0};roll(id,to,fmt)}});
+
+// ---- New Year: a live countdown on the last day, fireworks when it turns
+let clock=0;
+function newYear(){const n=new Date(),left=T0-n,eve=left>0&&left<=MS,e=$('sDays');e.classList.toggle('live',eve);clearTimeout(clock);
+  $('hT').textContent=n>=T0&&left>-MS?'Happy New Year. Day 1 of 365':'A year to plan, live and write down';
+  if(!eve)return false;const q=Math.ceil(left/1000),z=x=>String(x).padStart(2,'0');e.textContent=z(Math.floor(q/3600))+':'+z(Math.floor(q/60)%60)+':'+z(q%60);$('sDaysL').textContent='until 2027 starts';
+  clock=setTimeout(()=>{if(Date.now()>=T0){draw();drawJ();fireworks(16)}else newYear()},left%1000||1000);return true}
+$('sDays').addEventListener('click',()=>{if($('sDays').classList.contains('live'))fireworks(5)});
+function firstDay(){const k='plan2027:nye';let seen=0;try{seen=sessionStorage.getItem(k)}catch{}const d=Date.now()-T0;if(d<0||d>MS||seen)return;try{sessionStorage.setItem(k,1)}catch{}setTimeout(()=>fireworks(9),900)}
 
 // ---- drawing
 function blocks(gs){const u=100,c=.866*u,s=.5*u,P=(x,y,z)=>[(214+(x-y)*c).toFixed(1),(104+(x+y)*s-z).toFixed(1)].join();
@@ -395,9 +433,9 @@ function blocks(gs){const u=100,c=.866*u,s=.5*u,P=(x,y,z)=>[(214+(x-y)*c).toFixe
     +`<text transform="matrix(.866 .5 -.866 .5 ${tx} ${ty})" y="-3">${S.short}</text><text transform="matrix(.866 .5 -.866 .5 ${tx} ${ty})" y="19">${Math.round(p*100)}%</text></g></g></g>`}
   if(blocks.was!=o)$('blocks').innerHTML=blocks.was=o}
 function draw(){const gs=goals(),f=document.activeElement?.id;blocks(gs);
-  $('sPct').textContent=Math.round(avg(gs)*100)+'%';$('sDone').textContent=gs.filter(g=>g.v>=g.n).length+'/'+gs.length;$('sBehind').textContent=gs.filter(behind).length;
+  roll('sPct',Math.round(avg(gs)*100),v=>v+'%');roll('sDone',gs.filter(g=>g.v>=g.n).length,v=>v+'/'+gs.length);roll('sBehind',gs.filter(behind).length,String);
   const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),pre=t<T0;
-  $('sDays').textContent=Math.max(0,Math.round(((pre?T0:new Date(2028,0,1))-t)/MS));$('sDaysL').textContent=pre?($('sDays').textContent=='1'?'day':'days')+' until 2027 starts':'days left in 2027';
+  $('sDays').textContent=Math.max(0,Math.round(((pre?T0:new Date(2028,0,1))-t)/MS));$('sDaysL').textContent=pre?($('sDays').textContent=='1'?'day':'days')+' until 2027 starts':'days left in 2027';newYear();
   drawRoad(gs);
   drawCal();if($('sD').open)drawSec();if(f&&document.activeElement?.id!=f)$(f)?.focus({preventScroll:true})}
 
@@ -536,7 +574,7 @@ function drawSec(){const S=SEC.find(x=>x.id==sec);if(!S)return;const m=goals().f
 $('blocks').addEventListener('click',e=>{const g=e.target.closest('[data-s]');if(g)openSec(g.dataset.s)});
 $('blocks').addEventListener('keydown',e=>{const g=e.target.closest('[data-s]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();openSec(g.dataset.s)}});
 $('sX').onclick=()=>$('sD').close();$('sA').onclick=()=>{$('sD').close();openDlg({s:sec})};
-$('sD').addEventListener('close',()=>{const d=$('bk-'+sec)?.querySelector('.d');if(d){$('blocks').classList.remove('go');d.classList.add('hop');setTimeout(()=>d.classList.remove('hop'),650)}});
+$('sD').addEventListener('close',()=>{const at=SEC.findIndex(x=>x.id==sec);$('blocks').classList.remove('go');SEC.forEach((S,i)=>{const d=$('bk-'+S.id)?.querySelector('.d');if(!d)return;d.style.setProperty('--w',Math.abs(i%4-at%4)+Math.abs((i>>2)-(at>>2)));d.classList.add('hop')});setTimeout(()=>$('blocks').querySelectorAll('.hop').forEach(d=>d.classList.remove('hop')),1100)});
 $('sD').addEventListener('click',e=>{if(e.target==$('sD')&&e.offsetY<0)return $('sD').close();const d=e.target.closest('button')?.dataset||{};if(d.sb)bump(d.sg,+d.sb);else if(d.se){const g=goals().find(g=>g.id==d.se);$('sD').close();if(g)openDlg(g)}});
 
 // ---- goal dialog
@@ -590,6 +628,7 @@ $('lists').addEventListener('focusout',e=>{const d=e.target.dataset,l=F[d.l];if(
     else if(l.items.some(x=>!x.t.trim()))saveList(d.l,{...l,items:l.items.filter(x=>x.t.trim())});
     drawF()},180)});
 $('lists').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,l=F[d.l];if(!l)return;
+  if(d.fc&&!l.items[d.fc].done){const k=l.items.length;l.items.filter(x=>x.done).length+1==k&&k>1?cheer():puff()}
   if(d.fc)saveList(d.l,{...l,items:l.items.map((x,i)=>i==d.fc?{...x,done:!x.done}:x)});
   else if(d.fx){const x=l.items[d.fx];saveList(d.l,{...l,items:l.items.filter((_,i)=>i!=d.fx)});if(x.t)toast('Removed: '+x.t,()=>{const n=[...F[d.l].items];n.splice(d.fx,0,x);saveList(d.l,{...F[d.l],items:n});drawF()})}
   else if(d.fa){saveList(d.l,{...l,items:[...l.items,{t:'',done:false}]});return drawF('fi-'+d.l+'-'+l.items.length)}
@@ -604,7 +643,7 @@ async function connectF(){let u=null,uid=null;try{u=db&&await claude.use('user')
 
 // ---- money: private per person at data/users/<id>/lists/money/<entry>. Amounts are whole satang.
 // entry: {d:'2027-01-05', k:'e' expense | 'i' income, a:9400, c:'Food', n:'Lunch', ac:'Bank'}; cfg: {bud:{Food:300000}, save, e:[], i:[]}
-let M={},mmode='load',mbase='',mView='day',mMon=dk(new Date()).slice(0,7),mKind='e',mCat='',mEdit=null,mQ='',mStat='e';
+let M={},mmode='load',mbase='',mView='day',mMon=dk(new Date()).slice(0,7),mKind='e',mCat='',mEdit=null,mQ='',mStat='e',mNew='';
 const ICON={Food:'🍜',Transport:'🚕',Apparel:'👕','Social life':'👬',Household:'🏠',Health:'💊',Education:'📚',Bills:'🧾',Subscriptions:'💻','Loan payment':'🏦',Family:'👪',Gift:'🎁',Salary:'💼',Allowance:'💵',Bonus:'🏅','Side job':'🛠️',Refund:'↩️',Other:'🏷️'};
 const CATS={e:['Food','Transport','Apparel','Social life','Household','Health','Education','Bills','Subscriptions','Loan payment','Family','Gift'],i:['Salary','Allowance','Bonus','Side job','Refund']};
 const icon=c=>Object.hasOwn(ICON,c)?ICON[c]:'🏷️',cfg=()=>M.cfg||{};
@@ -618,11 +657,11 @@ const byCat=(a,k)=>{const o=new Map();for(const e of a)if(e.k==k)o.set(e.c,(o.ge
 function saveM(id,e){M[id]=e;if(mmode=='local'){try{localStorage.setItem('plan2027money',JSON.stringify(M))}catch{}}
   else{const p=mbase+id;pend[p]=e;clearTimeout(tm[p]);tm[p]=setTimeout(()=>flush(p),50)}drawM();drawCal()}
 const strip=({id,...e})=>e;
-const row1=e=>`<button data-mme="${esc(e.id)}"><i>${icon(e.c)}</i><em>${esc(e.n||e.c)}</em><small>${esc(e.c)}, ${esc(e.ac||'Bank')}</small><strong class="${e.k=='i'?'in':'ex'}">${e.k=='i'?'+':''}${baht(e.a)}</strong></button>`;
+const row1=e=>`<button data-mme="${esc(e.id)}" class="${e.id==mNew?'new':''}"><i>${icon(e.c)}</i><em>${esc(e.n||e.c)}</em><small>${esc(e.c)}, ${esc(e.ac||'Bank')}</small><strong class="${e.k=='i'?'in':'ex'}">${e.k=='i'?'+':''}${baht(e.a)}</strong></button>`;
 function days(a){const g=new Map();for(const e of a.sort((x,y)=>y.d.localeCompare(x.d)||y.id.localeCompare(x.id)))g.set(e.d,[...(g.get(e.d)||[]),e]);
   return [...g].map(([d,l])=>{const i=sum(l,'i'),x=sum(l,'e'),D=at(d);return `<article class="md"><header><b>${d.slice(8)}</b><span>${DF({weekday:'short'}).format(D)}${mQ?' '+DF({month:'short',year:'numeric'}).format(D):''}</span>${i?`<span class="in">+${baht(i)}</span>`:''}${x?`<span class="ex">${baht(x)}</span>`:''}</header>${l.map(row1).join('')}</article>`}).join('')}
 function drawM(){const all=ents(),a=all.filter(e=>e.d.slice(0,7)==mMon),I=sum(a,'i'),E=sum(a,'e'),f=document.activeElement?.id,now=dk(new Date());
-  $('mmH').textContent=DF({month:'short',year:'numeric'}).format(at(mMon+'-01'));$('mmI').textContent=baht(I);$('mmE').textContent=baht(E);$('mmL').textContent=baht(I-E);$('mmT').disabled=mMon==now.slice(0,7);
+  $('mmH').textContent=DF({month:'short',year:'numeric'}).format(at(mMon+'-01'));const whole=(id,x)=>roll(id,x,v=>baht(v===x?v:Math.round(v/100)*100));whole('mmI',I);whole('mmE',E);whole('mmL',I-E);$('mmT').disabled=mMon==now.slice(0,7);
   $('mmV').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mmv==mView));
   const B=$('mmB');
   if(mView=='day'){if(!$('mmQ'))B.innerHTML='<input id="mmQ" type="search" placeholder="Search all entries" aria-label="Search all entries"><div id="mmR"></div>';
@@ -661,7 +700,7 @@ $('mmF').onsubmit=e=>{e.preventDefault();const a=cents($('mmA').value);if(!(a>0)
   let c=mCat;if(c=='+'){c=$('mmNC').value.trim();if(!c){$('mmEr').textContent='Name the new category, or pick one from the list.';return $('mmNC').focus()}
     const same=cats(mKind).find(x=>x.toLowerCase()==c.toLowerCase());if(same)c=same;else saveM('cfg',{...cfg(),[mKind]:[...(cfg()[mKind]||[]),c]})}
   const id=mEdit||'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),d=$('mmDa').value,ac=$('mmAc').value,more=e.submitter?.value=='more';try{localStorage.setItem('plan2027acct',ac)}catch{}
-  mMon=d.slice(0,7);mQ='';saveM(id,{d,k:mKind,a,c,n:$('mmW').value.trim(),ac});if(more){openM({d,k:mKind,c,ac});$('mmEr').textContent=''}else $('mmD').close();toast((mKind=='i'?'Income':'Expense')+' saved: '+baht(a))};
+  mMon=d.slice(0,7);mQ='';mNew=id;setTimeout(()=>mNew='',1300);saveM(id,{d,k:mKind,a,c,n:$('mmW').value.trim(),ac});if(more){openM({d,k:mKind,c,ac});$('mmEr').textContent=''}else $('mmD').close();toast((mKind=='i'?'Income':'Expense')+' saved: '+baht(a))};
 $('mmDel').onclick=()=>{const id=mEdit,o=M[id];$('mmD').close();if(!o)return;saveM(id,{gone:true});toast('Entry deleted',()=>saveM(id,o))};
 $('money').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
   if(d.mmn){mMon=+d.mmn?mShift(mMon,+d.mmn):dk(new Date()).slice(0,7);mQ=''}else if(d.mmv){mView=d.mmv;mQ='';$('mmB').innerHTML=''}else if(d.mms)mStat=d.mms;
@@ -762,11 +801,12 @@ async function connect(){const slow=setTimeout(()=>{if(mode=='load')$('sync').te
     draw()},()=>{$('sync').textContent="Saved progress couldn't load. Reload to try again."})}
 // ---- pages
 const PAGES={home:'Plan 2027',journal:'Journal',calendar:'Calendar',money:'Money',focus:'My focus',roadmap:'Roadmap'};
-function showPage(){const h=location.hash.slice(1),p=Object.hasOwn(PAGES,h)?h:'home';document.documentElement.dataset.p=p;
+function showPage(){const h=location.hash.slice(1),p=Object.hasOwn(PAGES,h)?h:'home',K=Object.keys(PAGES),to=K.indexOf(p),was=showPage.at??to;document.documentElement.style.setProperty('--dx',to>was?'36px':to<was?'-36px':'0px');showPage.at=to;document.documentElement.dataset.p=p;
   document.title=p=='home'?PAGES.home:PAGES[p]+' | Plan 2027';$('addTop').hidden=p!='home'&&p!='roadmap';
   document.querySelectorAll('nav a,.dock a').forEach(a=>a.hash=='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   document.querySelector('.dock').style.setProperty('--k',Object.keys(PAGES).indexOf(p));
-  if(p=='home'){drawLetter();$('blocks').classList.add('go');clearTimeout(showPage.t);showPage.t=setTimeout(()=>$('blocks').classList.remove('go'),1700)}
+  if(p=='home'){drawLetter();$('blocks').classList.add('go');clearTimeout(showPage.t);showPage.t=setTimeout(()=>$('blocks').classList.remove('go'),1700);reroll(['sPct','sDone','sBehind']);firstDay()}
+  if(p=='money')reroll(['mmI','mmE','mmL']);
   if(p=='focus')$('lists').querySelectorAll('textarea').forEach(fit); // a hidden box has no height to measure
   if(p=='roadmap')$('out').scrollTop=1e6;scrollTo({top:0,behavior:'instant'})}
 const go=p=>{if(location.hash=='#'+p)showPage();else location.hash=p};
