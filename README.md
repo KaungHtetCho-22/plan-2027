@@ -8,6 +8,7 @@ A resolution plan, calendar and private journal. It is a static page on GitHub P
 | `site/cloud.js` | Sign-in, sync and the offline copy |
 | `site/config.js` | Supabase project URL and publishable key |
 | `supabase/migrations/` | Database table and access rules |
+| `supabase/functions/day-ai/` | AI server function: sorts a day into entries and writes the weekly letter |
 | `.github/workflows/pages.yml` | Deploys `site/` on every push to `main` |
 
 ## Set up
@@ -18,6 +19,14 @@ A resolution plan, calendar and private journal. It is a static page on GitHub P
 4. **GitHub:** push to `main`, then in Settings, Pages, set the source to **GitHub Actions**.
 
 With `config.js` empty, the page still works and saves in the browser only.
+
+## AI (optional)
+
+1. Run the `ai_usage` migration and deploy the `day-ai` function, with JWT checking on.
+2. Add your Claude API key as the function secret `ANTHROPIC_API_KEY`. It never belongs in this repository.
+3. The cap is 40 requests a day per person. Change `cap` in `ai_take()` to adjust it.
+
+Nothing is sent until you turn AI on in the page, and nothing it suggests is saved until you approve it.
 
 ## Good to know
 

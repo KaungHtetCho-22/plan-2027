@@ -119,5 +119,12 @@
       if (blocked && !kept) throw new Error("not saved");
     } })
   };
-  window.claude = { use: async n => { await start; return n == "db" ? db : n == "user" ? { id: async () => uid } : null; } };
+  // AI requests go through the server function, which holds the key
+  const ai = { ask: async (kind, data) => {
+    if (!navigator.onLine) throw new Error("offline");
+    const { data: r, error } = await sb.functions.invoke("day-ai", { body: { kind, data } });
+    if (error) { const b = await error.context?.json?.().catch(() => null); throw new Error(b?.code || "failed"); }
+    return r.result;
+  } };
+  window.claude = { use: async n => { await start; return n == "db" ? db : n == "user" ? { id: async () => uid } : n == "ai" ? ai : null; } };
 })();
