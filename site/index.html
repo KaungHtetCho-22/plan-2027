@@ -25,7 +25,7 @@ button{cursor:pointer;min-height:44px}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}.white :focus-visible{outline-color:#000}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 /* one page shows at a time, chosen by the address: #journal, #money and so on */
-[data-p=home] [data-page]:not([data-page=home]),[data-p=journal] [data-page]:not([data-page=journal]),[data-p=money] [data-page]:not([data-page=money]),[data-p=people] [data-page]:not([data-page=people]),[data-p=papers] [data-page]:not([data-page=papers]),[data-p=focus] [data-page]:not([data-page=focus]),[data-p=roadmap] [data-page]:not([data-page=roadmap]){display:none!important}
+[data-p=home] [data-page]:not([data-page=home]),[data-p=journal] [data-page]:not([data-page=journal]),[data-p=money] [data-page]:not([data-page=money]),[data-p=people] [data-page]:not([data-page=people]),[data-p=papers] [data-page]:not([data-page=papers]),[data-p=focus] [data-page]:not([data-page=focus]){display:none!important}
 section[data-page]:not(.stats):not(#show):not(#hH){min-height:calc(100dvh - 63px)}
 nav [aria-current]{color:var(--lime)!important}
 /* motion: transforms and opacity only; the reduced-motion rule above turns it all off */
@@ -44,7 +44,7 @@ nav [aria-current]{color:var(--lime)!important}
 #fx{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;pointer-events:none;z-index:30}
 #sDays.live{cursor:pointer;color:var(--lime)}
 dialog[open]{animation:sheet .3s cubic-bezier(.2,.8,.3,1)}#toast{animation:sheet .3s}
-</style><link rel="stylesheet" href="papers.css"><script>{if(location.hash=='#calendar')history.replaceState(null,'','#journal');const P=['home', 'journal', 'money', 'people', 'papers', 'focus', 'roadmap'];document.documentElement.dataset.p=/^#paper-/.test(location.hash)?'papers':P.includes(location.hash.slice(1))?location.hash.slice(1):'home'}</script></head><body>
+</style><link rel="stylesheet" href="papers.css"><script>{if(location.hash=='#calendar')history.replaceState(null,'','#journal');const P=['home', 'journal', 'money', 'people', 'papers', 'focus'];document.documentElement.dataset.p=/^#paper-/.test(location.hash)?'papers':P.includes(location.hash.slice(1))?location.hash.slice(1):'home'}</script></head><body>
 
 <style>
 nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:22px;padding:8px max(16px,calc((100vw - 1200px)/2),4vw);background:var(--night);border-bottom:1px solid var(--line)}
@@ -52,7 +52,7 @@ nav{min-height:63px}nav [hidden]{display:none}nav b{font-size:19px;margin-right:
 nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):hover{color:var(--lime)}
 @media(max-width:760px){nav a:not(.btn){display:none}}
 </style>
-<nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#money">Money</a><a href="#people">Moments</a><a href="#papers">Papers</a><a href="#focus">Focus</a><a href="#roadmap">Roadmap</a></div><button class="btn hot" id="addTop">Add goal</button><button id="mB" aria-expanded="false" aria-controls="menu"><i></i>Menu</button></nav>
+<nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#money">Money</a><a href="#people">Moments</a><a href="#papers">Papers</a><a href="#focus">Focus</a></div><button id="mB" aria-expanded="false" aria-controls="menu"><i></i>Menu</button></nav>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 40px;align-items:center;padding-block:clamp(28px,4vw,56px)}
@@ -72,7 +72,7 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 <div><strong id="sW">–</strong><span id="sWl">days written</span></div>
 <div><strong id="sS">–</strong><span id="sSl">days in a row</span></div>
 <div><strong id="sE">–</strong><span>spent this month</span></div>
-<div><strong id="sG">–</strong><span><a href="#roadmap">goals finished</a></span></div></section>
+<div><strong id="sG">–</strong><span id="sGl">plans done</span></div></section>
 <section class="band" id="hH" data-page="home" hidden style="border-bottom:1px solid #ddd"><h2>Get in touch</h2><div id="hHl"></div></section>
 
 <style>
@@ -92,17 +92,15 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 #journal [hidden]{display:none!important}
 @media(max-width:760px){.jg{grid-template-columns:minmax(0,1fr)}#jf textarea.big{min-height:220px}.jt button{font-size:14px}}
 </style>
-<section class="band white" id="journal" data-page="journal"><h2>Journal</h2><p>Tap a day to write about it, plan it, or look back.</p>
+<section class="band white" id="journal" data-page="journal"><h2>Journal</h2><p>Tap a day to write about it or look back.</p>
 <div class="jt" id="jt" role="group" aria-label="Journal view"><button data-jt="day">Day</button><button data-jt="week">Week</button><button data-jt="month">Month</button><button data-jt="year">Year</button><button data-jt="all">All</button></div>
 <div id="jP"><div class="jn" id="jN"><h3 id="jH" aria-live="polite"></h3><button class="btn" id="jPrev" data-jn="-1" aria-label="Previous">&lt;</button><button class="btn" id="jNow" data-jn="0">Today</button><button class="btn" id="jNext" data-jn="1" aria-label="Next">&gt;</button></div>
 <div class="calw" id="cW"><div class="cal" id="calendar"><div class="calbar"><h3 id="calT" aria-live="polite"></h3><button class="btn" id="cPrev" data-nav="-1" aria-label="Previous month">&lt;</button><button class="btn" id="cToday" data-nav="0">Today</button><button class="btn" id="cNext" data-nav="1" aria-label="Next month">&gt;</button></div>
-<div class="dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span class="sat">Sat</span><span class="sun">Sun</span></div><div id="grid"></div><p id="hols"></p><p id="key">Black is a plan, red is a deadline, green is a holiday or progress. ✎ means you wrote that day.</p></div>
+<div class="dow" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span class="sat">Sat</span><span class="sun">Sun</span></div><div id="grid"></div><p id="hols"></p><p id="key">Black is a plan, green is a holiday or something done, red is your monthly review. ✎ means you wrote that day.</p></div>
 <div id="dayP"><h3 id="pH" aria-live="polite"></h3>
 <div id="jmW"><span class="jh" id="mL">How was the day?</span><div class="mood" id="jm" role="group" aria-labelledby="mL"></div></div>
 <div class="jg" id="jg"><div id="jf"></div><div id="jd"><label class="jh" for="nI">Quick notes</label><form id="nF"><input id="nI" maxlength="500" placeholder="Idea, link, reminder"><button class="btn hot">Add</button></form><div id="nl"></div></div></div>
-<div class="panel" id="dayX"><div id="pL"></div>
-<form id="pF"><label for="pT">Plan something for this day</label><input id="pT" maxlength="100" placeholder="Dinner with a friend"><select id="pS" aria-label="Sector for this plan"></select><button class="btn hot">Add</button></form>
-<form id="lF"><label for="lG">Log progress on this day</label><select id="lG"></select><button class="btn">+1</button></form></div></div></div></div>
+<div class="panel" id="dayX"><div id="pL"></div></div></div></div></div>
 <div id="jA" hidden><div class="jq"><input id="jq" type="search" placeholder="Search everything you wrote" aria-label="Search journal"><button class="btn" id="jC">Copy all as text</button></div><div id="jl"></div></div>
 <p id="jS" role="status">Loading your journal…</p></section>
 
@@ -165,7 +163,7 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 .step{display:flex;border:1px solid var(--night)}.step button{width:52px;border:0;background:#fff;font:700 20px var(--mono)}.step span{display:grid;place-items:center;min-width:80px;padding:0 8px;font:400 16px var(--mono);border-inline:1px solid var(--night)}.step .plus{background:var(--red)}.step .one{width:auto;padding:0 18px;font-size:15px}.step .one[aria-pressed=true]{background:var(--night);color:#fff}.step button:disabled{opacity:.35;cursor:default}
 #sD .acts{margin:0;padding:20px 24px}@media(max-width:600px){#sD header,.sg,#sD .acts{padding-inline:16px}#sD>p{padding-inline:16px}}
 </style>
-</dialog>
+
 <dialog id="hD" aria-labelledby="hT1"><div class="ht"><div id="hA"></div><div><h2 id="hT1"></h2><p id="hT2"></p></div></div>
 <label for="hW">What did you talk about?<input id="hW" maxlength="200" placeholder="Optional"></label><label for="hDt">When<input id="hDt" type="date"></label>
 <div class="h3b"><button class="btn hot" data-hk="c">Called</button><button class="btn hot" data-hk="m">Met</button><button class="btn hot" data-hk="s">Messaged</button></div>
@@ -225,27 +223,6 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 <div id="lists"></div><button class="btn" id="newList" disabled>Add a list</button></section>
 
 <style>
-.qt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr);margin-top:26px;border:1px solid var(--line)}
-.qt button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px 14px 20px;border:0;background:none;text-align:left;min-height:104px;transition:background .2s}.qt button+button{border-left:1px solid var(--line)}
-.qt b{font-size:26px;font-weight:500;line-height:1.1}.qt span{font-size:14px;color:var(--fog);line-height:1.35}.qt u{position:absolute;inset:auto 0 0;height:6px;background:var(--line)}.qt u i{display:block;height:100%;background:var(--lime);transition:width .4s}
-.qt em{position:absolute;top:10px;right:10px;font:700 13px var(--mono);background:var(--red);color:var(--night);padding:0 6px}
-.qt button:hover{background:var(--deep)}.qt [aria-pressed=true],.qt [aria-pressed=true]:hover{background:#fff;color:var(--night)}.qt [aria-pressed=true] span{color:#555}.qt [aria-pressed=true] u{background:#ddd}.qt [aria-pressed=true] u i{background:var(--red)}
-.qh{display:flex;flex-wrap:wrap;align-items:end;gap:10px 24px;margin:30px 0 16px}.qh div{flex:1 1 240px}.qh h3{font-size:clamp(24px,3.4vw,34px);line-height:1.15;font-weight:500}.qh p{color:var(--fog);margin-top:4px}
-#rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px}#rl>*{animation:up .35s calc(var(--n)*45ms) backwards}#rl.still>*{animation:none}
-.rc{display:flex;flex-direction:column;background:var(--deep);border:1px solid var(--line)}.rc header{display:flex;align-items:center;gap:8px;padding:7px 14px;background:var(--c);color:var(--night);font-size:14px;font-weight:500}.rc header span{flex:1}
-.rc h4{margin:0;padding:14px 14px 0;font-size:18px;line-height:1.35;font-weight:500;flex:1}.rc .bar{position:relative;height:8px;background:var(--line);margin:14px 14px 0}.rc .bar i{display:block;height:100%;background:var(--c);transition:width .4s cubic-bezier(.2,.8,.3,1)}.rc .bar em{position:absolute;top:-4px;width:2px;height:16px;background:#fff}
-.rc .l{display:flex;align-items:center;gap:12px;padding:12px 14px 14px}.rc .ed{border:0;background:none;padding:0;margin-right:auto;font:400 15px var(--mono);text-decoration:underline}.rc .ed:hover{color:var(--lime)}.rc .step{border-color:#fff;color:var(--night)}.rc .step span{color:#fff}
-#qA{margin-top:16px}
-.rc.ok h4{color:var(--fog);text-decoration:line-through}
-.re{grid-column:1/-1;border:1px dashed var(--fog);padding:28px 18px;color:var(--fog)}
-@media(max-width:760px){.qt{grid-template-columns:repeat(4,minmax(0,1fr))}.qt button{padding:10px 8px 16px;min-height:96px}.qt b{font-size:22px}.qt span{font-size:13px}.qt em{position:static;order:-1;font-size:13px;line-height:1.4}.qt button:last-child{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);min-height:62px;padding:10px 12px 16px;flex-direction:row;align-items:baseline;gap:12px}#qA{width:100%}}
-</style>
-<section class="band" id="roadmap" data-page="roadmap"><h2>Roadmap</h2><p>Pick a quarter to see what has to land. Habits that run all year have their own tab.</p>
-<div class="qt" id="qt" role="group" aria-label="Choose a quarter"></div>
-<div class="qh"><div><h3 id="qH"></h3><p id="qS"></p></div></div>
-<div id="rl"></div><button class="btn" id="qA">Add a goal</button></section>
-
-<style>
 #show h2{font-size:19px}.pt{border-top:1px solid #ddd;padding:12px 0}.pt:first-child{border:0}.pt b{display:block;font-weight:500}.pt span{color:#555}
 </style>
 <section class="band" id="show" data-page="home" hidden><h2>What your days show</h2><div id="lP" style="margin-top:8px;max-width:70ch"></div></section>
@@ -263,11 +240,6 @@ dialog input,dialog select{display:block;width:100%;height:46px;margin-top:4px;p
 #toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:9;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:8px 16px;min-height:48px;background:var(--lime);color:var(--night);border:1px solid var(--night)}
 #toast[hidden]{display:none}#toast button{border:0;background:none;font:700 15px var(--mono);text-decoration:underline}
 </style>
-<dialog id="dlg" aria-labelledby="dT"><form id="dF"><h2 id="dT">Add a goal</h2>
-<label for="fT">Goal<input id="fT" required maxlength="120" placeholder="Run a 10K"></label>
-<div class="two"><label for="fS">Sector<select id="fS"></select></label><label for="fQ">Finish by<select id="fQ"><option value="1">End of March</option><option value="2">End of June</option><option value="3">End of September</option><option value="4">End of December</option></select></label>
-<label for="fN">Target number<input id="fN" type="number" min="1" max="100000" step="1" required></label><label for="fU">Counted in<input id="fU" maxlength="24" placeholder="sessions"></label></div>
-<div class="acts"><button class="btn hot">Save goal</button><button class="btn" type="button" id="dX">Cancel</button><button class="btn" type="button" id="dD">Delete</button></div></form></dialog>
 <div id="bd" hidden><div class="bh"><button id="bb">Back</button><h2 id="bn"></h2><div class="bs" id="bs" role="group" aria-label="View"><button data-v="board">Board</button><button data-v="notes">Notes</button></div></div>
 <div id="cv"><div id="wd"><svg id="sk"></svg></div><div id="emp">An empty board. Pick Note, Draw or Image below, then tap here.</div><div class="zb"><button id="ub">Undo</button><button id="rb">Redo</button><button id="zv" aria-label="Fit everything on screen">100%</button></div></div>
 <div id="np" hidden></div><div class="bo" id="bo"></div><div class="bt" id="bt" role="toolbar" aria-label="Board tools"></div><input id="pic" type="file" accept="image/*" multiple hidden></div>
@@ -296,8 +268,6 @@ nav{color:#fff}nav{border-color:#000}nav a:not(.btn):hover{color:#fff;text-decor
 .mmg>*{background:#fff}.mmg .td{box-shadow:inset 0 0 0 2px #000}.mbar{background:#e5e5e5}#mmAdd{box-shadow:0 0 0 4px #fff}.ch [aria-pressed=true]{background:#000;color:#fff}
 .step{border-color:#000}.step span{color:#000}.rc .step{border-color:#000}.rc .step span{color:#000}.step .plus{background:var(--green);color:#fff}.step .one[aria-pressed=true]{background:#fff;color:#000}.step button:hover:not(:disabled){background:#000;color:#fff}
 #sD header,.list header{background:#000;color:#fff}.list.all header{background:var(--green);border-color:var(--green)}.list.all{border-color:var(--green)}.list header textarea:focus-visible{outline-color:#fff;outline-offset:-3px}.sg .bar i{background:var(--green)}
-.qt,.qt button+button{border-color:#bbb}.qt u{background:#e5e5e5}.qt em{background:#000;color:#fff}.qt [aria-pressed=true],.qt [aria-pressed=true]:hover{background:#000;color:#fff}.qt [aria-pressed=true] span{color:#ddd}.qt [aria-pressed=true] u{background:#555}.qt [aria-pressed=true] u i{background:var(--green)}.qt [aria-pressed=true] em{background:#fff;color:#000}
-.rc{background:#fff;border-color:#bbb}.rc header{background:none;color:#555;font-weight:400;padding-bottom:0}.rc header b{font-weight:600}.rc.late header b{color:var(--red)}.rc.ok header b{color:var(--green)}.rc .bar{background:#e5e5e5}.rc .bar i{background:var(--green)}.rc.late .bar i{background:var(--red)}.rc .bar em{background:#000}.rc h4{padding-top:6px}
 #toast{background:#000;color:#fff;border-color:#fff;z-index:40}
 @keyframes flash{from{background:#bfe5cc}}
 /* ---- phone: no bar, only a Menu button beside the page title. It slips away while you scroll down */
@@ -340,7 +310,7 @@ nav #menu a{padding:0 16px;min-height:48px;display:flex;align-items:center;color
 /* ---- journal and calendar on one page */
 .calw{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px}.calw.solo,.jg{grid-template-columns:minmax(0,1fr)}.jg{gap:20px}
 #calendar .calbar{margin-top:0}#calendar .dow{margin-top:10px}@media(min-width:901px) and (min-height:760px){#calendar{position:sticky;top:76px}}#key{margin-top:8px;font-size:13px;color:#555}#dayP{display:flex;flex-direction:column}#dayP>h3{font-size:22px;font-weight:600}.calw:not(.solo) #dayP{border:1px solid #000;padding:20px}
-#dayP .mood button{font-size:14px}#dayX{border:0;padding:0;margin-top:6px}#dayX form{margin-top:10px}.fut #dayX{order:1;margin-bottom:22px}.fut #jg{order:2}.fut #dayX h4:first-child{margin-top:12px}
+#dayP .mood button{font-size:14px}#dayX{border:0;padding:0;margin-top:6px}#dayX:has(#pL:empty){display:none}.fut #dayX{order:1;margin-bottom:22px}.fut #jg{order:2}.fut #dayX h4:first-child{margin-top:12px}
 @media(max-width:900px){.calw{grid-template-columns:minmax(0,1fr);gap:20px}.calw:not(.solo) #dayP{border:0;border-top:2px solid #000;padding:16px 0 0}}
 @media(max-width:600px){#grid button{min-height:50px;gap:3px}#dayP>h3{font-size:18px}}
 /* ---- the + button on Home */
@@ -349,7 +319,7 @@ nav #menu a{padding:0 16px;min-height:48px;display:flex;align-items:center;color
 html[data-p=home] footer{padding-bottom:96px}@media(max-width:760px){html[data-p=home] #toast{bottom:calc(92px + env(safe-area-inset-bottom,0px))}}#qD textarea{display:block;width:100%;min-height:110px;margin-top:4px;padding:10px;border:1px solid #000;background:#fff;font:inherit;font-size:16px;line-height:1.5;resize:vertical}#qD [hidden]{display:none}
 /* ---- one rounded style on every page */
 .btn,input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),select,dialog textarea,#jf textarea{border-radius:12px}dialog:not(#moV){border-radius:22px}
-.jt,.mmt,.mood,.mt,#grid,.mms,.md,.mo,.rc,.list,.qt,.pc:not(:has(article)){border-radius:16px;overflow:hidden}.calw:not(.solo) #dayP{border-radius:20px}#nF input{border-radius:12px 0 0 12px}#nF .btn{border-radius:0 12px 12px 0}#qM button,#toast{border-radius:16px}.step{border-radius:10px;overflow:hidden}
+.jt,.mmt,.mood,.mt,#grid,.mms,.md,.mo,.list,.pc:not(:has(article)){border-radius:16px;overflow:hidden}.calw:not(.solo) #dayP{border-radius:20px}#nF input{border-radius:12px 0 0 12px}#nF .btn{border-radius:0 12px 12px 0}#qM button,#toast{border-radius:16px}.step{border-radius:10px;overflow:hidden}
 @media(max-width:900px){#menu{border-radius:16px;overflow:hidden}.calw:not(.solo) #dayP{border-radius:0}}
 /* ---- the small delete button on a list or a paper */
 .bin{display:grid;place-items:center;width:46px;min-height:44px;padding:0;border:0;background:none;color:inherit;flex:none}.bin svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}.bin:active svg{transform:scale(.82) rotate(-6deg)}.bin:focus-visible{outline:2px solid currentColor;outline-offset:-4px;border-radius:12px}@media(hover:hover){.bin:hover{color:var(--red)}.list .bin:hover{color:#ff8f8f}}#lists header span{padding-right:4px}
@@ -365,7 +335,6 @@ nav{min-height:52px;padding-block:4px}nav b{font-size:15px}.btn,nav .btn{font-si
 .jt,.jn{margin-top:14px}.jt button,.mmt button,.mood button{font-size:13px}.jn h3{font-size:15px}#jf label,.jh{font-size:14px}#jf textarea{line-height:1.6;padding:11px}
 .calbar{margin-top:14px}.calbar h3,.mmh h3{font-size:16px}#grid b{font-size:13px}.dow span{font-size:12.5px;font-weight:500}.panel{padding:14px}.panel h3{font-size:15px}.panel h4{font-size:13px;margin-top:12px}.panel form label,.row button,#hols{font-size:13px}
 .mmh{margin-top:14px}.mms span{font-size:13px}.mms b{font-size:15px}.md header b{font-size:15px}.md i{font-size:18px}.md button{min-height:48px;padding-block:5px}.md em{font-size:14px}.md small{font-size:12.5px}.md strong{font-size:14px}#mmB h4{font-size:15px;margin-top:18px}.mb p b{font-size:13.5px}.bl small{font-size:13px}
-.qt{margin-top:14px}.qt b{font-size:16px}.qt span,.qt em{font-size:12.5px}.qt button{min-height:84px}.qt button:last-child{min-height:54px}.qh{margin:16px 0 10px}.qh h3{font-size:16px}.rc header{font-size:12.5px}.rc h4{font-size:14.5px}.rc .bar{margin-top:10px}.rc .l{padding-block:9px 10px}.rc .ed,.sg .ed{font-size:13px}
 .step span,.step .one{font-size:13.5px}dialog h2{font-size:17px}#mmA{font-size:20px;height:50px}#sD header{padding-block:14px}#sD header b{font-size:19px}.sg{padding-block:12px}.sg h3{font-size:14.5px}#gate h1{font-size:22px}}
 </style>
 <script>if(/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1)document.querySelector('meta[name=viewport]').content+=',maximum-scale=1'</script>
@@ -375,44 +344,25 @@ nav{min-height:52px;padding-block:4px}nav b{font-size:15px}.btn,nav .btn{font-si
 <p id="moE" role="status" style="color:var(--red);margin-top:10px"></p><div class="acts"><button class="btn hot" id="moS">Save</button><button class="btn" type="button" id="moC">Cancel</button><button class="btn" type="button" id="moX">Delete</button></div></form></dialog>
 <dialog id="moV" aria-label="Photo"><img id="moVi" alt=""><p id="moVc" aria-live="polite"></p><button id="moVx" aria-label="Close">×</button><button id="moVp" aria-label="Previous photo">‹</button><button id="moVn" aria-label="Next photo">›</button></dialog>
 <div id="qM" role="group" aria-label="Add something"><button data-q="e">Expense</button><button data-q="n">Note</button><button data-q="p">Plan</button><button data-q="m">Moment</button></div><button id="qB" aria-label="Add something" aria-expanded="false" aria-controls="qM"><i></i></button>
-<dialog id="qD" aria-labelledby="qT"><form id="qF"><h2 id="qT"></h2><label for="qN" id="qNl">Note<textarea id="qN" maxlength="500" placeholder="Idea, link, reminder"></textarea></label><div id="qP"><label for="qW">What?<input id="qW" maxlength="100" placeholder="Dinner with a friend" autocomplete="off"></label><div class="two"><label for="qDa">Day<input id="qDa" type="date" min="2026-01-01" max="2028-12-31"></label><label for="qSec">Sector<select id="qSec"></select></label></div></div><p id="qE" role="alert" style="color:var(--red);margin-top:10px"></p><div class="acts"><button class="btn hot">Save</button><button class="btn" type="button" id="qC">Cancel</button></div></form></dialog>
+<dialog id="qD" aria-labelledby="qT"><form id="qF"><h2 id="qT"></h2><label for="qN" id="qNl">Note<textarea id="qN" maxlength="500" placeholder="Idea, link, reminder"></textarea></label><div id="qP"><label for="qW">What?<input id="qW" maxlength="100" placeholder="Dinner with a friend" autocomplete="off"></label><label for="qDa">Day<input id="qDa" type="date" min="2026-01-01" max="2028-12-31"></label></div><p id="qE" role="alert" style="color:var(--red);margin-top:10px"></p><div class="acts"><button class="btn hot">Save</button><button class="btn" type="button" id="qC">Cancel</button></div></form></dialog>
 <script src="config.js"></script><script src="vendor/supabase.js"></script><script src="cloud.js"></script><script src="papers.js"></script><script src="dial.js"></script><script src="moments.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const C=['#e00000','#008a35','#000000','#ffffff'],RED='#e00000',GREEN='#008a35',BLACK='#000';
-const SEC=[
-['career','Career and research','Career','Be known for finished, visible work.',C[0]],
-['build','AI skills and projects','Build','Learn by shipping, not by collecting tutorials.',C[1]],
-['health','Body and health','Health','Energy first; everything else runs on it.',C[2]],
-['money','Money','Money','Know where it goes, then decide where it goes.',C[3]],
-['people','Family and friends','People','Put people on the calendar before work fills it.',C[2]],
-['mind','Mind and learning','Mind','Input and quiet that have nothing to do with work.',C[3]],
-['home','Home and life admin','Home','Small upkeep now, no emergencies later.',C[0]],
-['joy','Travel and joy','Joy','A year worth remembering needs some plans too.',C[1]]
-].map(([id,name,short,why,col])=>({id,name,short,why,col}));
-// [sector,id,title,target,unit,quarter] ids are storage keys: keep them stable
-const BASE=[]; // a new account starts empty
-const START=[['health','move','Exercise three times a week',150,'sessions',4],['health','sleep','Keep a steady bedtime five nights a week',52,'weeks',4],['money','budget','Review spending at the end of each month',12,'reviews',4],['people','family','Call family every week',52,'calls',4],['mind','read','Read one book a month',12,'books',4],['joy','fresh','Try something new every month',12,'firsts',4]];
 const WEEK='Mon Tue Wed Thu Fri Sat Sun'.split(' ');
 const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),MS=864e5;
-const St={goals:{},weeks:{},reviews:{},days:{}};
-let db=null,mode='load',editing=null,undo=null,tt;
+const St={reviews:{},days:{}};
+let db=null,mode='load',undo=null,tt;
 const pend={},busy={},tm={};
 
-// ---- data: saved documents override the starting goals
-const goals=()=>{const m={};for(const g of BASE)m[g.id]=g;for(const[k,o]of Object.entries(St.goals))m[k]={s:'joy',t:'Goal',n:1,u:'',q:4,v:0,...m[k],...o,id:k};return Object.values(m).filter(g=>!g.gone&&SEC.some(s=>s.id==g.s))};
-const part=g=>Math.min(1,g.v/Math.max(1,g.n));
-const avg=a=>a.length?a.reduce((x,g)=>x+part(g),0)/a.length:0;
+// ---- data
 const T0=+new Date(2027,0,1);
-const pace=g=>Math.max(0,Math.min(1,(Date.now()-T0)/(new Date(2027,g.q*3,1)-T0)));
-const behind=g=>g.v<g.n&&(g.n==1?pace(g)>=1:g.v<Math.floor(pace(g)*g.n));
 const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const at=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const weekKey=(d=new Date())=>dk(new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7));
 // calendar month as months since January 2027 (-1 is December 2026)
 const mNow=()=>{const n=new Date();return (n.getFullYear()-2027)*12+n.getMonth()},inYear=m=>m>=0&&m<12;
 let cm=mNow(),sel=dk(new Date());
-function logDay(k,id,by){const d=St.days[k]||{},l={...d.log};l[id]=Math.max(0,(l[id]||0)+by);if(!l[id])delete l[id];save('days',k,{...d,log:l})}
 const setItems=(k,items)=>{save('days',k,{...St.days[k],items});draw()};
 
 
@@ -426,11 +376,6 @@ async function flush(p){if(busy[p]||!(p in pend))return;const d=pend[p];busy[p]=
   catch{if(pend[p]===d)delete pend[p];toast("That change didn't save. Check your connection and try again.")}
   busy[p]=0;if(p in pend)flush(p)}
 addEventListener('visibilitychange',()=>{if(document.hidden)Object.keys(pend).forEach(flush)});
-const pack=g=>({s:g.s,t:g.t,n:g.n,u:g.u||'',q:g.q,v:g.v,...(g.gone?{gone:true}:{})});
-function setGoal(g,msg,old){save('goals',g.id,pack(g));draw();if(msg)toast(msg,old&&(()=>setGoal(old)))}
-function bump(id,by,day=dk(new Date())){if(!ready())return null;const g=goals().find(x=>x.id==id);if(!g)return null;
-  const v=Math.max(0,Math.min(g.n,g.v+by));if(v==g.v)return g;const n={...g,v};
-  const dv=v-g.v;if(dv>0){if(v==g.n)cheer();else puff()}logDay(day,id,dv);setGoal(n);toast(v==g.n?'Finished: '+g.t:g.t+': '+v+' of '+g.n,()=>{const c=goals().find(x=>x.id==id);if(c){logDay(day,id,-dv);setGoal({...c,v:Math.max(0,Math.min(c.n,c.v-dv))})}});return n}
 
 // ---- effects: little cubes that burst, numbers that count. Off when the device asks for less motion
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -458,8 +403,7 @@ const reroll=ids=>ids.forEach(id=>{const o=rolls[id];if(o){cancelAnimationFrame(
 function firstDay(){const k='plan2027:nye';let seen=0;try{seen=sessionStorage.getItem(k)}catch{}const d=Date.now()-T0;if(d<0||d>MS||seen)return;try{sessionStorage.setItem(k,1)}catch{}setTimeout(()=>fireworks(9),900)}
 
 // ---- drawing
-function draw(){const gs=goals(),f=document.activeElement?.id;
-  drawRoad(gs);
+function draw(){const f=document.activeElement?.id;
   drawCal();if(f&&document.activeElement?.id!=f)$(f)?.focus({preventScroll:true})}
 
 // ---- journal: private per person at data/users/<id>/lists/journal/<key>
@@ -528,30 +472,23 @@ function connectJ(){if(fmode=='local'){try{Jn=JSON.parse(localStorage.getItem('p
 
 // ---- calendar
 const LONG=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long'});
-const dueOn=(d,gs)=>d.getFullYear()==2027&&d.getMonth()%3==2&&new Date(2027,d.getMonth()+1,0).getDate()==d.getDate()?gs.filter(g=>g.q==(d.getMonth()+1)/3):[];
 const HOL={'01-01':"New Year's Day",'04-13':'Songkran','04-14':'Songkran','04-15':'Songkran','05-20':'Visakha Bucha Day','06-03':"Queen Suthida's Birthday",'07-28':"King's Birthday",'08-12':"Mother's Day",'10-13':'King Bhumibol Memorial Day','12-31':"New Year's Eve"};
 const hol=k=>k.startsWith('2027-')?HOL[k.slice(5)]:'';
 const isRev=d=>d.getFullYear()==2027&&new Date(2027,d.getMonth()+1,0).getDate()==d.getDate();
-function drawCal(){drawPat();drawHome();const gs=goals(),a=new Date(2027,cm,1),n=new Date(2027,cm+1,0).getDate(),lead=(a.getDay()+6)%7,today=dk(new Date());
+function drawCal(){drawPat();drawHome();const a=new Date(2027,cm,1),n=new Date(2027,cm+1,0).getDate(),lead=(a.getDay()+6)%7,today=dk(new Date());
   $('calT').textContent=a.toLocaleString('en-GB',{month:'long',year:'numeric'});$('cPrev').disabled=cm<=-12;$('cNext').disabled=cm>=23;$('cToday').disabled=sel==today&&cm==mNow();
   let o='<i></i>'.repeat(lead);
-  for(let i=1;i<=n;i++){const d=new Date(2027,cm,i),k=dk(d),D=St.days[k]||{},it=D.items||[],lg=Object.keys(D.log||{}),due=dueOn(d,gs).length;
-    const h=hol(k),bd=ppl().filter(p=>bday(p,d.getFullYear())==k),st=[...(h?[`<em class="h">${esc(h)}</em>`]:[]),...(due?[`<em class="due">${due} goals due</em>`]:isRev(d)?['<em class="due">Review</em>']:[]),...bd.map(p=>`<em class="ok bd">${esc(p.name)}'s birthday</em>`),...it.map(x=>`<em class="${x.done?'ok':''}">${esc(x.t)}</em>`)];
-    o+=`<button id="c-${k}" data-day="${k}" class="${k==today?'today':''}${h?' hol':['',' sun',' sat'][d.getDay()==0?1:d.getDay()==6?2:0]}" aria-pressed="${k==sel}" aria-label="${LONG.format(d)}: ${h?esc(h)+' holiday, ':''}${wrote('d-'+k)?'journal written, ':''}${it.length} planned, ${lg.length} logged${due?', '+due+' goals due':isRev(d)?', monthly review':''}"><b><span>${i}</span>${wrote('d-'+k)?'<span>✎</span>':''}</b>${st.slice(0,h?3:2).join('')}<span class="dots">${lg.slice(0,8).map(()=>'<i></i>').join('')}</span></button>`}
+  for(let i=1;i<=n;i++){const d=new Date(2027,cm,i),k=dk(d),D=St.days[k]||{},it=D.items||[];
+    const h=hol(k),bd=ppl().filter(p=>bday(p,d.getFullYear())==k),st=[...(h?[`<em class="h">${esc(h)}</em>`]:[]),...(isRev(d)?['<em class="due">Review</em>']:[]),...bd.map(p=>`<em class="ok bd">${esc(p.name)}'s birthday</em>`),...it.map(x=>`<em class="${x.done?'ok':''}">${esc(x.t)}</em>`)];
+    o+=`<button id="c-${k}" data-day="${k}" class="${k==today?'today':''}${h?' hol':['',' sun',' sat'][d.getDay()==0?1:d.getDay()==6?2:0]}" aria-pressed="${k==sel}" aria-label="${LONG.format(d)}: ${h?esc(h)+' holiday, ':''}${wrote('d-'+k)?'journal written, ':''}${it.length} planned${isRev(d)?', monthly review':''}"><b><span>${i}</span>${wrote('d-'+k)?'<span>✎</span>':''}</b>${st.slice(0,h?3:2).join('')}</button>`}
   $('grid').innerHTML=o+'<i></i>'.repeat((7-(lead+n)%7)%7);
   const hs=Object.entries(HOL).filter(([k])=>cm>=0&&cm<12&&+k.slice(0,2)==cm+1);
   $('hols').innerHTML=hs.length?hs.map(([k,t])=>`<span><b>${+k.slice(3)}</b> ${esc(t)}</span>`).join(''):cm>=0&&cm<12?'No holidays this month.':'';
-  const d=at(sel),D=St.days[sel]||{},w=(d.getDay()+6)%7,due=dueOn(d,gs),row=(c,t,x,ok)=>`<div class="row"><i style="background:${c}"></i><span class="${ok?'ok':''}">${t}</span>${x}</div>`;
+  const d=at(sel),D=St.days[sel]||{},row=(c,t,x,ok)=>`<div class="row"><i style="background:${c}"></i><span class="${ok?'ok':''}">${t}</span>${x}</div>`;
   $('pH').textContent=LONG.format(d);
   $('pL').innerHTML=(Mo?.on(sel).length?'<h4>Moments</h4>'+Mo.on(sel).map((m,i)=>row(GREEN,esc(m.t||'Moment')+(m.ph.length?', '+m.ph.length+(m.ph.length==1?' photo':' photos'):''),`<button id="pmo${i}" data-mo="${esc(m.id)}">Open</button>`)).join(''):'')+(mSpent(sel)?'<h4>Money</h4>'+row(RED,'Spent '+baht(mSpent(sel)),'<button id="pmm" data-jm="1">Open</button>'):'')+(()=>{const b=ppl().filter(p=>bday(p,+sel.slice(0,4))==sel),l=ppl().flatMap(p=>p.log.filter(l=>l.d==sel).map(l=>[p,l]));return b.length||l.length?'<h4>People</h4>'+b.map(p=>row(GREEN,esc(p.name)+"'s birthday",'')).join('')+l.map(([p,l])=>row(GREEN,(HOW[l.h]||'Talked')+' '+esc(p.name)+(l.t?': '+esc(l.t):''),'')).join(''):''})()+(hol(sel)?'<h4>Holiday</h4>'+row(GREEN,esc(hol(sel)),''):'')
     +((D.items||[]).length?'<h4>Planned</h4>'+D.items.map((x,i)=>row(x.done?GREEN:BLACK,esc(x.t),`<button id="pi${i}" data-tick="${i}">${x.done?'Undo':'Done'}</button><button id="px${i}" data-rm="${i}" aria-label="Remove ${esc(x.t)}">Remove</button>`,x.done)).join(''):'')
-    +(Object.keys(D.log||{}).length?'<h4>Logged</h4>'+Object.entries(D.log).map(([id,v])=>{const g=gs.find(g=>g.id==id);return row(GREEN,esc(g?.t||'Deleted goal'),'+'+esc(v))}).join(''):'')
-    +(isRev(d)?'<h4>Deadlines</h4>'+row(RED,'Monthly review','<button id="pm" data-jo="month">Write</button>')+due.map(g=>row(g.v>=g.n?GREEN:RED,esc(g.t),g.v>=g.n?'Done':esc(g.v)+'/'+esc(g.n),g.v>=g.n)).join(''):'');
-  $('lF').hidden=sel>today;$('lF').style.display=sel>today?'none':'';
-  if(document.activeElement!=$('lG')){const v=$('lG').value;$('lG').innerHTML=SEC.map(s=>`<optgroup label="${s.name}">${gs.filter(g=>g.s==s.id&&g.v<g.n).map(g=>`<option value="${esc(g.id)}">${esc(g.t)}</option>`).join('')}</optgroup>`).join('');if(v&&gs.some(g=>g.id==v&&g.v<g.n))$('lG').value=v}}
-$('pS').innerHTML=SEC.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
-$('pF').onsubmit=e=>{e.preventDefault();const t=$('pT').value.trim();if(!t||!ready())return;$('pT').value='';setItems(sel,[...(St.days[sel]?.items||[]),{t,s:$('pS').value,done:false}])};
-$('lF').onsubmit=e=>{e.preventDefault();if($('lG').value)bump($('lG').value,1,sel)};
+    +(isRev(d)?'<h4>Month end</h4>'+row(RED,'Monthly review','<button id="pm" data-jo="month">Write</button>'):'')}
 function calClick(d){
   if(d.nav){if(d.nav=='0'){cm=mNow();sel=dk(new Date())}else{cm=Math.max(-12,Math.min(23,cm+ +d.nav));sel=cm==mNow()?dk(new Date()):dk(new Date(2027,cm,1))}jday=sel;draw();return drawJ()}
   if(d.day){sel=d.day;jday=sel;draw();return drawJ()}
@@ -559,49 +496,12 @@ function calClick(d){
   if(d.tick)return setItems(k,it.map((x,i)=>i==d.tick?{...x,done:!x.done}:x));
   if(d.rm){const x=it[d.rm];setItems(k,it.filter((_,i)=>i!=d.rm));toast('Removed: '+x.t,()=>setItems(k,[...(St.days[k]?.items||[]),x]))}}
 
-// ---- roadmap: one quarter, or the year-long habits, at a time
-const QM=[['Jan','Mar'],['Apr','Jun'],['Jul','Sep'],['Oct','Dec']],QN=['January to March','April to June','July to September','October to December'];
-const habit=g=>g.q==4&&g.n>=12,nowQ=()=>{const n=new Date();return n.getFullYear()<2027?1:n.getFullYear()>2027?4:Math.floor(n.getMonth()/3)+1};
-let rq=nowQ();
-function qWhen(q){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),a=new Date(2027,q*3-3,1),b=new Date(2027,q*3,1),d=x=>x+(x==1?' day':' days');
-  return t<a?'Starts in '+d(Math.round((a-t)/MS)):t>=b?'Ended':d(Math.round((b-t)/MS))+' left'}
-function drawRoad(gs){const inQ=q=>gs.filter(g=>q=='y'?habit(g):g.q==q&&!habit(g)),tab=(q,t,sub)=>{const m=inQ(q),d=m.filter(g=>g.v>=g.n).length;
-    return `<button data-rq="${q}" id="rq-${q}" aria-pressed="${rq==q}">${q==nowQ()&&new Date().getFullYear()==2027?'<em>Now</em>':''}<b>${t}</b><span>${sub}</span><span>${q=='y'?m.length+' habits':d+'/'+m.length+' done'}</span><u><i style="width:${avg(m)*100}%"></i></u></button>`};
-  $('qt').innerHTML=[1,2,3,4].map(q=>tab(q,'Q'+q,QM[q-1].join(' to '))).join('')+tab('y','All year','Jan to Dec');
-  const m=inQ(rq),y=rq=='y',late=m.filter(behind).length,done=m.filter(g=>g.v>=g.n).length;
-  $('qH').textContent=y?'Habits for the whole year':'Q'+rq+', '+QN[rq-1];
-  $('qS').textContent=y?(late?late+' of '+m.length+' behind pace. Those come first.':'Log each one as you go. A black mark on the bar shows where an even pace would be.'):qWhen(rq)+(m.length?', '+done+' of '+m.length+' done':'');
-  $('qA').textContent=y?'Add a habit':'Add a goal to Q'+rq;
-  const rank=g=>g.v>=g.n?2:behind(g)?0:1,was=drawRoad.q==rq?drawRoad.ids:[],at0=g=>{const i=was.indexOf(g.id);return i<0?999:i},L=[...m].sort((a,b)=>was.length?at0(a)-at0(b):rank(a)-rank(b));drawRoad.ids=L.map(g=>g.id);
-  const h=L.map((g,i)=>{const S=SEC.find(x=>x.id==g.s),id=esc(g.id),t=esc(g.t),fin=g.v>=g.n,gap=Math.floor(pace(g)*g.n)-g.v,pc=pace(g);
-    return `<article class="rc ${fin?'ok':behind(g)?'late':''}" data-id="${id}" style="--n:${Math.min(i,8)}"><header><span>${S.name}</span><b>${fin?'Done':behind(g)?g.n>1?gap+' behind':'Overdue':g.v?'On pace':'Not started'}</b></header><h4>${t}</h4><div class="bar"><i style="width:${part(g)*100}%"></i>${g.n>1&&pc>0&&pc<1&&!fin?`<em style="left:${pc*100}%"></em>`:''}</div>
-    <div class="l"><button class="ed" id="e-${id}" data-e="${id}" aria-label="Edit: ${t}">Edit</button><div class="step">${g.n==1?`<button class="one plus" id="ro-${id}" data-rb="${g.v?-1:1}" data-rg="${id}" aria-pressed="${!!g.v}">${g.v?'Undo':'Mark done'}</button>`
-    :`<button id="rm-${id}" data-rb="-1" data-rg="${id}" aria-label="Take one off: ${t}" ${g.v?'':'disabled'}>−</button><span>${esc(g.v)}/${esc(g.n)}</span><button class="plus" id="rp-${id}" data-rb="1" data-rg="${id}" aria-label="Add one: ${t}" ${fin?'disabled':''}>+</button>`}</div></div></article>`}).join('')||`<p class="re">${!gs.length?'Nothing here yet. Add your own goal, or begin with a few common habits.<br><button class="btn hot" data-start="1" style="margin-top:14px">Add six starter habits</button>':y?'No habits yet. Add one you want to repeat all year.':'Nothing due this quarter. Add a goal, or edit another one to finish here.'}</p>`;
-  // same cards as before: update them in place so the bars slide instead of the list reloading
-  const T=document.createElement('div');T.innerHTML=h;const o=[...$('rl').children],n=[...T.children],same=o.length==n.length&&o.every((x,i)=>x.dataset.id&&x.dataset.id==n[i].dataset.id);
-  if(!same){$('rl').classList.toggle('still',drawRoad.q==rq);$('rl').innerHTML=h}
-  else o.forEach((x,i)=>{const y=n[i];x.className=y.className;for(const q of['header','h4','.l'])if(x.querySelector(q).outerHTML!=y.querySelector(q).outerHTML)x.querySelector(q).replaceWith(y.querySelector(q));
-    x.querySelector('.bar i').style.width=y.querySelector('.bar i').style.width;x.querySelector('.bar em')?.remove();const e=y.querySelector('.bar em');if(e)x.querySelector('.bar').append(e)});
-  drawRoad.q=rq}
-$('roadmap').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;if(d.start){if(!ready())return;for(const[s,id,t,n,u,q]of START)save('goals',id,{s,t,n,u,q,v:0});rq='y';draw();return toast('Six habits added. Edit or delete any of them.')}if(d.rq){rq=d.rq=='y'?'y':+d.rq;draw()}else if(d.rb)bump(d.rg,+d.rb)});
-const addHere=()=>openDlg(rq=='y'?{s:'health',q:4,n:52,u:'weeks'}:{s:'career',q:rq,n:1});
-$('qA').onclick=addHere;
-
-// ---- goal dialog
-$('fS').innerHTML=SEC.map(s=>`<option value="${s.id}">${s.name}</option>`).join('');
-function openDlg(g){if(!ready())return;editing=g.id||null;$('dT').textContent=editing?'Edit goal':g.u?'Add a habit':'Add a goal';$('fT').value=g.t||'';$('fS').value=g.s;$('fQ').value=g.q||4;$('fN').value=g.n||12;$('fU').value=g.u||'';$('dD').hidden=!editing;$('dlg').showModal()}
-$('dX').onclick=()=>$('dlg').close();
-$('dF').onsubmit=e=>{e.preventDefault();const old=goals().find(g=>g.id==editing),n=Math.max(1,Math.round(+$('fN').value)||1),t=$('fT').value.trim();if(!t)return;
-  const g={id:editing||'g'+Date.now().toString(36),t,s:$('fS').value,q:+$('fQ').value,n,u:$('fU').value.trim(),v:Math.min(n,old?.v||0)};$('dlg').close();setGoal(g,old?'Goal updated':'Goal added',old||{...g,gone:true})};
-$('dD').onclick=()=>{const g=goals().find(g=>g.id==editing);$('dlg').close();if(g)setGoal({...g,gone:true},'Goal deleted',g)};
 $('tU').onclick=()=>{$('toast').hidden=true;undo?.()};
-$('addTop').onclick=()=>document.documentElement.dataset.p=='roadmap'?addHere():openDlg({s:'career'});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.mo)return Mo?.open(d.mo);
   if(d.jm){mView='day';mMon=sel.slice(0,7);drawM();return go('money')}
   if(d.jt||d.jn||d.mood||d.nx||d.more||d.en||d.jo)return jClick(d);
   if(d.nav||d.day||d.tick||d.rm)return calClick(d);
-  if(d.e){const g=goals().find(g=>g.id==d.e);g&&openDlg(g)}
   });
 
 
@@ -739,8 +639,8 @@ function drawHome(){if(document.documentElement.dataset.p!='home')return;const n
     +it1('id="te" data-tq="e"','',`<i class="${sp?'rd':'no'}">${ic('M2.5 4.5h11v7.5h-11zM2.5 7.3h11')}</i>`,sp?'Spent '+baht(sp)+' today':'Log what you spend',sp?'+':'›');
   tickAt=null;if(L!=listWas){listWas=L;$('tL').innerHTML=L}
   if(!load){const W=days.filter(([k])=>wrote('d-'+k)).length;$('yH').textContent='Your '+Y;n=0;let d=new Date(Y,now.getMonth(),now.getDate());if(!wrote('d-'+t))d.setDate(d.getDate()-1);while(wrote('d-'+dk(d))&&n<9999){n++;d.setDate(d.getDate()-1)}
-    const gs=goals(),mt=ents().filter(e=>e.k=='e'&&e.d.slice(0,7)==t.slice(0,7)).reduce((x,e)=>x+e.a,0);$('sWl').textContent=(W==1?'day':'days')+' written in '+Y;
-    roll('sW',W,String);roll('sS',n,String);$('sSl').textContent=(n==1?'day':'days')+' in a row';if(mmode!='load')roll('sE',mt,baht);roll('sG',gs.filter(g=>g.v>=g.n).length,v=>v+'/'+gs.length)}
+    const mt=ents().filter(e=>e.k=='e'&&e.d.slice(0,7)==t.slice(0,7)).reduce((x,e)=>x+e.a,0);$('sWl').textContent=(W==1?'day':'days')+' written in '+Y;
+    roll('sW',W,String);roll('sS',n,String);$('sSl').textContent=(n==1?'day':'days')+' in a row';if(mmode!='load')roll('sE',mt,baht);const pd=Object.entries(St.days).filter(([k])=>k.slice(0,4)==Y).reduce((x,[,v])=>x+(v?.items||[]).filter(i=>i.done).length,0);roll('sG',pd,String);$('sGl').textContent=(pd==1?'plan':'plans')+' done'}
   if(f&&document.activeElement?.id!=f)$(f)?.focus({preventScroll:true})}
 $('hMo').addEventListener('pointermove',e=>{if(calm.matches)return;const r=$('hMo').getBoundingClientRect();$('hMo').style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*9+'deg');$('hMo').style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*9+'deg');for(const b of $('tm').children){const q=b.firstElementChild.getBoundingClientRect(),x=e.clientX-q.left-q.width/2,y=e.clientY-q.top-q.height/2,l=Math.hypot(x,y)||1,k=Math.min(3,l/14);b.style.setProperty('--ex',x/l*k+'px');b.style.setProperty('--ey',y/l*k+'px')}});
 for(const x of['pointerleave','pointerup','pointercancel'])$('hMo').addEventListener(x,()=>{$('hMo').style.removeProperty('--rx');$('hMo').style.removeProperty('--ry');for(const b of $('tm').children){b.style.removeProperty('--ex');b.style.removeProperty('--ey')}});
@@ -758,14 +658,13 @@ $('tL').onclick=e=>{const b=e.target.closest('button')?.dataset,t=dk(new Date())
 // ---- patterns: plain arithmetic on this device
 function span(n,end=new Date()){return Array.from({length:n},(_,i)=>dk(new Date(end.getFullYear(),end.getMonth(),end.getDate()-n+1+i)))}
 function patterns(){const spent={};for(const e of ents())if(e.k=='e')spent[e.d]=(spent[e.d]||0)+e.a;const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,out=[];
-  const D=span(60).map(d=>({m:Jn['d-'+d]?.mood||0,s:spent[d]||0,x:(St.days[d]?.log?.move||0)>0})).filter(d=>d.m);
+  const D=span(60).map(d=>({m:Jn['d-'+d]?.mood||0,s:spent[d]||0})).filter(d=>d.m);
   const lo=D.filter(d=>d.m<=2),hi=D.filter(d=>d.m>=4);if(lo.length>=3&&hi.length>=3){const a=mean(lo.map(d=>d.s)),b=mean(hi.map(d=>d.s));if(Math.abs(a-b)>=2000)out.push([`You spend ${a>b?'more':'less'} on harder days`,`${baht(Math.round(a/100)*100)} on ${lo.length} rough or low days, ${baht(Math.round(b/100)*100)} on ${hi.length} good or great days, on average.`])}
-  const mv=D.filter(d=>d.x),no=D.filter(d=>!d.x);if(mv.length>=3&&no.length>=3){const a=mean(mv.map(d=>d.m)),b=mean(no.map(d=>d.m));if(Math.abs(a-b)>=.3)out.push([`Days with exercise rate ${a>b?'better':'lower'}`,`${a.toFixed(1)} of 5 across ${mv.length} days with it, ${b.toFixed(1)} across ${no.length} without.`])}
   const w=new Set(span(7)),p=new Set(span(35).slice(0,28)),cur={},old={};for(const e of ents())if(e.k=='e'){if(w.has(e.d))cur[e.c]=(cur[e.c]||0)+e.a;else if(p.has(e.d))old[e.c]=(old[e.c]||0)+e.a/4}
   const seen=new Set(ents().filter(e=>p.has(e.d)).map(e=>e.d)).size; // a "usual" week needs enough logged days behind it
   const up=seen>=14&&Object.keys(cur).filter(c=>old[c]>0&&cur[c]>old[c]*1.4&&cur[c]-old[c]>=10000).sort((a,b)=>cur[b]-old[b]-cur[a]+old[a])[0];if(up)out.push([`${up} is up this week`,`${baht(cur[up])} in seven days, against a usual ${baht(Math.round(old[up]/100)*100)} a week.`]);
   return out}
-function drawPat(){const p=patterns();$('show').hidden=!p.length;$('lP').innerHTML=p.map(([a,b])=>`<div class="pt"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')+(p.length?'<p style="font-size:14px;margin-top:8px">Things seen together, not proof that one causes the other.</p>':'<p>No clear pattern yet. Rate your days in the journal and log your spending, and links between mood, money and exercise will show up here.</p>')}
+function drawPat(){const p=patterns();$('show').hidden=!p.length;$('lP').innerHTML=p.map(([a,b])=>`<div class="pt"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')+(p.length?'<p style="font-size:14px;margin-top:8px">Things seen together, not proof that one causes the other.</p>':'<p>No clear pattern yet. Rate your days in the journal and log your spending, and links between mood and money will show up here.</p>')}
 
 async function connectP(){let files=null;try{files=await window.claude?.use?.('files')}catch{}if(!files||fmode!='db'){$('pp-list').innerHTML='<p>Sign in to use boards.</p>';$('mo-l').innerHTML='<p>Sign in to keep moments.</p>';return}window.Papers({db,files,base:fbase,esc,toast});
   Mo=window.Moments({db,files,base:fbase,esc,toast,okDay:d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d>='1950'&&d<'2029'&&dk(at(d))==d,today:()=>dk(new Date()),fmt:(d,o)=>DF(o).format(at(d)),names:()=>ppl().map(p=>p.name),changed:()=>drawCal()})}
@@ -822,13 +721,13 @@ async function connect(){const slow=setTimeout(()=>{if(mode=='load')$('sync').te
     if(mode=='load'&&got.size==Object.keys(St).length){mode='db';clearTimeout(slow);$('sync').textContent='Saved to your account.'}
     draw()},()=>{$('sync').textContent="Saved progress couldn't load. Reload to try again."})}
 // ---- pages
-const PAGES={home:'Plan 2027',journal:'Journal',money:'Money',people:'Moments',papers:'Papers',focus:'My focus',roadmap:'Roadmap'};
+const PAGES={home:'Plan 2027',journal:'Journal',money:'Money',people:'Moments',papers:'Papers',focus:'My focus'};
 const menu=v=>{$('menu').classList.toggle('on',v);$('mB').setAttribute('aria-expanded',v)};
 $('mB').onclick=()=>menu(!$('menu').classList.contains('on'));
 document.addEventListener('click',e=>{if(!e.target.closest('nav')||e.target.closest('#menu a'))menu(false)});document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('menu').classList.contains('on')){menu(false);$('mB').focus()}});
 let lastY=0;addEventListener('scroll',()=>{const y=Math.max(0,scrollY);if(Math.abs(y-lastY)<8)return;document.querySelector('nav').classList.toggle('off',y>lastY&&y>60&&!$('menu').classList.contains('on'));lastY=y},{passive:true});
 function showPage(){if(location.hash=='#calendar'){history.replaceState(null,'','#journal');if(jt!='day'){jt='day';drawJ()}}document.querySelector('nav').classList.remove('off');lastY=0;const h=location.hash.slice(1),p=h.startsWith('paper-')?'papers':Object.hasOwn(PAGES,h)?h:'home',K=Object.keys(PAGES),to=K.indexOf(p),was=showPage.at??to;document.documentElement.style.setProperty('--dx',to>was?'36px':to<was?'-36px':'0px');showPage.at=to;document.documentElement.dataset.p=p;
-  document.title=p=='home'?PAGES.home:PAGES[p]+' | Plan 2027';$('addTop').hidden=p!='home'&&p!='roadmap';
+  document.title=p=='home'?PAGES.home:PAGES[p]+' | Plan 2027';
   menu(false);quick(false);document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(p=='home'){drawPat();dial?.enter();yearWas='';drawHome();$('hm').classList.add('go');clearTimeout(showPage.t);showPage.t=setTimeout(()=>$('hm').classList.remove('go'),1700);reroll(['sW','sS','sE','sG']);firstDay()}
   if(p=='journal'){const e=$('j-text');if(e&&!e.value)e.classList.remove('open');fitJ(e)}
@@ -836,7 +735,7 @@ function showPage(){if(location.hash=='#calendar'){history.replaceState(null,'',
   if(p=='focus')$('lists').querySelectorAll('textarea').forEach(fit); // a hidden box has no height to measure
   scrollTo({top:0,behavior:'instant'})}
 // ---- the + button on Home: expense, note or plan, without leaving the page
-let qk='n';$('qSec').innerHTML=$('pS').innerHTML;
+let qk='n';
 function quick(on){$('qM').classList.toggle('on',on);$('qB').setAttribute('aria-expanded',on);$('qB').setAttribute('aria-label',on?'Close':'Add something')}
 $('qB').onclick=()=>{const on=!$('qM').classList.contains('on');quick(on);if(on)$('qM').firstElementChild.focus({preventScroll:true})};
 $('qM').onclick=e=>{const q=e.target.closest('button')?.dataset.q;quick(false);if(q)quickAdd(q)};
@@ -848,12 +747,11 @@ $('qF').onsubmit=e=>{e.preventDefault();const now=dk(new Date());
   if(qk=='n'){const t=$('qN').value.trim();if(!t){$('qE').textContent='Write something first.';return $('qN').focus()}const k='d-'+now,o=jDoc(k),n={t,at:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
     saveJ(k,{...o,notes:[...(o.notes||[]),n]});$('qD').close();drawJ();drawCal();return toast("Added to today's journal",()=>{const c=jDoc(k);saveJ(k,{...c,notes:(c.notes||[]).filter(x=>x!==n&&!(x.t==n.t&&x.at==n.at))});drawJ();drawCal()})}
   const t=$('qW').value.trim(),d=$('qDa').value;if(!t){$('qE').textContent='Name the plan first.';return $('qW').focus()}if(!okDay(d)){$('qE').textContent='Pick a day between 2026 and 2028.';return $('qDa').focus()}
-  const old=St.days[d]?.items||[];setItems(d,[...old,{t,s:$('qSec').value,done:false}]);$('qD').close();toast('Planned for '+DF({weekday:'short',day:'numeric',month:'short'}).format(at(d)),()=>setItems(d,(St.days[d]?.items||[]).filter((x,i,a)=>i!=a.findLastIndex(y=>y.t==t))))};
+  const old=St.days[d]?.items||[];setItems(d,[...old,{t,done:false}]);$('qD').close();toast('Planned for '+DF({weekday:'short',day:'numeric',month:'short'}).format(at(d)),()=>setItems(d,(St.days[d]?.items||[]).filter((x,i,a)=>i!=a.findLastIndex(y=>y.t==t))))};
 const go=p=>{if(location.hash=='#'+p)showPage();else location.hash=p};
 addEventListener('hashchange',showPage);
-function start(s){showPage();if(s){if(s.jt)jt=s.jt;if(s.jday)jday=s.jday;$('nI').value=s.nt||'';if(s.sel){syncDay();$('pT').value=s.pt||'';$('pS').value=s.ps}}draw();drawJ();drawM();connect();
-  if(s?.dlg){const t=setInterval(()=>{if(mode=='load')return;clearInterval(t);openDlg(s.dlg)},300)}}
+function start(s){showPage();if(s){if(s.jt)jt=s.jt;if(s.jday)jday=s.jday;$('nI').value=s.nt||'';if(s.sel)syncDay()}draw();drawJ();drawM();connect();}
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({jt,jday,nt:$('nI').value,cm,sel,pt:$('pT').value,ps:$('pS').value,dlg:$('dlg').open?{id:editing,t:$('fT').value,s:$('fS').value,q:+$('fQ').value,n:+$('fN').value,u:$('fU').value}:null}));
+hot?.snapshot?.(()=>({jt,jday,nt:$('nI').value,cm,sel}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }</script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
