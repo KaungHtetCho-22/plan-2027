@@ -14,8 +14,8 @@ window.Reads = (() => {
   const ours = id => R.papers[id] && { id, ...R.papers[id] };
   const theirs = f => f && OK.test(f.id) && { id: f.id, t: String(f.t || ""), h: String(f.t || ""), lab: String(f.lab || f.au || ""), au: String(f.au || ""), v: "New on Hugging Face", tag: "New", y: +f.y || 0, one: String(f.one || ""), abs: String(f.abs || ""), up: +f.up || 0, git: /^https:\/\/github\.com\//.test(f.git || "") ? f.git : "", ext: 1 };
   const item = x => typeof x == "string" ? ours(x) || theirs((fresh?.papers || []).find(f => f.id == x)) : ours(x?.id) || theirs(x);
-  // after the written weeks run out: the most liked new paper, and the next of ours you haven't read
-  const auto = n => { const ids = Object.keys(R.papers), seen = i => papers?.bySrc(i)?.st == "done", l = ids.slice(n % ids.length).concat(ids.slice(0, n % ids.length)), a = l.filter(i => !seen(i)), b = a.length > 1 ? a : l, f = n == no(monday()) && fresh?.papers?.[0]; return f ? [f.id, b[0], "One new, one to know"] : [b[0], b[1], "From the shelf"]; };
+  // after the written weeks run out: the week's most liked new paper, and the next of ours. Nothing here changes during a week
+  const auto = n => { const ids = Object.keys(R.papers), f = n == no(monday()) && fresh?.papers?.[0], a = ids[n % ids.length]; return f ? [f.id, a, "One new, one to know"] : [a, ids[(n + 7) % ids.length], "From the shelf"]; };
   const plan = k => R.weeks[no(k)] || auto(no(k));
   const two = k => { const p = plan(k), s = mine[k]?.p; return [0, 1].map(i => (Array.isArray(s) && s[i] && item(s[i])) || ours(p[i]) || item(p[i])).filter(Boolean); };
 

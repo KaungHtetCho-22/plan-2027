@@ -1,4 +1,4 @@
-"""Writes site/fresh.json twice a day, when the site is published: the week's most liked new papers on Hugging Face, and short AI news from the feeds below.
+"""Writes site/fresh.json twice a day, when the site is published: short AI news from the feeds below, and once a week the most liked new papers on Hugging Face.
 Only the headline, a short line and the link are kept. If something can't be reached, the copy that is already online is used."""
 import datetime, email.utils, html, json, re, sys, urllib.parse, urllib.request, zlib
 import xml.etree.ElementTree as ET
@@ -80,7 +80,10 @@ def main(out):
         except Exception as e: print(k, "failed:", e); l = []
         if len(l) >= least: return l
         print(k, "too few, keeping the online copy"); return old.get(k) or l
-    d = {"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "papers": best(papers, "papers", 5), "news": best(news, "news", 5)}
+    # news is new every time; papers change once a week, on Monday in Bangkok
+    here = (NOW + datetime.timedelta(hours=7)).date(); week = str(here - datetime.timedelta(here.weekday()))
+    keep = old.get("week") == week and len(old.get("papers") or []) >= 5; print("papers:", "same as earlier this week" if keep else "new list for the week of " + week)
+    d = {"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "week": week, "papers": old["papers"] if keep else best(papers, "papers", 5), "news": best(news, "news", 5)}
     json.dump(d, open(out, "w"), ensure_ascii=False, separators=(",", ":")); print(len(d["papers"]), "papers,", len(d["news"]), "news")
     for n in d["news"][:12]: print("   ", n["at"][:10], n["k"], "|", n["by"], "|", n["t"][:80])
 try: main(sys.argv[1])
