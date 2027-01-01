@@ -5,16 +5,38 @@
   const K = "#111", RED = "#d0382b", DOT = [311, -6.2, 7]; // full stop: x, y, radius
   const logo = () => `<svg class="ob" viewBox="0 -80 322 88" role="img" aria-label="Meridian" fill="${K}">${L.map(d => `<path class="ml" d="${d}"/>`).join("")}<circle class="ms" cx="0" cy="0" r="${DOT[2]}" fill="${RED}" transform="translate(${DOT[0]} ${DOT[1]})"/></svg>`;
 
+  // ---- the opening sound, made here with no audio file: a warm hum like a sunrise, a note for each letter, a bell for the full stop
+  const SND = "meridian:sound", soundOn = () => { try { return localStorage.getItem(SND) != "off"; } catch { return true; } };
+  function score(ac, t0, letters, land) { // times in seconds after t0; anything already past is left out
+    const out = ac.createGain(), wet = ac.createGain(), room = ac.createConvolver(), lim = ac.createDynamicsCompressor(), sr = ac.sampleRate, n = Math.floor(sr * 2.8), ir = ac.createBuffer(2, n, sr);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { y += .35 * ((Math.random() * 2 - 1) - y); d[i] = y * (1 - i / n) ** 3.2; } }
+    room.buffer = ir; out.gain.value = 1.35; wet.gain.value = .55; lim.threshold.value = -10; out.connect(lim); out.connect(room); room.connect(wet); wet.connect(lim); const m = ac.createGain(); lim.connect(m); m.connect(ac.destination); ac.hush = () => { m.gain.setTargetAtTime(0, ac.currentTime, .09); setTimeout(() => ac.close().catch(() => {}), 600); };
+    const end = Math.max(land, .8) + 3.2, lp = ac.createBiquadFilter(), hum = ac.createGain();
+    lp.type = "lowpass"; lp.Q.value = .6; lp.frequency.setValueAtTime(180, t0); lp.frequency.exponentialRampToValueAtTime(1500, t0 + Math.max(land, .8)); lp.frequency.exponentialRampToValueAtTime(260, t0 + end);
+    hum.gain.setValueAtTime(.0001, t0); hum.gain.exponentialRampToValueAtTime(.16, t0 + Math.max(land, .8) * .8); hum.gain.exponentialRampToValueAtTime(.0001, t0 + end); lp.connect(hum); hum.connect(out);
+    [73.42, 110, 146.83, 220, 369.99].forEach((f, i) => [-4, 4].forEach(ct => { const o = ac.createOscillator(), g = ac.createGain(); o.type = i < 2 ? "triangle" : "sawtooth"; o.frequency.value = f; o.detune.value = ct; g.gain.value = [.5, .42, .13, .1, .06][i]; o.connect(g); g.connect(lp); o.start(t0); o.stop(t0 + end + .1); }));
+    const note = (f, t, v, len, parts) => parts.forEach(([m, a, l]) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(.0001, t0 + t); g.gain.exponentialRampToValueAtTime(v * a, t0 + t + .008); g.gain.exponentialRampToValueAtTime(.0001, t0 + t + len * l); o.connect(g); g.connect(out); o.start(t0 + t); o.stop(t0 + t + len * l + .05); });
+    [293.66, 369.99, 440, 493.88, 587.33, 739.99, 880, 987.77].forEach((f, i) => { if (letters[i] >= 0) note(f, letters[i], .085 + i * .004, 1.5, [[1, 1, 1], [2, .28, .5], [3, .1, .25]]); });
+    if (land >= 0) { const B = [[1, 1, 1], [2.01, .42, .7], [2.99, .2, .45], [4.18, .1, .25]]; note(587.33, land, .15, 3, B); note(1174.66, land + .012, .07, 2.4, B); note(146.83, land, .17, 2.6, [[1, 1, 1], [2, .2, .5]]); }
+    return end + 2.6;
+  }
+
   const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, KEY = "plan2027:intro";
   const play = () => new Promise(done => {
     const el = document.createElement("div"); el.id = "intro"; el.setAttribute("role", "img"); el.setAttribute("aria-label", "Meridian");
-    el.innerHTML = `<style>#intro{position:fixed;inset:0;z-index:2147483000;background:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}#intro .ob{width:min(74vw,460px,90vh);overflow:visible}</style>${logo()}`;
+    el.innerHTML = `<style>#intro{position:fixed;inset:0;z-index:2147483000;background:#fff;display:grid;place-items:center;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}#intro .ob{width:min(74vw,460px,90vh);overflow:visible}#intro p{position:absolute;left:0;right:0;bottom:calc(46px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font:500 14px/1.4 Inter,-apple-system,sans-serif;pointer-events:none}</style>${logo()}`;
     (document.body || document.documentElement).append(el);
     const q = k => el.querySelector(k), bar = document.querySelector("meta[name=theme-color]"), root = document.documentElement; let over = false, tick = 0;
     const end = ms => { if (over) return; over = true; clearTimeout(safe); clearInterval(tick); if (bar) bar.content = "#ffffff"; root.style.background = ""; done(); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: "ease-in", fill: "forwards" }).onfinish = () => el.remove(); setTimeout(() => el.remove(), ms + 200); };
-    const safe = setTimeout(() => end(200), 6000); el.onclick = () => end(260); addEventListener("keydown", () => end(260), { once: true });
+    const safe = setTimeout(() => end(200), 6000); let ac = null; const when = [], began = performance.now();
+    // phones stay silent until the first touch: that touch starts the music from where the sun is now, and the next one skips
+    const sing = () => { try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false; try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch {} ac = ac || new AC(); let on = false;
+      const go = () => { if (on || ac.state != "running") return; on = true; hint?.remove(); const p = (performance.now() - began) / 1000, len = score(ac, ac.currentTime + .03, when.map(t => t / 1000 - p), (O + D) / 1000 - p); setTimeout(() => ac.close().catch(() => {}), len * 1000 + 400); };
+      go(); if (!on) { ac.onstatechange = go; ac.resume().then(go).catch(() => {}); } return true; } catch { return false; } };
+    let hint = null, asked = false; const D = 2300, O = 250;
+    el.onclick = () => { if (!calm && soundOn() && !asked && performance.now() - began < O + D + 500) { asked = true; if (ac?.state != "running" && sing()) { hint?.remove(); return; } } ac?.hush?.(); end(260); }; addEventListener("keydown", () => end(260), { once: true });
     if (calm) { setTimeout(() => end(1), 1000); return; }
-    const A = (e, k, o) => e.animate(k, { fill: "both", easing: "linear", ...o }), D = 2300, O = 250;
+    const A = (e, k, o) => e.animate(k, { fill: "both", easing: "linear", ...o });
     A(el, [{ backgroundColor: "#ffffff" }, { backgroundColor: "#16121b", offset: .07 }, { backgroundColor: "#4d242b", offset: .24 }, { backgroundColor: "#d98a5f", offset: .44 }, { backgroundColor: "#f7dfc4", offset: .66 }, { backgroundColor: "#ffffff", offset: .9 }, { backgroundColor: "#ffffff" }], { duration: D + O });
     tick = setInterval(() => { const c = getComputedStyle(el).backgroundColor; if (bar) bar.content = c; root.style.background = c; }, 120); // the phone's status bar follows the sky
     // half an ellipse from the left end of the name to its full stop; the sun is big at dawn and small when it lands
@@ -23,10 +45,11 @@
     A(q(".ms"), sun, { duration: D, delay: O }); A(q(".ms"), [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: O - 100 });
     setTimeout(() => { if (!over) q(".ms").animate([{ r: "7px" }, { r: "9.5px", offset: .35 }, { r: "7px" }], { duration: 380, easing: "ease-out" }); }, O + D);
     // each letter appears as the sun passes above it
-    el.querySelectorAll(".ml").forEach((e, i) => { const w = at.find(v => v[0] >= 20 + i * 36)?.[1] ?? .9; A(e, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 650, delay: O + D * w - 120, easing: "cubic-bezier(.2,.8,.2,1)" }); });
+    el.querySelectorAll(".ml").forEach((e, i) => { const w = at.find(v => v[0] >= 20 + i * 36)?.[1] ?? .9; A(e, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 650, delay: when[i] = Math.round(O + D * w - 120), easing: "cubic-bezier(.2,.8,.2,1)" }); });
+    if (soundOn()) { hint = document.createElement("p"); hint.textContent = "Tap for sound"; el.append(hint); A(hint, [{ opacity: 0, color: "#f3e6d4" }, { opacity: .9, color: "#f3e6d4", offset: .12 }, { opacity: .9, color: "#f3e6d4", offset: .36 }, { opacity: .8, color: "#4a3f3a", offset: .56 }, { opacity: 0, color: "#4a3f3a" }], { duration: O + D + 300 }); if (navigator.userActivation?.hasBeenActive) { asked = true; sing(); } }
     setTimeout(() => end(450), O + D + 1000);
   });
   let seen = 1; try { seen = sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, 1); } catch {}
   const show = !seen && !document.hidden;
-  window.Brand = { logo, play, played: show, done: show ? play() : Promise.resolve() };
+  window.Brand = { logo, play, score, soundOn, hear() { try { const ac = new (window.AudioContext || window.webkitAudioContext)(); try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch {} ac.resume(); const len = score(ac, ac.currentTime + .05, [.3, .5, .7, .9, 1.1, 1.3, 1.5, 1.7], 2.2); setTimeout(() => ac.close().catch(() => {}), len * 1000 + 400); return ac; } catch {} }, setSound: v => { try { localStorage.setItem(SND, v ? "on" : "off"); } catch {} }, played: show, done: show ? play() : Promise.resolve() };
 })();
