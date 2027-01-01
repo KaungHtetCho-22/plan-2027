@@ -103,7 +103,7 @@
     const c = get("rows:" + uid, null); if (c) { rows = c.rows; since = c.since; }
     out = get("out:" + uid, {}); Object.assign(rows, out); ups = get("ups:" + uid, []);
     // with a copy on the device, give the server a short head start and then open from the copy
-    const first = () => c ? Promise.race([pull(), new Promise(r => setTimeout(() => r(false), navigator.onLine ? 3000 : 0))]) : pull();
+    const first = () => c ? Promise.race([pull(), new Promise(r => setTimeout(() => r(false), navigator.onLine ? 1200 : 0))]) : pull();
     while (!(await first())) {
       if (c) break; // nothing new reachable, but this device has a copy
       pill("Can't reach your saved plan. Trying again…"); await new Promise(r => setTimeout(r, 4000));
