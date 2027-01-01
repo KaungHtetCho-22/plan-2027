@@ -3,14 +3,15 @@
 window.Dial = ({ canvas, calm, on }) => {
   const g = canvas.getContext("2d"), TAU = Math.PI * 2, MON = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(" ");
   const LEN = { m1: .3, m2: .45, m3: .62, m4: .82, m5: 1, wr: .4, td: .24, pl: .1, fu: .1, no: .1 };
-  const INK = { m1: ["#a30000", "#f02020"], m2: ["#e98585", "#f9b9b9"], m3: ["#8f8f8f", "#c2c2c2"], m4: ["#4fae74", "#8fd6a9"], m5: ["#006b2c", "#00a344"], wr: ["#000", "#333"], td: ["#000", "#000"], pl: ["#000", "#000"], fu: ["#d2d2d2", "#d2d2d2"], no: ["#a8a8a8", "#a8a8a8"] };
-  let D = [], N = 0, W = 0, R = 0, r0 = 0, rm = 0, today = 0, f = 0, to = 0, seen = false, born = 0, raf = 0, last = 0, until = 0, wave = null, A = [], B = [], ink = {}, scrub = false;
+  // plain colours on purpose: Safari on iPhone can keep the previous colour when a gradient is set a second time
+  const INK = { m1: "#f0382c", m2: "#f9aaa4", m3: "#bdbdbd", m4: "#8ddba8", m5: "#10a24c", wr: "#000", td: "#000", pl: "#000", fu: "#d0d0d0", no: "#a8a8a8" };
+  let D = [], N = 0, W = 0, R = 0, r0 = 0, rm = 0, today = 0, f = 0, to = 0, seen = false, born = 0, raf = 0, last = 0, until = 0, wave = null, A = [], B = [], scrub = false;
   const now = () => performance.now(), still = () => calm.matches, mod = (x, n) => ((x % n) + n) % n, near = d => { d = mod(d, N); return d > N / 2 ? d - N : d; };
 
   function size() {
     const w = canvas.clientWidth; if (!w) return false; const k = Math.min(3, devicePixelRatio || 1); W = w; R = W / 2; r0 = R * .555; rm = R - 25;
     if (canvas.width != Math.round(W * k)) canvas.width = canvas.height = Math.round(W * k); g.setTransform(k, 0, 0, k, 0, 0); g.translate(R, R);
-    for (const c in INK) { const q = g.createRadialGradient(0, 0, r0, 0, 0, rm); q.addColorStop(0, INK[c][0]); q.addColorStop(1, INK[c][1]); ink[c] = q; } return true;
+    return true;
   }
   const lens = d => 7.5 * Math.exp(-(d * d) / 11);
   function lay() { // angles: even spacing, except that the days around the focus get more room
@@ -30,7 +31,7 @@ window.Dial = ({ canvas, calm, on }) => {
       if (wave) { const x = (t - wave.t) / 1000 * 120 - Math.abs(near(i - wave.i)); l += Math.exp(-(x * x) / 90) * S * .16 * Math.max(0, 1 - (t - wave.t) / 1700); }
       if (i == today && !still() && t < until) l += Math.sin(t / 380) * 1.6;
       l = Math.max(0, Math.min(l, S + 3)); const w = tick && fd > 6 ? (d.first ? 1.4 : d.mon ? 1 : .7) : Math.max(1, Math.min(11, B[i] * (tick ? .5 : .74))), c = Math.cos(A[i]), s = Math.sin(A[i]), lo = r0 + w / 2, hi = Math.max(lo + .1, r0 + l - w / 2);
-      g.strokeStyle = fd < .6 && (d.c == "fu" || d.c == "no") ? "#000" : tick && d.first ? "#555" : tick && d.mon && fd > 6 ? "#999" : ink[d.c]; g.lineWidth = w; g.beginPath(); g.moveTo(c * lo, s * lo); g.lineTo(c * hi, s * hi); g.stroke();
+      g.strokeStyle = fd < .6 && (d.c == "fu" || d.c == "no") ? "#000" : tick && d.first ? "#555" : tick && d.mon && fd > 6 ? "#999" : INK[d.c]; g.lineWidth = w; g.beginPath(); g.moveTo(c * lo, s * lo); g.lineTo(c * hi, s * hi); g.stroke();
       if (d.c == "pl") { const r = r0 + l + 6; g.fillStyle = "#000"; g.beginPath(); g.arc(c * r, s * r, 2.2 + z, 0, TAU); g.fill(); }
     }
     g.font = "600 " + (W < 420 ? 10.5 : 12) + "px Inter, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; const mf = D[mod(Math.round(f), N)].mo, r = R - 9;
