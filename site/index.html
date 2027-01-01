@@ -264,7 +264,7 @@ nav{color:#fff}nav{border-color:#000}nav a:not(.btn):hover{color:#fff;text-decor
 /* ---- phone: no bar, only a Menu button beside the page title. It slips away while you scroll down */
 @media(max-width:860px){
 /* iPhones fade whatever sits just under the status bar, so everything starts a little lower there */
-:root{--t:env(safe-area-inset-top,0px)}@supports (-webkit-touch-callout:none){:root{--t:max(28px,env(safe-area-inset-top,0px))}}
+:root{--t:env(safe-area-inset-top,0px)}@supports (-webkit-touch-callout:none){:root{--t:max(28px,calc(env(safe-area-inset-top,0px) + 20px))}}
 body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}body::before{content:"";position:fixed;z-index:4;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:linear-gradient(#fff 55%,#fff0);pointer-events:none}
 nav{position:fixed;top:calc(8px + var(--t));right:14px;left:auto;min-height:0!important;padding:0!important;background:none;border:0;transition:transform .22s}nav.off{transform:translateY(calc(-76px - var(--t)))}nav #addTop{display:none}
 #mB{position:relative;z-index:1;display:flex;align-items:center;gap:8px;min-height:38px;border:0;border-radius:99px;background:#000;color:#fff;padding:0 17px;font-size:14px;font-weight:600;box-shadow:0 0 0 3px #fff,0 4px 14px 2px #0004}#mB:active{transform:scale(.95)}#mB:focus-visible{outline-color:#000;outline-offset:4px}#mB i{width:15px;height:9px;border-block:2px solid;transition:height .2s}#mB[aria-expanded=true]{background:#fff;color:#000;box-shadow:none}#mB[aria-expanded=true] i{height:2px;border-bottom:0}
