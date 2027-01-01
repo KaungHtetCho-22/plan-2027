@@ -35,14 +35,17 @@ window.Papers = ({ db, files, base, esc, toast }) => {
     $("pp-f").innerHTML = [["all", "All"], ...Object.entries(ST)].map(([k, t]) => `<button data-pf="${k}" id="pf-${k}" aria-pressed="${flt == k}">${t}</button>`).join("");
     const l = all().filter(([k, p]) => (flt == "all" || p.st == flt) && (!q || [p.title, p.sum, p.key, p.ask, ...items0(k).map(i => i.t)].join(" ").toLowerCase().includes(q)));
     $("pp-list").innerHTML = l.map(([k, p]) => { const a = items0(k), n = a.filter(i => i.k == "n" || i.k == "t").length, m = a.filter(i => i.k == "i").length;
-      return `<button class="pcard" id="pc-${esc(k)}" data-pp="${esc(k)}">${thumb(a)}<div><b>${esc(p.title)}</b><small><span class="${p.st == "done" ? "read" : ""}">${ST[p.st] || ST.todo}</span>${n ? `, ${n} ${n == 1 ? "note" : "notes"}` : ""}${m ? `, ${m} ${m == 1 ? "image" : "images"}` : ""}</small></div></button>`; }).join("")
+      return `<div class="pcw"><button class="pcard" id="pc-${esc(k)}" data-pp="${esc(k)}">${thumb(a)}<div><b>${esc(p.title)}</b><small><span class="${p.st == "done" ? "read" : ""}">${ST[p.st] || ST.todo}</span>${n ? `, ${n} ${n == 1 ? "note" : "notes"}` : ""}${m ? `, ${m} ${m == 1 ? "image" : "images"}` : ""}</small></div></button><button class="bin" data-pd="${esc(k)}" aria-label="Delete paper: ${esc(p.title)}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M8 5.5V3.5h4v2M5.5 5.5l.7 11h7.6l.7-11M8.5 8.5v5M11.5 8.5v5"/></svg></button></div>`; }).join("")
       || `<p style="color:#555">${!ready() ? "Loading your papers…" : q || flt != "all" ? "No papers match." : "No papers yet. Type a title above to start your first board."}</p>`;
     if (f && document.activeElement?.id != f && /^p[fc]-/.test(f)) $(f)?.focus({ preventScroll: true });
   }
   $("pp-form").onsubmit = e => { e.preventDefault(); const t = $("pp-t").value.trim(); if (!t) return $("pp-t").focus(); if (!ready()) return toast("Your papers are still loading. Try again in a moment.");
     const k = "p" + Date.now().toString(36), link = /^https?:\/\/\S+$/i.test(t); P[k] = {}; setP(k, { title: t.slice(0, 200), link: link ? t : "", st: "now", at: Date.now() }); $("pp-t").value = ""; location.hash = "paper-" + k; };
   $("pp-q").oninput = draw;
-  $("papers").addEventListener("click", e => { const d = e.target.closest("button")?.dataset; if (!d) return; if (d.pf) { flt = d.pf; draw(); } else if (d.pp) location.hash = "paper-" + d.pp; });
+  $("papers").addEventListener("click", e => { const d = e.target.closest("button")?.dataset; if (!d) return; if (d.pf) { flt = d.pf; draw(); } else if (d.pd) del(d.pd); else if (d.pp) location.hash = "paper-" + d.pp; });
+  // the pictures go for good only after the time for Undo has passed
+  function del(k) { const was = P[k]; if (!was || was.gone) return; P[k] = { ...was, gone: true }; save(PP + k, P[k], 0); draw(); const im = [...new Set(items0(k).filter(i => i.k == "i").map(i => i.p))]; let back = false;
+    toast("Deleted: " + was.title, () => { back = true; P[k] = was; save(PP + k, was, 0); draw(); }); setTimeout(() => { if (back) return; if (im.length) files.remove(im); B[k] = { items: [] }; save(BB + k, B[k], 0); }, 9000); }
 
   // ---- board state
   const cv = $("cv"), wd = $("wd"), sk = $("sk"), SVG = "http://www.w3.org/2000/svg";
@@ -200,8 +203,7 @@ window.Papers = ({ db, files, base, esc, toast }) => {
     for (const [k] of FLD) { const e = $("np-" + k); if (document.activeElement != e && e.value != (p[k] || "")) e.value = p[k] || ""; } const ok = /^https?:\/\/\S+$/i.test(p.link || ""); $("np-go").hidden = !ok; if (ok) $("np-go").href = p.link; else $("np-go").removeAttribute("href"); $("bn").textContent = p.title || "Untitled"; }
   $("np").addEventListener("input", e => { const k = e.target.dataset.k; if (!k) return; if (k == "title" && !e.target.value.trim()) return; setP(id, { [k]: e.target.value }); pane(); });
   $("np").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.st) { setP(id, { st: b.dataset.st }); pane(); }
-    else if (b.id == "np-del") { const k = id, was = P[k]; location.hash = "papers"; P[k] = { ...was, gone: true }; save(PP + k, P[k], 0); draw(); const im = [...new Set(items0(k).filter(i => i.k == "i").map(i => i.p))]; let back = false;
-      toast("Paper deleted", () => { back = true; P[k] = was; save(PP + k, was, 0); draw(); }); setTimeout(() => { if (back) return; if (im.length) files.remove(im); B[k] = { items: [] }; save(BB + k, B[k], 0); }, 9000); } });
+    else if (b.id == "np-del") { const k = id; location.hash = "papers"; del(k); } });
   $("bs").addEventListener("click", e => { const t = e.target.closest("button")?.dataset.v; if (t) { finishEdit(); tab = t; show(); } });
   function show() { $("bs").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v == tab)); const b = tab == "board"; for (const i of ["cv", "bo", "bt"]) $(i).hidden = !b; $("np").hidden = b; pane(); if (b) { render(); if (cv.dataset.on != id) { cv.dataset.on = id; fit(); } } }
   $("bb").onclick = () => { location.hash = "papers"; };
