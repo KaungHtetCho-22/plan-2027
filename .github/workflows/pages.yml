@@ -2,7 +2,7 @@ name: Deploy site
 on:
   push: { branches: [main] }
   workflow_dispatch:
-  schedule: [{ cron: "17 22 * * *" }] # 05:17 in Bangkok: fetch the day's new papers
+  schedule: [{ cron: "17 22 * * *" }, { cron: "17 10 * * *" }] # 05:17 and 17:17 in Bangkok: fetch new papers and news
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:

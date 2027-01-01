@@ -9,7 +9,8 @@ A resolution plan, calendar and private journal. It is a static page on GitHub P
 | `site/cloud.js` | Sign-in, sync and the offline copy |
 | `site/papers.js`, `site/papers.css` | Paper boards: notes, drawing, arrows and images |
 | `site/reads.js`, `site/reads-data.js`, `site/reads.css` | Meridian's Choice: two papers a week, with summaries |
-| `tools/fresh.py` | Fetches the week's new papers from Hugging Face when the site is published, every morning |
+| `site/news.js`, `site/cards-data.js`, `site/news.css` | News page: tabs, AI headlines, and five flashcards a day |
+| `tools/fresh.py` | Collects new papers and AI headlines, twice a day |
 | `site/music.js` | Background music, made live in the browser |
 | `site/moments.js`, `site/moments.css` | Moments: a private photo and note album |
 | `site/dial.js` | Home: the year as a dial, drawn on a canvas |

@@ -46,7 +46,7 @@ nav [aria-current]{color:var(--lime)!important}
 #fx{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;pointer-events:none;z-index:30}
 #sDays.live{cursor:pointer;color:var(--lime)}
 dialog[open]{animation:sheet .3s cubic-bezier(.2,.8,.3,1)}#toast{animation:sheet .3s}
-</style><link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="papers.css"><link rel="stylesheet" href="reads.css"><script>{if(location.hash=='#calendar')history.replaceState(null,'','#journal');const P=['home', 'journal', 'money', 'people', 'papers', 'focus'];document.documentElement.dataset.p=/^#paper-/.test(location.hash)?'papers':P.includes(location.hash.slice(1))?location.hash.slice(1):'home'}</script></head><body>
+</style><link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="papers.css"><link rel="stylesheet" href="reads.css"><link rel="stylesheet" href="news.css"><script>{if(location.hash=='#calendar')history.replaceState(null,'','#journal');const P=['home', 'journal', 'money', 'people', 'papers', 'focus'];document.documentElement.dataset.p=/^#paper-/.test(location.hash)?'papers':P.includes(location.hash.slice(1))?location.hash.slice(1):'home'}</script></head><body>
 
 <style>
 nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:22px;padding:8px max(16px,calc((100vw - 1200px)/2),4vw);background:var(--night);border-bottom:1px solid var(--line)}
@@ -55,7 +55,7 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 @media(max-width:760px){nav a:not(.btn){display:none}}
 </style>
 <script>history.scrollRestoration='manual'</script><script src="brand.js"></script>
-<nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#money">Money</a><a href="#people">Moments</a><a href="#papers">Papers</a><a href="#focus">Resolutions</a><button id="muB" aria-pressed="true"><b>Music</b><i aria-hidden="true"><u></u><u></u><u></u></i><span>on</span></button></div><button id="mB" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i></button></nav>
+<nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#money">Money</a><a href="#people">Moments</a><a href="#papers">News</a><a href="#focus">Resolutions</a><button id="muB" aria-pressed="true"><b>Music</b><i aria-hidden="true"><u></u><u></u><u></u></i><span>on</span></button></div><button id="mB" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i></button></nav>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 40px;align-items:center;padding-block:clamp(28px,4vw,56px)}
@@ -207,10 +207,11 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 <div id="hAll" hidden><p style="margin-top:14px">People you want to keep in touch with, and who is due a call.</p>
 <div class="acts" style="margin-top:14px"><button class="btn hot" id="hAdd">Add a person</button></div><div id="hG" class="hg"></div><p id="hS" role="status" style="color:#555;font-size:13px;margin-top:16px">Loading your people…</p></div></section>
 
-<section class="band" id="papers" data-page="papers"><h2>Papers</h2><p>Two good papers a week, and a place for your own notes.</p>
-<div id="rd"></div><h3 class="rh" id="ppH">My papers</h3><p class="rs">One board for each paper: notes, drawings, arrows and screenshots, anywhere you like.</p>
+<section class="band" id="papers" data-page="papers"><h2>News</h2><p>Two papers a week, AI news in brief, and five cards a day.</p>
+<div class="pc" id="nt" role="group" aria-label="Section"><button data-nt="news">News</button><button data-nt="cards">Cards</button><button data-nt="mine">My papers</button></div>
+<div data-np="news"><div id="rd"></div><div id="ct"></div><div id="nb"></div></div><div data-np="cards" id="cd" hidden></div><div data-np="mine" hidden><p class="rs">One board for each paper: notes, drawings, arrows and screenshots, anywhere you like.</p>
 <form class="pf" id="pp-form"><input id="pp-t" maxlength="200" placeholder="Paper title or link" aria-label="Paper title or link"><button class="btn hot">Start a board</button></form>
-<div class="pc" id="pp-f" role="group" aria-label="Filter by status"></div><form class="pf" onsubmit="return false"><input id="pp-q" type="search" placeholder="Search titles and notes" aria-label="Search papers"></form><div id="pp-list"></div></section>
+<div class="pc" id="pp-f" role="group" aria-label="Filter by status"></div><form class="pf" onsubmit="return false"><input id="pp-q" type="search" placeholder="Search titles and notes" aria-label="Search papers"></form><div id="pp-list"></div></div></section>
 
 <section class="band white" id="focus" data-page="focus"><h2>My resolutions for 2027</h2>
 <p>Tap any line to rewrite it. Tick it when it's done. <span id="fNote">Loading your lists…</span></p>
@@ -392,7 +393,7 @@ dialog:not(#moV){border-radius:28px;padding:28px 24px;box-shadow:0 40px 80px -30
 <dialog id="moV" aria-label="Photo"><img id="moVi" alt=""><p id="moVc" aria-live="polite"></p><button id="moVx" aria-label="Close">×</button><button id="moVp" aria-label="Previous photo">‹</button><button id="moVn" aria-label="Next photo">›</button></dialog>
 <div id="qM" role="group" aria-label="Add something"><button data-q="e">Expense</button><button data-q="n">Note</button><button data-q="p">Plan</button><button data-q="m">Moment</button></div><button id="qB" aria-label="Add something" aria-expanded="false" aria-controls="qM"><i></i></button>
 <dialog id="qD" aria-labelledby="qT"><form id="qF"><h2 id="qT"></h2><label for="qN" id="qNl">Note<textarea id="qN" maxlength="500" placeholder="Idea, link, reminder"></textarea></label><div id="qP"><label for="qW">What?<input id="qW" maxlength="100" placeholder="Dinner with a friend" autocomplete="off"></label><label for="qDa">Day<input id="qDa" type="date" min="2026-01-01" max="2028-12-31"></label></div><p id="qE" role="alert" style="color:var(--red);margin-top:10px"></p><div class="acts"><button class="btn hot">Save</button><button class="btn" type="button" id="qC">Cancel</button></div></form></dialog>
-<script src="config.js"></script><script src="vendor/supabase.js"></script><script src="cloud.js"></script><script src="music.js"></script><script src="papers.js"></script><script src="reads-data.js"></script><script src="reads.js"></script><script src="dial.js"></script><script src="moments.js"></script>
+<script src="config.js"></script><script src="vendor/supabase.js"></script><script src="cloud.js"></script><script src="music.js"></script><script src="papers.js"></script><script src="reads-data.js"></script><script src="cards-data.js"></script><script src="news.js"></script><script src="reads.js"></script><script src="dial.js"></script><script src="moments.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const C=['#b9352a','#1b6a45','#000000','#ffffff'],RED='#b9352a',GREEN='#1b6a45',BLACK='#000';
@@ -729,7 +730,7 @@ function patterns(){const spent={};for(const e of ents())if(e.k=='e')spent[e.d]=
   return out}
 function drawPat(){const p=patterns();$('show').hidden=!p.length;$('lP').innerHTML=p.map(([a,b])=>`<div class="pt"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')+(p.length?'<p style="font-size:14px;margin-top:8px">Things seen together, not proof that one causes the other.</p>':'<p>No clear pattern yet. Rate your days in the journal and log your spending, and links between mood and money will show up here.</p>')}
 
-async function connectP(){let files=null;try{files=await window.claude?.use?.('files')}catch{}if(!files||fmode!='db'){$('pp-list').innerHTML='<p>Sign in to use boards.</p>';$('mo-l').innerHTML='<p>Sign in to keep moments.</p>';return}gFiles=files;Reads.link({db,base:fbase,toast,papers:window.Papers({db,files,base:fbase,esc,toast})});
+async function connectP(){let files=null;try{files=await window.claude?.use?.('files')}catch{}if(!files||fmode!='db'){$('pp-list').innerHTML='<p>Sign in to use boards.</p>';$('mo-l').innerHTML='<p>Sign in to keep moments.</p>';return}gFiles=files;News.link({db,base:fbase,toast});Reads.link({db,base:fbase,toast,papers:window.Papers({db,files,base:fbase,esc,toast})});
   Mo=window.Moments({db,files,base:fbase,esc,toast,okDay:d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d>='1950'&&d<'2029'&&dk(at(d))==d,today:()=>dk(new Date()),fmt:(d,o)=>DF(o).format(at(d)),names:()=>ppl().map(p=>p.name),changed:()=>drawCal()});drawCal()}
 function tabP(t){$('moAll').hidden=t!='m';$('hAll').hidden=t!='p';$('moM').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mt==t))}
 $('moM').onclick=e=>{const t=e.target.closest('button')?.dataset.mt;if(t)tabP(t)};$('hH').addEventListener('click',e=>{if(e.target.closest('a'))tabP('p')});$('moB').onclick=()=>toast('Your moments are still loading. Try again in a moment.');
@@ -784,7 +785,7 @@ async function connect(){const slow=setTimeout(()=>{if(mode=='load')$('sync').te
     if(mode=='load'&&got.size==Object.keys(St).length){mode='db';clearTimeout(slow);$('sync').textContent='Saved to your account.'}
     draw()},()=>{$('sync').textContent="Saved progress couldn't load. Reload to try again."})}
 // ---- pages
-const PAGES={home:'Meridian',journal:'Journal',money:'Money',people:'Moments',papers:'Papers',focus:'Resolutions'};
+const PAGES={home:'Meridian',journal:'Journal',money:'Money',people:'Moments',papers:'News',focus:'Resolutions'};
 const menu=v=>{$('menu').classList.toggle('on',v);$('mB').setAttribute('aria-expanded',v)};
 $('mB').onclick=()=>menu(!$('menu').classList.contains('on'));
 document.addEventListener('click',e=>{if(!e.target.closest('nav')||e.target.closest('#menu a'))menu(false)});document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('menu').classList.contains('on')){menu(false);$('mB').focus()}});
