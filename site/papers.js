@@ -4,7 +4,7 @@ window.Papers = ({ db, files, base, esc, toast }) => {
   const $ = i => document.getElementById(i), PP = base + "/lists/papers/", BB = base + "/lists/boards/";
   const COL = { k: "#000", r: "#e00000", g: "#008a35", w: "#fff" }, CN = { k: "Black", r: "Red", g: "Green", w: "White" };
   const ST = { todo: "To read", now: "Reading", done: "Read" }, MAX = 440000;
-  let P = {}, B = {}, got = { p: 0, b: 0 }, flt = "all", id = null, tab = "board";
+  let P = {}, B = {}, got = { p: 0, b: 0 }, flt = "all", id = null, tab = "board", nextTab = "board";
   const ready = () => got.p && got.b;
 
   // ---- saving: wait for a pause, then hand over to the site's own sync
@@ -38,6 +38,7 @@ window.Papers = ({ db, files, base, esc, toast }) => {
       return `<div class="pcw"><button class="pcard" id="pc-${esc(k)}" data-pp="${esc(k)}">${thumb(a)}<div><b>${esc(p.title)}</b><small><span class="${p.st == "done" ? "read" : ""}">${ST[p.st] || ST.todo}</span>${n ? `, ${n} ${n == 1 ? "note" : "notes"}` : ""}${m ? `, ${m} ${m == 1 ? "image" : "images"}` : ""}</small></div></button><button class="bin" data-pd="${esc(k)}" aria-label="Delete paper: ${esc(p.title)}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13M8 5.5V3.5h4v2M5.5 5.5l.7 11h7.6l.7-11M8.5 8.5v5M11.5 8.5v5"/></svg></button></div>`; }).join("")
       || `<p style="color:#555">${!ready() ? "Loading your papers…" : q || flt != "all" ? "No papers match." : "No papers yet. Type a title above to start your first board."}</p>`;
     if (f && document.activeElement?.id != f && /^p[fc]-/.test(f)) $(f)?.focus({ preventScroll: true });
+    window.Reads?.changed?.();
   }
   $("pp-form").onsubmit = e => { e.preventDefault(); const t = $("pp-t").value.trim(); if (!t) return $("pp-t").focus(); if (!ready()) return toast("Your papers are still loading. Try again in a moment.");
     const k = "p" + Date.now().toString(36), link = /^https?:\/\/\S+$/i.test(t); P[k] = {}; setP(k, { title: t.slice(0, 200), link: link ? t : "", st: "now", at: Date.now() }); $("pp-t").value = ""; location.hash = "paper-" + k; };
@@ -214,10 +215,14 @@ window.Papers = ({ db, files, base, esc, toast }) => {
     if (id) { finishEdit(); const left = new Set(items.filter(i => i.k == "i").map(i => i.p)), gone = undo.concat(redo).flat().filter(i => i.k == "i" && !left.has(i.p)).map(i => i.p); if (gone.length && !P[id]?.gone) files.remove([...new Set(gone)]); sendAll(); }
     id = null; $("bd").hidden = true; document.body.style.overflow = ""; if (!k) return draw();
     if (!ready()) return; if (!P[k] || P[k].gone) { location.hash = "papers"; return; }
-    id = k; items = items0(k); undo = []; redo = []; sel = edit = g = null; pts.clear(); tool = "move"; tab = "board"; cv.dataset.on = ""; wd.querySelectorAll(".im").forEach(n => n.remove()); sk.replaceChildren(); $("np").innerHTML = ""; $("bd").hidden = false; document.body.style.overflow = "hidden"; show(); }
+    id = k; items = items0(k); undo = []; redo = []; sel = edit = g = null; pts.clear(); tool = "move"; tab = nextTab; nextTab = "board"; cv.dataset.on = ""; wd.querySelectorAll(".im").forEach(n => n.remove()); sk.replaceChildren(); $("np").innerHTML = ""; $("bd").hidden = false; document.body.style.overflow = "hidden"; show(); }
   const want = () => /^#paper-(.+)$/.exec(location.hash)?.[1] || null;
   const take = (key, pre) => q => { const m = {}; q.docs.forEach(d => m[d.id] = d.data()); for (const p in pend) if (p.startsWith(pre)) m[p.slice(pre.length)] = pend[p]; if (key == "p") P = m; else B = m; const first = !got[key]; got[key] = 1; if (!ready()) return; if (first) { draw(); return route(want()); }
     if (!id) return draw(); if (P[id]?.gone) return; if (key == "b" && !g && !edit && !((BB + id) in pend) && items0(id) != items) { items = items0(id); undo = []; redo = []; if (!find(sel)) sel = null; if (tab == "board") render(); } if (key == "p") pane(); };
   db.collection(PP.slice(0, -1)).onSnapshot(take("p", PP)); db.collection(BB.slice(0, -1)).onSnapshot(take("b", BB));
   addEventListener("hashchange", () => route(want())); draw();
+  // used by Meridian's Choice: a paper from the weekly page keeps its arXiv number in src
+  const bySrc = s => { const e = all().find(([, p]) => p.src == s); return e ? { k: e[0], st: e[1].st || "todo" } : null; };
+  return { bySrc, ready, names: ST, notes(s, title, link) { if (!ready()) return toast("Your papers are still loading. Try again in a moment."); let k = bySrc(s)?.k; if (!k) { k = "p" + Date.now().toString(36); P[k] = {}; setP(k, { title: title.slice(0, 200), link, src: s, st: "now", at: Date.now() }); } nextTab = "notes"; location.hash = "paper-" + k; },
+    done(s) { const e = bySrc(s); if (e) setP(e.k, { st: e.st == "done" ? "now" : "done" }); draw(); } };
 };
