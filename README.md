@@ -24,7 +24,7 @@ With `config.js` empty, the page still works and saves in the browser only.
 
 ## Letting others in
 
-- People register with an invite code. Admins make codes from **Invite people** (in the phone menu and at the bottom of the page). Make someone an admin in the SQL Editor: `insert into private.admins (user_id) select id from auth.users where email = '...';` Never commit a code.
+- People register with an invite code. Admins make codes from **Invite people** (under **Account** in the menu). Make someone an admin in the SQL Editor: `insert into private.admins (user_id) select id from auth.users where email = '...';` Never commit a code.
 - In Authentication, turn **Allow new users to sign up** on. Supabase's built-in email reaches only your own team, so either turn **Confirm email** off or connect your own SMTP server.
 - An invite link looks like `.../plan-2027/#join-CODE`.
 

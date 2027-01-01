@@ -15,7 +15,7 @@
   #pill{position:fixed;z-index:8;right:12px;top:74px;background:#000;color:#fff;border:1px solid #fff;padding:6px 12px;font-size:14px;max-width:calc(100vw - 24px)}
   #gate{position:fixed;inset:0;z-index:20;overflow:auto;background:#fff;color:#000;display:grid;place-items:center;padding:24px 16px}
   #gate form{width:min(400px,100%)}#gate label{display:block;margin-top:18px}#gate input{display:block;width:100%;height:48px;margin-top:6px;padding:0 12px;border:1px solid #000;background:#fff}
-  #gate .btn{width:100%;margin-top:24px}#gate p{margin-top:14px;color:var(--fog)}#gate #gE{color:var(--red)}#gate #gS{border:0;background:none;padding:0;text-decoration:underline;font-weight:500}#pill[hidden],#gate [hidden],#gate[hidden]{display:none}#acD p,#adD p{margin-top:10px}#adL>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;border-top:1px solid #ddd;padding:12px 0}#adL code{display:block;font-size:14px;overflow-wrap:anywhere;user-select:all}#adL small{color:#555}#adL .off code{text-decoration:line-through;color:#777}#adL h3{margin-top:24px;margin-bottom:8px}#adL .btn{min-height:40px;padding:0 12px}#adS{color:var(--red)}@media(min-width:901px){#menu #adM{display:none}}</style>`);
+  #gate .btn{width:100%;margin-top:24px}#gate p{margin-top:14px;color:var(--fog)}#gate #gE{color:var(--red)}#gate #gS{border:0;background:none;padding:0;text-decoration:underline;font-weight:500}#pill[hidden],#gate [hidden],#gate[hidden]{display:none}#acD p,#adD p{margin-top:10px}#adL>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;border-top:1px solid #ddd;padding:12px 0}#adL code{display:block;font-size:14px;overflow-wrap:anywhere;user-select:all}#adL small{color:#555}#adL .off code{text-decoration:line-through;color:#777}#adL h3{margin-top:24px;margin-bottom:8px}#adL .btn{min-height:40px;padding:0 12px}#adS{color:var(--red)}#suE{margin-top:6px;color:#555;overflow-wrap:anywhere}#suL{margin-top:16px;border-radius:16px;background:#f4f4f4;overflow:hidden}#suL button{display:block;width:100%;min-height:54px;padding:0 16px;border:0;background:none;color:#000;text-align:left;font-size:15px;font-weight:500}#suL button+button{border-top:1px solid #e2e2e2}#suL button:active{background:#e6e6e6}#suL #acB{color:var(--red)}#suL button:focus-visible{outline:2px solid #000;outline-offset:-3px;border-radius:16px}</style>`);
   document.body.insertAdjacentHTML("beforeend", `<div id="pill" role="status" hidden></div>
   <div id="gate" hidden><form><h1>Plan 2027</h1><p id="gI"></p>
   <label for="gM">Email<input id="gM" type="email" autocomplete="username" required></label>
@@ -113,8 +113,12 @@
     setInterval(tick, 45000);
     addEventListener("online", tick); addEventListener("offline", status);
     document.addEventListener("visibilitychange", tick);
-    document.querySelector("footer").insertAdjacentHTML("beforeend", '<span class="acts"><button class="btn" id="signOut">Sign out</button><button class="btn" id="acB">Delete account</button></span>');
-    document.body.insertAdjacentHTML("beforeend", `<dialog id="acD" aria-labelledby="acT"><form><h2 id="acT">Delete your account?</h2><p>This permanently deletes your login and everything you saved: goals, journal, money, people, papers and images. It can't be undone.</p><label for="acI">Type DELETE to confirm<input id="acI" autocomplete="off" autocapitalize="characters"></label><p id="acE" role="alert" style="color:var(--red)"></p><div class="acts"><button class="btn hot">Delete everything</button><button class="btn" type="button" id="acX">Cancel</button></div></form></dialog>`);
+    $("menu").insertAdjacentHTML("beforeend", '<a href="#account" id="suM">Account</a>');
+    document.body.insertAdjacentHTML("beforeend", `<dialog id="suD" aria-labelledby="suT"><h2 id="suT">Account</h2><p id="suE"></p><div id="suL"><button id="signOut">Sign out</button><button id="acB">Delete account</button></div><div class="acts"><button class="btn" id="suX">Close</button></div></dialog>`);
+    sb.auth.getSession().then(({ data }) => { $("suE").textContent = data?.session?.user?.email ? "Signed in as " + data.session.user.email : ""; }, () => {});
+    $("suM").onclick = e => { e.preventDefault(); if ($("mB").getAttribute("aria-expanded") == "true") $("mB").click(); $("suD").showModal(); }; $("suX").onclick = () => $("suD").close();
+    $("suL").addEventListener("click", e => { if (e.target.closest("button")) $("suD").close(); }, true);
+    document.body.insertAdjacentHTML("beforeend", `<dialog id="acD" aria-labelledby="acT"><form><h2 id="acT">Delete your account?</h2><p>This permanently deletes your login and everything you saved: journal, plans, money, moments, people, focus lists, papers and images. It can't be undone.</p><label for="acI">Type DELETE to confirm<input id="acI" autocomplete="off" autocapitalize="characters"></label><p id="acE" role="alert" style="color:var(--red)"></p><div class="acts"><button class="btn hot">Delete everything</button><button class="btn" type="button" id="acX">Cancel</button></div></form></dialog>`);
     admin();
     $("acB").onclick = () => { $("acI").value = ""; $("acE").textContent = ""; $("acD").showModal(); }; $("acX").onclick = () => $("acD").close();
     $("acD").querySelector("form").onsubmit = async e => { e.preventDefault(); if ($("acI").value.trim() != "DELETE") { $("acE").textContent = "Type DELETE in capital letters first."; return; }
@@ -134,8 +138,7 @@
   // ---- invite codes: only for people in private.admins; the database checks this on every call
   async function admin() {
     const { data: yes } = await sb.rpc("is_admin").then(r => r, () => ({})); if (yes !== true) return;
-    $("signOut").insertAdjacentHTML("beforebegin", '<button class="btn" id="adB">Invite people</button>');
-    $("menu").insertAdjacentHTML("beforeend", '<a href="#invite" id="adM">Invite people</a>');
+    $("signOut").insertAdjacentHTML("beforebegin", '<button id="adB">Invite people</button>');
     document.body.insertAdjacentHTML("beforeend", `<dialog id="adD" aria-labelledby="adT"><form><h2 id="adT">Invite people</h2><p>Make a code and send the link. Each person gets their own empty, private plan.</p><p id="adS" hidden>New accounts are switched off in Supabase, so codes won't work yet. <a href="https://supabase.com/dashboard/project/${new URL(cfg.url).hostname.split(".")[0]}/auth/providers" target="_blank" rel="noopener" style="color:inherit">Open the setting</a> and turn on "Allow new users to sign up".</p>
       <div class="two"><label for="adN">Who is it for?<input id="adN" maxlength="60" placeholder="Optional" autocomplete="off"></label><label for="adU">How many people?<input id="adU" type="number" inputmode="numeric" min="1" max="100" value="1" required></label></div>
       <p id="adE" role="status"></p><div class="acts"><button class="btn hot" id="adG">Create code</button><button class="btn" type="button" id="adX">Close</button></div></form><div id="adL"></div></dialog>`);
@@ -148,7 +151,7 @@
     };
     const open = e => { e.preventDefault(); if ($("mB").getAttribute("aria-expanded") == "true") $("mB").click(); note(""); $("adD").showModal(); draw();
       fetch(cfg.url + "/auth/v1/settings", { headers: { apikey: cfg.key } }).then(r => r.json()).then(s => { $("adS").hidden = !s.disable_signup; }).catch(() => {}); };
-    $("adB").onclick = $("adM").onclick = open; $("adX").onclick = () => $("adD").close();
+    $("adB").onclick = open; $("adX").onclick = () => $("adD").close();
     $("adD").querySelector("form").onsubmit = async e => { e.preventDefault(); $("adG").disabled = true;
       const { data, error } = await sb.rpc("invite_make", { p_note: $("adN").value, p_uses: +$("adU").value }); $("adG").disabled = false; if (error) return fail();
       $("adN").value = ""; $("adU").value = 1; note("Code created: " + data); draw(); };
