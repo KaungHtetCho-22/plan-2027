@@ -1,6 +1,6 @@
 // Network first, so a new version shows at once; the saved copy opens the page offline.
 const C = "plan-2027";
-const FILES = ["./", "config.js", "cloud.js", "orbit.js", "fonts/instrument-serif.woff2", "papers.js", "dial.js", "papers.css", "moments.js", "moments.css", "vendor/supabase.js", "manifest.webmanifest", "orbit-192.png"];
+const FILES = ["./", "config.js", "cloud.js", "brand.js", "fonts/instrument-serif.woff2", "papers.js", "dial.js", "papers.css", "moments.js", "moments.css", "vendor/supabase.js", "manifest.webmanifest", "meridian-192.png"];
 addEventListener("install", e => { skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); });
 addEventListener("activate", e => e.waitUntil(clients.claim()));
 addEventListener("fetch", e => {
