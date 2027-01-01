@@ -4,7 +4,7 @@ window.Dial = ({ canvas, calm, on }) => {
   const g = canvas.getContext("2d"), TAU = Math.PI * 2, MON = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(" ");
   const LEN = { m1: .3, m2: .45, m3: .62, m4: .82, m5: 1, wr: .4, td: .24, pl: .1, fu: .1, no: .1 };
   // plain colours on purpose: Safari on iPhone can keep the previous colour when a gradient is set a second time
-  const INK = { m1: "#f0382c", m2: "#f9aaa4", m3: "#bdbdbd", m4: "#8ddba8", m5: "#10a24c", wr: "#000", td: "#000", pl: "#000", fu: "#d0d0d0", no: "#a8a8a8" };
+  const INK = { m1: "#c23b2e", m2: "#e6b4a9", m3: "#cbc6bd", m4: "#a3cbae", m5: "#1b6a45", wr: "#111", td: "#111", pl: "#111", fu: "#d6d1ca", no: "#a8a39b" };
   let D = [], N = 0, W = 0, R = 0, r0 = 0, rm = 0, today = 0, f = 0, to = 0, seen = false, born = 0, raf = 0, last = 0, until = 0, wave = null, A = [], B = [], scrub = false;
   const now = () => performance.now(), still = () => calm.matches, mod = (x, n) => ((x % n) + n) % n, near = d => { d = mod(d, N); return d > N / 2 ? d - N : d; };
 
@@ -21,7 +21,7 @@ window.Dial = ({ canvas, calm, on }) => {
   }
   function draw(t) {
     lay(); g.clearRect(-R, -R, W, W); g.lineCap = "round"; let busy = false; const S = rm - r0;
-    g.lineWidth = 2; g.strokeStyle = "#ebebeb"; g.beginPath(); g.arc(0, 0, r0 - 10, 0, TAU); g.stroke();
+    g.lineWidth = 2; g.strokeStyle = "#e9e5df"; g.beginPath(); g.arc(0, 0, r0 - 10, 0, TAU); g.stroke();
     const grow = still() ? 1 : Math.min(1, (t - born) / 1100), e = 1 - Math.pow(1 - grow, 3), a1 = today / N * TAU * e; if (grow < 1) busy = true;
     g.strokeStyle = "#000"; g.beginPath(); g.arc(0, 0, r0 - 10, -TAU / 4, -TAU / 4 + Math.max(.001, a1)); g.stroke();
     for (let i = 0; i < N; i++) {
@@ -37,8 +37,8 @@ window.Dial = ({ canvas, calm, on }) => {
     g.font = "600 " + (W < 420 ? 10.5 : 12) + "px Inter, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; const mf = D[mod(Math.round(f), N)].mo, r = R - 9;
     for (let m = 0; m < 12; m++) { const i = D.findIndex(d => d.mo == m) + 14, a = A[i], low = Math.sin(a) > .15; g.save(); g.rotate(a); g.translate(r, 0); g.rotate(low ? -TAU / 4 : TAU / 4); g.fillStyle = m == mf ? "#000" : "#8a8a8a"; g.globalAlpha = still() ? 1 : Math.max(0, Math.min(1, (t - born - m * 60) / 400)); g.fillText(MON[m], 0, 0); g.restore(); }
     // today: a red bead on the inner ring
-    const ta = -TAU / 4 + a1, tx = Math.cos(ta) * (r0 - 10), ty = Math.sin(ta) * (r0 - 10); if (!still() && t < until) { const q = (t / 1700) % 1; g.fillStyle = `rgba(224,0,0,${.3 * (1 - q)})`; g.beginPath(); g.arc(tx, ty, 5 + q * 11, 0, TAU); g.fill(); }
-    g.fillStyle = "#fff"; g.beginPath(); g.arc(tx, ty, 7, 0, TAU); g.fill(); g.fillStyle = "#e00000"; g.beginPath(); g.arc(tx, ty, 5, 0, TAU); g.fill(); return busy;
+    const ta = -TAU / 4 + a1, tx = Math.cos(ta) * (r0 - 10), ty = Math.sin(ta) * (r0 - 10); if (!still() && t < until) { const q = (t / 1700) % 1; g.fillStyle = `rgba(185,53,42,${.3 * (1 - q)})`; g.beginPath(); g.arc(tx, ty, 5 + q * 11, 0, TAU); g.fill(); }
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(tx, ty, 7, 0, TAU); g.fill(); g.fillStyle = "#b9352a"; g.beginPath(); g.arc(tx, ty, 5, 0, TAU); g.fill(); return busy;
   }
   function tick(t) {
     raf = 0; if (!N || !W) return; const dt = Math.min(50, t - last) / 16.7; last = t; const d = near(to - f); f = still() || Math.abs(d) < .01 ? to : mod(f + d * (1 - Math.pow(scrub ? .55 : .88, dt)), N);
