@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Plan 2027</title>
+<title>Orbit</title><meta name="apple-mobile-web-app-title" content="Orbit"><link rel="preload" href="orbit.js" as="script">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon27-192.png"><link rel="apple-touch-icon" href="icon27-180.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="orbit-192.png"><link rel="apple-touch-icon" href="orbit-180.png">
 <link rel="stylesheet" href="moments.css"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* White, black, red, green. Black: text, buttons, plans. Green: done, logged, income, days off. Red: spending, behind, deadlines. */
@@ -52,6 +52,7 @@ nav{min-height:63px}nav [hidden]{display:none}nav b{font-size:19px;margin-right:
 nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):hover{color:var(--lime)}
 @media(max-width:760px){nav a:not(.btn){display:none}}
 </style>
+<script src="orbit.js"></script>
 <nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#money">Money</a><a href="#people">Moments</a><a href="#papers">Papers</a><a href="#focus">Resolutions</a></div><button id="mB" aria-expanded="false" aria-controls="menu"><i></i>Menu</button></nav>
 
 <style>
@@ -220,7 +221,7 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 <style>
 footer{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-block:28px!important;color:var(--fog)}
 </style>
-<footer class="band"><span>Plan 2027. <span id="sync">Loading saved progress…</span></span></footer>
+<footer class="band"><span>Orbit. <span id="sync">Loading saved progress…</span></span></footer>
 
 <style>
 dialog{width:min(520px,calc(100vw - 32px));border:0;padding:24px;background:#fff;color:var(--night);color-scheme:light}dialog::backdrop{background:#00000099}
@@ -438,7 +439,7 @@ function roll(id,to,fmt){const e=$(id),o=rolls[id],from=o?o.v:0;if(o&&o.to===to)
   const t0=performance.now(),go=t=>{const p=Math.min(1,Math.max(0,(t-t0)/650)),q=1-(1-p)**3;R.v=p<1?Math.round(from+(to-from)*q):to;e.textContent=R.fmt(R.v);R.f=p<1?requestAnimationFrame(go):0};R.f=requestAnimationFrame(go)}
 const reroll=ids=>ids.forEach(id=>{const o=rolls[id];if(o){cancelAnimationFrame(o.f);const{to,fmt}=o;rolls[id]={v:0,to:NaN,f:0};roll(id,to,fmt)}});
 
-function firstDay(){const k='plan2027:nye';let seen=0;try{seen=sessionStorage.getItem(k)}catch{}const d=Date.now()-T0;if(d<0||d>MS||seen)return;try{sessionStorage.setItem(k,1)}catch{}setTimeout(()=>fireworks(9),900)}
+function firstDay(){const k='plan2027:nye';let seen=0;try{seen=sessionStorage.getItem(k)}catch{}const d=Date.now()-T0;if(d<0||d>MS||seen)return;try{sessionStorage.setItem(k,1)}catch{}window.Orbit.done.then(()=>setTimeout(()=>fireworks(9),900))}
 
 // ---- drawing
 function draw(){const f=document.activeElement?.id;
@@ -775,13 +776,13 @@ async function connect(){const slow=setTimeout(()=>{if(mode=='load')$('sync').te
     if(mode=='load'&&got.size==Object.keys(St).length){mode='db';clearTimeout(slow);$('sync').textContent='Saved to your account.'}
     draw()},()=>{$('sync').textContent="Saved progress couldn't load. Reload to try again."})}
 // ---- pages
-const PAGES={home:'Plan 2027',journal:'Journal',money:'Money',people:'Moments',papers:'Papers',focus:'Resolutions'};
+const PAGES={home:'Orbit',journal:'Journal',money:'Money',people:'Moments',papers:'Papers',focus:'Resolutions'};
 const menu=v=>{$('menu').classList.toggle('on',v);$('mB').setAttribute('aria-expanded',v)};
 $('mB').onclick=()=>menu(!$('menu').classList.contains('on'));
 document.addEventListener('click',e=>{if(!e.target.closest('nav')||e.target.closest('#menu a'))menu(false)});document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('menu').classList.contains('on')){menu(false);$('mB').focus()}});
 let lastY=0;addEventListener('scroll',()=>{const y=Math.max(0,scrollY);if(Math.abs(y-lastY)<8)return;document.querySelector('nav').classList.toggle('off',y>lastY&&y>60&&!$('menu').classList.contains('on'));lastY=y},{passive:true});
 function showPage(){if(location.hash=='#calendar'){history.replaceState(null,'','#journal');if(jt!='day'){jt='day';drawJ()}}document.querySelector('nav').classList.remove('off');lastY=0;const h=location.hash.slice(1),p=h.startsWith('paper-')?'papers':Object.hasOwn(PAGES,h)?h:'home',K=Object.keys(PAGES),to=K.indexOf(p),was=showPage.at??to;document.documentElement.style.setProperty('--dx',to>was?'36px':to<was?'-36px':'0px');showPage.at=to;document.documentElement.dataset.p=p;
-  document.title=p=='home'?PAGES.home:PAGES[p]+' | Plan 2027';
+  document.title=p=='home'?PAGES.home:PAGES[p]+' | Orbit';
   menu(false);quick(false);document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(p=='home'){drawPat();dial?.enter();yearWas='';drawHome();$('hm').classList.add('go');clearTimeout(showPage.t);showPage.t=setTimeout(()=>$('hm').classList.remove('go'),1700);reroll(['sW','sS','sE','sG']);firstDay()}
   if(p=='journal'){const e=$('j-text');if(e&&!e.value)e.classList.remove('open');fitJ(e)}
@@ -804,7 +805,7 @@ $('qF').onsubmit=e=>{e.preventDefault();const now=dk(new Date());
   const old=St.days[d]?.items||[];setItems(d,[...old,{t,done:false}]);$('qD').close();toast('Planned for '+DF({weekday:'short',day:'numeric',month:'short'}).format(at(d)),()=>setItems(d,(St.days[d]?.items||[]).filter((x,i,a)=>i!=a.findLastIndex(y=>y.t==t))))};
 const go=p=>{if(location.hash=='#'+p)showPage();else location.hash=p};
 addEventListener('hashchange',showPage);
-function start(s){showPage();if(s){if(s.jt)jt=s.jt;if(s.jday)jday=s.jday;$('nI').value=s.nt||'';if(s.sel)syncDay()}draw();drawJ();drawM();connect();}
+function start(s){showPage();if(Orbit.played)Orbit.done.then(()=>{if(!location.hash||location.hash=='#home')showPage()});if(s){if(s.jt)jt=s.jt;if(s.jday)jday=s.jday;$('nI').value=s.nt||'';if(s.sel)syncDay()}draw();drawJ();drawM();connect();}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({jt,jday,nt:$('nI').value,cm,sel}));
 hot?.ready?hot.ready(start):start(hot?.data);

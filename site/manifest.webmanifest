@@ -1,2 +1,2 @@
-{"name":"Plan 2027","short_name":"Plan 2027","start_url":"./","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#000000",
-"icons":[{"src":"icon27-192.png","sizes":"192x192","type":"image/png"},{"src":"icon27-512.png","sizes":"512x512","type":"image/png"},{"src":"icon27-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+{"name":"Orbit","short_name":"Orbit","start_url":"./","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#ffffff",
+"icons":[{"src":"orbit-192.png","sizes":"192x192","type":"image/png"},{"src":"orbit-512.png","sizes":"512x512","type":"image/png"},{"src":"orbit-mask.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

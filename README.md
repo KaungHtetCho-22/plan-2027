@@ -1,10 +1,11 @@
-# Plan 2027
+# Orbit
 
 A resolution plan, calendar and private journal. It is a static page on GitHub Pages; saved data lives in Supabase (Postgres).
 
 | Path | What it is |
 |---|---|
 | `site/index.html` | The page |
+| `site/orbit.js` | The Orbit name and its opening scene |
 | `site/cloud.js` | Sign-in, sync and the offline copy |
 | `site/papers.js`, `site/papers.css` | Paper boards: notes, drawing, arrows and images |
 | `site/moments.js`, `site/moments.css` | Moments: a private photo and note album |
