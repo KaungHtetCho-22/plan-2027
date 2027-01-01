@@ -1,6 +1,6 @@
 """Writes site/fresh.json twice a day, when the site is published: the week's most liked new papers on Hugging Face, and short AI news from the feeds below.
 Only the headline, a short line and the link are kept. If something can't be reached, the copy that is already online is used."""
-import datetime, email.utils, html, json, re, sys, urllib.parse, urllib.request
+import datetime, email.utils, html, json, re, sys, urllib.parse, urllib.request, zlib
 import xml.etree.ElementTree as ET
 LIVE, NOW = "https://kaunghtetcho-22.github.io/plan-2027/fresh.json", datetime.datetime.now(datetime.timezone.utc)
 # name, feed, "all" if everything in it is about AI
@@ -8,9 +8,12 @@ FEEDS = [("OpenAI", "https://openai.com/news/rss.xml", 1), ("Google DeepMind", "
   ("Hugging Face", "https://huggingface.co/blog/feed.xml", 1), ("NVIDIA", "https://blogs.nvidia.com/feed/", 0), ("NVIDIA Developer", "https://developer.nvidia.com/blog/feed", 0), ("Meta Engineering", "https://engineering.fb.com/feed/", 0),
   ("Microsoft Research", "https://www.microsoft.com/en-us/research/feed/", 0), ("MIT News", "https://news.mit.edu/rss/topic/artificial-intelligence2", 1), ("TechCrunch", "https://techcrunch.com/category/artificial-intelligence/feed/", 1),
   ("The Verge", "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml", 1), ("Simon Willison", "https://simonwillison.net/atom/entries/", 0), ("Kubernetes", "https://kubernetes.io/feed.xml", 1), ("Cloud Native Foundation", "https://www.cncf.io/feed/", 0)]
+DAILY = {"TechCrunch", "The Verge"} # the labs post less often, so their posts stay for three weeks
 AI = re.compile(r"\b(AI|A\.I\.|LLMs?|GPT|Claude|Gemini|Llama|Qwen|DeepSeek|Mistral|agents?|agentic|machine learning|deep learning|neural|transformers?|diffusion|language models?|foundation models?|world models?|inference|fine-tun\w+|reinforcement learning|robot\w*|computer vision|GPUs?|CUDA|embeddings?|RAG|MCP)\b", re.I)
 TOPIC = [("Agents", r"\bagent|agentic|\bMCP\b|tool use|copilot|coding assistant|harness"), ("Robots and vision", r"robot|vision|image|video|world model|3D|autonomous|physical AI|diffusion"), ("Cloud and chips", r"kubernetes|\bGPU|CUDA|chip|data cent|inference|cluster|cloud|container|serving"), ("Language models", r"LLM|language model|GPT|Claude|Gemini|Llama|Qwen|DeepSeek|Mistral|reasoning|token|chatbot|ChatGPT")]
-def raw(u): return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (compatible; MeridianNews/1.0)", "Accept": "*/*"}), timeout=30).read(6_000_000)
+def raw(u):
+    b = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (compatible; MeridianNews/1.0)", "Accept": "*/*"}), timeout=30).read(6_000_000)
+    return zlib.decompress(b, 31) if b[:2] == b"\x1f\x8b" else b.lstrip()
 def get(u): return json.loads(raw(u))
 def clean(s, n=None):
     s = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(str(s or ""))))).strip(); return s[:n] if n else s
@@ -49,7 +52,7 @@ def news():
                         if c.get("rel", "alternate") == "alternate": f["link"] = c.get("href")
                     elif k not in f and c.text: f[k] = c.text
                 t, d, u = clean(f.get("title"), 180), when((f.get("pubDate") or f.get("published") or f.get("updated") or f.get("date") or "").strip()), (f.get("link") or "").strip()
-                if not t or not d or not u.startswith("https://") or not datetime.timedelta(0) <= NOW - d + datetime.timedelta(hours=2) <= datetime.timedelta(8): continue
+                if not t or not d or not u.startswith("https://") or not datetime.timedelta(0) <= NOW - d + datetime.timedelta(hours=2) <= datetime.timedelta(5 if name in DAILY else 21): continue
                 s = f.get("description") or f.get("summary") or ""
                 if not every and not AI.search(t): continue
                 s = short(s); out.append({"t": t, "s": "" if s.lower().startswith(t.lower()[:40]) else s, "u": u, "by": name, "at": d.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "k": topic(t + " " + s)}); got += 1
