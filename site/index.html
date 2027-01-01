@@ -52,7 +52,7 @@ nav{min-height:63px}nav [hidden]{display:none}nav b{font-size:19px;margin-right:
 nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):hover{color:var(--lime)}
 @media(max-width:760px){nav a:not(.btn){display:none}}
 </style>
-<nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#money">Money</a><a href="#people">Moments</a><a href="#papers">Papers</a><a href="#focus">Focus</a></div><button id="mB" aria-expanded="false" aria-controls="menu"><i></i>Menu</button></nav>
+<nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#money">Money</a><a href="#people">Moments</a><a href="#papers">Papers</a><a href="#focus">Resolutions</a></div><button id="mB" aria-expanded="false" aria-controls="menu"><i></i>Menu</button></nav>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 40px;align-items:center;padding-block:clamp(28px,4vw,56px)}
@@ -218,7 +218,7 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 <form class="pf" id="pp-form"><input id="pp-t" maxlength="200" placeholder="Paper title or link" aria-label="Paper title or link"><button class="btn hot">Start a board</button></form>
 <div class="pc" id="pp-f" role="group" aria-label="Filter by status"></div><form class="pf" onsubmit="return false"><input id="pp-q" type="search" placeholder="Search titles and notes" aria-label="Search papers"></form><div id="pp-list"></div></section>
 
-<section class="band white" id="focus" data-page="focus"><h2>My focus for 2027</h2>
+<section class="band white" id="focus" data-page="focus"><h2>My resolutions for 2027</h2>
 <p>Tap any line to rewrite it. Tick it when it's done. <span id="fNote">Loading your lists…</span></p>
 <div id="lists"></div><button class="btn" id="newList" disabled>Add a list</button></section>
 
@@ -721,7 +721,7 @@ async function connect(){const slow=setTimeout(()=>{if(mode=='load')$('sync').te
     if(mode=='load'&&got.size==Object.keys(St).length){mode='db';clearTimeout(slow);$('sync').textContent='Saved to your account.'}
     draw()},()=>{$('sync').textContent="Saved progress couldn't load. Reload to try again."})}
 // ---- pages
-const PAGES={home:'Plan 2027',journal:'Journal',money:'Money',people:'Moments',papers:'Papers',focus:'My focus'};
+const PAGES={home:'Plan 2027',journal:'Journal',money:'Money',people:'Moments',papers:'Papers',focus:'Resolutions'};
 const menu=v=>{$('menu').classList.toggle('on',v);$('mB').setAttribute('aria-expanded',v)};
 $('mB').onclick=()=>menu(!$('menu').classList.contains('on'));
 document.addEventListener('click',e=>{if(!e.target.closest('nav')||e.target.closest('#menu a'))menu(false)});document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('menu').classList.contains('on')){menu(false);$('mB').focus()}});
