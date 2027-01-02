@@ -53,7 +53,7 @@ window.Shop = (() => {
   const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6), put = (e, h) => { if (e && e.dataset.h != h) { e.dataset.h = h; e.innerHTML = h; } };
   function shell() {
     const box = $("slP"); if (!box || $("slF")) return;
-    box.innerHTML = `<div id="slT"></div><form id="slF" autocomplete="off"><div><input id="slI" aria-label="What do you need?" placeholder="What do you need?" maxlength="120" enterkeyhint="done" autocapitalize="sentences"><button class="slg" aria-label="Add to the list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="slC" role="group" aria-label="Kind"></div></form><div id="slA"></div><div id="slL"></div>`;
+    box.innerHTML = `<div class="slw"><div class="slv"><div id="slT"></div><form id="slF" autocomplete="off"><div><input id="slI" aria-label="What do you need?" placeholder="What do you need?" maxlength="120" enterkeyhint="done" autocapitalize="sentences"><button class="slg" aria-label="Add to the list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="slC" role="group" aria-label="Kind"></div></form><div id="slA"></div></div><div id="slL"></div></div>`;
     $("slI").addEventListener("input", guess);
   }
   function guess() { if (picked && $("slI").value) return; picked = false; const k = know($("slI").value.split(/[,\n]/).pop()); if (k && k.c != kind) { kind = k.c; chips(true); } }
