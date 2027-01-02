@@ -27,7 +27,7 @@ button{cursor:pointer;min-height:44px}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}.white :focus-visible{outline-color:#000}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 /* one page shows at a time, chosen by the address: #journal, #money and so on */
-[data-p=home] [data-page]:not([data-page=home]),[data-p=journal] [data-page]:not([data-page=journal]),[data-p=money] [data-page]:not([data-page=money]),[data-p=people] [data-page]:not([data-page=people]),[data-p=papers] [data-page]:not([data-page=papers]),[data-p=focus] [data-page]:not([data-page=focus]){display:none!important}
+[data-p=home] [data-page]:not([data-page=home]),[data-p=journal] [data-page]:not([data-page=journal]),[data-p=money] [data-page]:not([data-page=money]),[data-p=people] [data-page]:not([data-page=people]),[data-p=papers] [data-page]:not([data-page=papers]),[data-p=fruit] [data-page]:not([data-page=fruit]),[data-p=focus] [data-page]:not([data-page=focus]){display:none!important}
 section[data-page]:not(.stats):not(#show):not(#hH){min-height:calc(100dvh - 63px)}
 nav [aria-current]{color:var(--lime)!important}
 /* motion: transforms and opacity only; the reduced-motion rule above turns it all off */
@@ -46,7 +46,7 @@ nav [aria-current]{color:var(--lime)!important}
 #fx{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;pointer-events:none;z-index:30}
 #sDays.live{cursor:pointer;color:var(--lime)}
 dialog[open]{animation:sheet .3s cubic-bezier(.2,.8,.3,1)}#toast{animation:sheet .3s}
-</style><link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="papers.css"><link rel="stylesheet" href="reads.css"><link rel="stylesheet" href="news.css"><link rel="stylesheet" href="lfc.css"><script>{if(location.hash=='#calendar')history.replaceState(null,'','#journal');const P=['home', 'journal', 'money', 'people', 'papers', 'focus'];document.documentElement.dataset.p=/^#paper-/.test(location.hash)?'papers':P.includes(location.hash.slice(1))?location.hash.slice(1):'home'}</script></head><body>
+</style><link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="papers.css"><link rel="stylesheet" href="reads.css"><link rel="stylesheet" href="news.css"><link rel="stylesheet" href="lfc.css"><link rel="stylesheet" href="fruit.css"><script>{if(location.hash=='#calendar')history.replaceState(null,'','#journal');const P=['home', 'journal', 'money', 'people', 'papers', 'fruit', 'focus'];document.documentElement.dataset.p=/^#paper-/.test(location.hash)?'papers':P.includes(location.hash.slice(1))?location.hash.slice(1):'home'}</script></head><body>
 
 <style>
 nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:22px;padding:8px max(16px,calc((100vw - 1200px)/2),4vw);background:var(--night);border-bottom:1px solid var(--line)}
@@ -55,7 +55,7 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 @media(max-width:760px){nav a:not(.btn){display:none}}
 </style>
 <script>history.scrollRestoration='manual'</script><script src="lfc.js"></script><script src="brand.js"></script>
-<nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#money">Money</a><a href="#people">Moments</a><a href="#papers">News</a><a href="#focus">Resolutions</a><button id="muB" aria-pressed="true"><b>Music</b><i aria-hidden="true"><u></u><u></u><u></u></i><span>on</span></button></div><button id="mB" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i></button></nav>
+<nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#money">Money</a><a href="#people">Moments</a><a href="#papers">News</a><a href="#fruit">Fruit</a><a href="#focus">Resolutions</a><button id="muB" aria-pressed="true"><b>Music</b><i aria-hidden="true"><u></u><u></u><u></u></i><span>on</span></button></div><button id="mB" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i></button></nav>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px 40px;align-items:center;padding-block:clamp(28px,4vw,56px)}
@@ -212,6 +212,9 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 <div data-np="news"><div id="rd"></div><div id="ct"></div><div id="nb"></div></div><div data-np="cards" id="cd" hidden></div><div data-np="mine" hidden><p class="rs">One board for each paper: notes, drawings, arrows and screenshots, anywhere you like.</p>
 <form class="pf" id="pp-form"><input id="pp-t" maxlength="200" placeholder="Paper title or link" aria-label="Paper title or link"><button class="btn hot">Start a board</button></form>
 <div class="pc" id="pp-f" role="group" aria-label="Filter by status"></div><form class="pf" onsubmit="return false"><input id="pp-q" type="search" placeholder="Search titles and notes" aria-label="Search papers"></form><div id="pp-list"></div></div></section>
+
+<section class="band" id="fruit" data-page="fruit"><h2>Fruit</h2><p>One fruit a day, and what is good in Thailand right now.</p>
+<div id="frT"></div><div id="frW"></div><div id="frL"></div><p class="fn">Seasons move a little each year and by region. The World Health Organization suggests at least 400 g of fruit and vegetables a day, about five portions. Whole fruit is better than juice. If a doctor has given you a diet to follow, follow that first.</p></section>
 
 <section class="band white" id="focus" data-page="focus"><h2>My resolutions for 2027</h2>
 <p>Tap any line to rewrite it. Tick it when it's done. <span id="fNote">Loading your lists…</span></p>
@@ -393,7 +396,7 @@ dialog:not(#moV){border-radius:28px;padding:28px 24px;box-shadow:0 40px 80px -30
 <dialog id="moV" aria-label="Photo"><img id="moVi" alt=""><p id="moVc" aria-live="polite"></p><button id="moVx" aria-label="Close">×</button><button id="moVp" aria-label="Previous photo">‹</button><button id="moVn" aria-label="Next photo">›</button></dialog>
 <div id="qM" role="group" aria-label="Add something"><button data-q="e">Expense</button><button data-q="n">Note</button><button data-q="p">Plan</button><button data-q="m">Moment</button></div><button id="qB" aria-label="Add something" aria-expanded="false" aria-controls="qM"><i></i></button>
 <dialog id="qD" aria-labelledby="qT"><form id="qF"><h2 id="qT"></h2><label for="qN" id="qNl">Note<textarea id="qN" maxlength="500" placeholder="Idea, link, reminder"></textarea></label><div id="qP"><label for="qW">What?<input id="qW" maxlength="100" placeholder="Dinner with a friend" autocomplete="off"></label><label for="qDa">Day<input id="qDa" type="date" min="2026-01-01" max="2028-12-31"></label></div><p id="qE" role="alert" style="color:var(--red);margin-top:10px"></p><div class="acts"><button class="btn hot">Save</button><button class="btn" type="button" id="qC">Cancel</button></div></form></dialog>
-<script src="config.js"></script><script src="vendor/supabase.js"></script><script src="cloud.js"></script><script src="music.js"></script><script src="papers.js"></script><script src="reads-data.js"></script><script src="cards-data.js"></script><script src="news.js"></script><script src="reads.js"></script><script src="dial.js"></script><script src="moments.js"></script>
+<script src="config.js"></script><script src="vendor/supabase.js"></script><script src="cloud.js"></script><script src="music.js"></script><script src="papers.js"></script><script src="reads-data.js"></script><script src="cards-data.js"></script><script src="news.js"></script><script src="reads.js"></script><script src="dial.js"></script><script src="moments.js"></script><script src="fruit-data.js"></script><script src="fruit.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const C=['#b9352a','#1b6a45','#000000','#ffffff'],RED='#b9352a',GREEN='#1b6a45',BLACK='#000';
@@ -700,7 +703,8 @@ function drawHome(){if(document.documentElement.dataset.p!='home')return;const n
     +it.map((x,i)=>it1(`id="tp${i}" data-tp="${i}" aria-pressed="${!!x.done}"`,(x.done?'ok':'')+(tickAt===i?' now':''),'<i class="tk">'+ic('M3.5 8.5l3 3 6-6.5')+'</i>',`<em>${esc(x.t)}</em>`,'')).join('')
     +it1('id="tpa" data-tq="p"','',`<i class="no">${PLUS}</i>`,it.length?'Add another plan':'Plan something for today','')
     +it1('id="tj" data-tj="1"','',`<i class="${txt?'':'no'}">${ic('M3 13l.7-3L10.5 3.2l2.3 2.3L6 12.3z')}</i>`,txt?'Journal<small>'+esc(peek(J))+'</small>':'Write about today')
-    +it1('id="te" data-tq="e"','',`<i class="${sp?'rd':'no'}">${ic('M2.5 4.5h11v7.5h-11zM2.5 7.3h11')}</i>`,sp?'Spent '+baht(sp)+' today':'Log what you spend',sp?'+':'›');
+    +it1('id="te" data-tq="e"','',`<i class="${sp?'rd':'no'}">${ic('M2.5 4.5h11v7.5h-11zM2.5 7.3h11')}</i>`,sp?'Spent '+baht(sp)+' today':'Log what you spend',sp?'+':'›')
+    +(fx=>fx?it1('id="tf" data-fgo="1"','',`<i class="fx">${fx.art}</i>`,esc(fx.text)):'')(window.Fruit?.row());
   tickAt=null;if(L!=listWas){listWas=L;$('tL').innerHTML=L}
   if(!load){const W=days.filter(([k])=>wrote('d-'+k)).length;$('yH').textContent='Your '+Y;n=0;let d=new Date(Y,now.getMonth(),now.getDate());if(!wrote('d-'+t))d.setDate(d.getDate()-1);while(wrote('d-'+dk(d))&&n<9999){n++;d.setDate(d.getDate()-1)}
     const mt=ents().filter(e=>e.k=='e'&&e.d.slice(0,7)==t.slice(0,7)).reduce((x,e)=>x+e.a,0);$('sWl').textContent=(W==1?'day':'days')+' written in '+Y;
@@ -730,7 +734,7 @@ function patterns(){const spent={};for(const e of ents())if(e.k=='e')spent[e.d]=
   return out}
 function drawPat(){const p=patterns();$('show').hidden=!p.length;$('lP').innerHTML=p.map(([a,b])=>`<div class="pt"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')+(p.length?'<p style="font-size:14px;margin-top:8px">Things seen together, not proof that one causes the other.</p>':'<p>No clear pattern yet. Rate your days in the journal and log your spending, and links between mood and money will show up here.</p>')}
 
-async function connectP(){let files=null;try{files=await window.claude?.use?.('files')}catch{}if(!files||fmode!='db'){$('pp-list').innerHTML='<p>Sign in to use boards.</p>';$('mo-l').innerHTML='<p>Sign in to keep moments.</p>';return}gFiles=files;News.link({db,base:fbase,toast});Reads.link({db,base:fbase,toast,papers:window.Papers({db,files,base:fbase,esc,toast})});
+async function connectP(){let files=null;try{files=await window.claude?.use?.('files')}catch{}if(!files||fmode!='db'){$('pp-list').innerHTML='<p>Sign in to use boards.</p>';$('mo-l').innerHTML='<p>Sign in to keep moments.</p>';return}gFiles=files;News.link({db,base:fbase,toast});Fruit.link({db,base:fbase,toast});Reads.link({db,base:fbase,toast,papers:window.Papers({db,files,base:fbase,esc,toast})});
   Mo=window.Moments({db,files,base:fbase,esc,toast,okDay:d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d>='1950'&&d<'2029'&&dk(at(d))==d,today:()=>dk(new Date()),fmt:(d,o)=>DF(o).format(at(d)),names:()=>ppl().map(p=>p.name),changed:()=>drawCal()});drawCal()}
 function tabP(t){$('moAll').hidden=t!='m';$('hAll').hidden=t!='p';$('moM').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mt==t))}
 $('moM').onclick=e=>{const t=e.target.closest('button')?.dataset.mt;if(t)tabP(t)};$('hH').addEventListener('click',e=>{if(e.target.closest('a'))tabP('p')});$('moB').onclick=()=>toast('Your moments are still loading. Try again in a moment.');
@@ -785,7 +789,7 @@ async function connect(){const slow=setTimeout(()=>{if(mode=='load')$('sync').te
     if(mode=='load'&&got.size==Object.keys(St).length){mode='db';clearTimeout(slow);$('sync').textContent='Saved to your account.'}
     draw()},()=>{$('sync').textContent="Saved progress couldn't load. Reload to try again."})}
 // ---- pages
-const PAGES={home:'Meridian',journal:'Journal',money:'Money',people:'Moments',papers:'News',focus:'Resolutions'};
+const PAGES={home:'Meridian',journal:'Journal',money:'Money',people:'Moments',papers:'News',fruit:'Fruit',focus:'Resolutions'};
 const menu=v=>{$('menu').classList.toggle('on',v);$('mB').setAttribute('aria-expanded',v)};
 $('mB').onclick=()=>menu(!$('menu').classList.contains('on'));
 document.addEventListener('click',e=>{if(!e.target.closest('nav')||e.target.closest('#menu a'))menu(false)});document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('menu').classList.contains('on')){menu(false);$('mB').focus()}});
@@ -795,6 +799,7 @@ function showPage(){if(location.hash=='#calendar'){history.replaceState(null,'',
   menu(false);quick(false);document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+p?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(p=='home'){drawPat();dial?.enter();yearWas='';drawHome();$('hm').classList.add('go');clearTimeout(showPage.t);showPage.t=setTimeout(()=>$('hm').classList.remove('go'),1700);reroll(['sW','sS','sE','sG']);firstDay()}
   if(p=='journal'){const e=$('j-text');if(e&&!e.value)e.classList.remove('open');fitJ(e)}
+  if(p=='fruit')Fruit.draw();
   if(p=='money')reroll(['mmI','mmE','mmL']);
   if(p=='focus')$('lists').querySelectorAll('textarea').forEach(fit); // a hidden box has no height to measure
   scrollTo({top:0,behavior:'instant'})}
