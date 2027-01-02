@@ -63,6 +63,6 @@ window.Fruit = (() => {
     else if (d.fv) { show = d.fv; open = null; draw(); document.querySelector(`[data-fv="${d.fv}"]`)?.focus({ preventScroll: true }); } else if (d.fo) { open = open == d.fo ? null : d.fo; draw(); document.querySelector(`[data-fo="${d.fo}"]`)?.focus({ preventScroll: true }); }
   });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) draw(); });
-  return { draw, row() { const l = day(iso(new Date())).filter(x => ID[x]), f = l.length ? ID[l.at(-1)] : pick(new Date()); return { art: art(f[0]), text: l.length ? `${f[1]} eaten${l.length > 1 ? `, and ${l.length - 1} more` : ""}` : `Fruit today: ${f[1].toLowerCase()}` }; },
+  return { draw, art: i => A[i] ? art(i) : "", row() { const l = day(iso(new Date())).filter(x => ID[x]), f = l.length ? ID[l.at(-1)] : pick(new Date()); return { art: art(f[0]), text: l.length ? `${f[1]} eaten${l.length > 1 ? `, and ${l.length - 1} more` : ""}` : `Fruit today: ${f[1].toLowerCase()}` }; },
     link(x) { ({ db, base, toast } = x); db.collection(base + "/lists/fruit").onSnapshot(q => { loaded = true; const m = {}; q.docs.forEach(d => { const l = d.data().f; if (Array.isArray(l)) m[d.id] = l.filter(i => ID[i]); }); ate = m; draw(); }, () => { loaded = true; draw(); }); draw(); } };
 })();
