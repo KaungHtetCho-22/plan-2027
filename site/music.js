@@ -1,4 +1,5 @@
 // Background music, made live in the browser with no audio file: slow electric piano, bass, a brushed beat and a melody that keeps changing.
+// A person can also choose a song file of their own. It is kept in this browser only (IndexedDB) and never uploaded.
 // It starts after the first touch (browsers allow no sound before that), pauses when the app is hidden, and is switched from the menu.
 window.Music = (() => {
   const KEY = "meridian:music", on = () => { try { return localStorage.getItem(KEY) != "off"; } catch { return true; } };
@@ -29,23 +30,40 @@ window.Music = (() => {
     };
   }
 
+  // ---- your own song
+  let song = null, el = null, sv = null, rest = 0;
+  const box = (mode, f) => new Promise((ok, no) => { const q = indexedDB.open("meridian-music", 1); q.onupgradeneeded = () => q.result.createObjectStore("song"); q.onerror = () => no(q.error); q.onsuccess = () => { const d = q.result, t = d.transaction("song", mode), r = f(t.objectStore("song")); t.oncomplete = () => { d.close(); ok(r.result); }; t.onerror = t.onabort = () => { d.close(); no(t.error); }; }; });
+  function use(s) { if (el) { el.pause(); URL.revokeObjectURL(el.src); el.removeAttribute("src"); } song = s; if (!s) return; if (!el) { el = new Audio(); el.loop = true; el.preload = "auto"; el.setAttribute("playsinline", ""); } el.src = URL.createObjectURL(s.file); }
+  const level = (v, s, d = 0) => { if (!sv) return; const t = ac.currentTime; sv.gain.cancelScheduledValues(0); sv.gain.setValueAtTime(sv.gain.value, t); sv.gain.setTargetAtTime(v, t + d, s / 3); };
+  function playSong(wait) { clearTimeout(rest); clearInterval(timer); fade(0, .4); if (!sv) { sv = ac.createGain(); sv.gain.value = 0; ac.createMediaElementSource(el).connect(sv); sv.connect(ac.destination); } el.play().catch(() => {}); level(.55, 2.5, wait); }
+  async function choose(file) {
+    if (file.size > 80e6) throw Error("That file is too big. Choose one under 80 MB.");
+    const u = URL.createObjectURL(file), a = new Audio(); const fits = await new Promise(ok => { const t = setTimeout(() => ok(false), 15000); a.onloadedmetadata = () => { clearTimeout(t); ok(a.duration > 1); }; a.onerror = () => { clearTimeout(t); ok(false); }; a.preload = "metadata"; a.src = u; a.load(); }); a.removeAttribute("src"); URL.revokeObjectURL(u);
+    if (!fits) throw Error("This file can't be played here. Try an MP3 or M4A.");
+    const s = { name: file.name.replace(/\.[^.]+$/, "").slice(0, 80), file: new Blob([await file.arrayBuffer()], { type: file.type || "audio/mpeg" }) };
+    try { await box("readwrite", x => x.put(s, "mine")); } catch { throw Error("There isn't enough space on this device to keep the song."); } navigator.storage?.persist?.().catch(() => {});
+    use(s); try { localStorage.setItem(KEY, "on"); } catch {} start(); show(); return s.name;
+  }
+  async function forget() { await box("readwrite", x => x.delete("mine")); level(0, .2); use(null); if (on()) start(); }
+  try { box("readonly", x => x.get("mine")).then(s => { if (s?.file && !song) { use(s); if (ac && ac.state == "running" && on()) playSong(0); } }).catch(() => {}); } catch {}
+
   let ac = null, vol = null, write = null, bar = 0, next = 0, timer = 0;
-  const pump = () => { if (!ac || ac.state != "running") return; if (next < ac.currentTime) next = ac.currentTime + .1; while (next < ac.currentTime + 3) { write(bar++, next); next += BAR; } };
+  const pump = () => { if (!ac || ac.state != "running" || song) return; if (next < ac.currentTime) next = ac.currentTime + .1; while (next < ac.currentTime + 3) { write(bar++, next); next += BAR; } };
   const fade = (v, s, d = 0) => { const t = ac.currentTime + d; vol.gain.cancelScheduledValues(0); vol.gain.setValueAtTime(vol.gain.value, ac.currentTime); vol.gain.setTargetAtTime(v, t, s / 3); };
   function start() { // call this from a touch
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      if (!ac) { try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch {} ac = new AC(); vol = ac.createGain(); vol.gain.value = 0; vol.connect(ac.destination); write = band(ac, vol); const wait = document.getElementById("intro") ? 3.2 : .1; const go = () => { if (ac.state == "running" && !next) { next = ac.currentTime + wait; fade(.9, 4, wait); pump(); } else pump(); }; ac.onstatechange = go; go(); }
-      else fade(.9, 1.2);
-      if (ac.state != "running") ac.resume().catch(() => {}); clearInterval(timer); timer = setInterval(pump, 700); pump();
+      if (!ac) { try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch {} ac = new AC(); vol = ac.createGain(); vol.gain.value = 0; vol.connect(ac.destination); write = band(ac, vol); const wait = document.getElementById("intro") ? 3.2 : .1; const go = () => { if (song) return; if (ac.state == "running" && !next) { next = ac.currentTime + wait; fade(.9, 4, wait); pump(); } else pump(); }; ac.onstatechange = go; go(); if (song) playSong(wait); }
+      else if (song) playSong(0); else { if (!next) next = ac.currentTime + .1; fade(.9, 1.2); }
+      if (ac.state != "running") ac.resume().catch(() => {}); clearInterval(timer); if (!song) { timer = setInterval(pump, 700); pump(); }
     } catch {}
   }
-  function stop() { if (!ac) return; fade(0, .5); clearInterval(timer); const a = ac; setTimeout(() => { if (!on()) a.suspend().catch(() => {}); }, 700); }
+  function stop() { if (!ac) return; fade(0, .5); level(0, .5); clearTimeout(rest); rest = setTimeout(() => { if (!on()) el?.pause(); }, 700); clearInterval(timer); const a = ac; setTimeout(() => { if (!on()) a.suspend().catch(() => {}); }, 700); }
   const btn = () => document.getElementById("muB"), show = () => { const b = btn(); if (b) { b.setAttribute("aria-pressed", on()); b.querySelector("span").textContent = on() ? "on" : "off"; } };
-  const first = e => { if (!on() || e.target.closest?.("#muB")) return; if (!ac || ac.state != "running") start(); };
+  const first = e => { if (!on() || e.target.closest?.("#muB")) return; if (!ac || ac.state != "running" || song && el.paused) start(); };
   for (const e of ["click", "touchend", "keydown"]) document.addEventListener(e, first, { capture: true, passive: true });
   document.addEventListener("click", e => { if (!e.target.closest("#muB")) return; try { localStorage.setItem(KEY, on() ? "off" : "on"); } catch {} on() ? start() : stop(); show(); });
-  document.addEventListener("visibilitychange", () => { if (!ac) return; if (document.hidden) { clearInterval(timer); ac.suspend().catch(() => {}); } else if (on()) { ac.resume().catch(() => {}); clearInterval(timer); timer = setInterval(pump, 700); } });
+  document.addEventListener("visibilitychange", () => { if (!ac) return; if (document.hidden) { clearInterval(timer); el?.pause(); ac.suspend().catch(() => {}); } else if (on()) { ac.resume().catch(() => {}); clearInterval(timer); if (song) el.play().catch(() => {}); else timer = setInterval(pump, 700); } });
   addEventListener("DOMContentLoaded", show); show();
-  return { on, band, BAR, show, get state() { return ac?.state || "none"; } };
+  return { on, band, BAR, show, choose, forget, get song() { return song?.name || ""; }, get playing() { return song ? !el.paused && ac?.state == "running" : ac?.state == "running"; }, get state() { return ac?.state || "none"; } };
 })();
