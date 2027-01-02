@@ -122,7 +122,7 @@ window.Meals = (() => {
     row() { if (!loaded || !me) return null; const w = week(); if (!w) return null; const h = new Date().getHours(), d = w[dow()], j = h < 10 ? 0 : h < 15 ? 1 : 3; return `${SLOT[j][1]}: ${ID[d[j][0]][1]}`; },
     link(x) { ({ db, base, toast } = x); db.collection(base + "/lists/meals").onSnapshot(q => { const m = {}; let p = null; q.docs.forEach(d => { const v = d.data(); if (d.id == "me") p = okMe(v) ? v : null; else if (Array.isArray(v?.d)) { try { m[d.id] = { k: v.k, d: v.d.map(x => typeof x == "string" ? JSON.parse(x) : x) }; } catch {} } }); me = p; weeks = m; loaded = true; draw(); }, () => { loaded = true; draw(); }); draw(); } };
 })();
-// ---- the tabs of the Food page
+// ---- the tabs of the Kitchen page
 window.Food = (() => {
   let tab = "meals"; try { tab = sessionStorage.getItem("meridian:food") || "meals"; } catch {}
   const draw = () => { document.querySelectorAll("#fdT button").forEach(b => b.setAttribute("aria-pressed", b.dataset.fd == tab)); document.querySelectorAll("[data-fp]").forEach(e => e.hidden = e.dataset.fp != tab); };
