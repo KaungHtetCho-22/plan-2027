@@ -20,11 +20,11 @@ window.Meals = (() => {
   }
 
   // ---- adding up
-  const grams = (m, s, p) => Object.entries(m[4]).map(([k, g]) => [k, FD[k][1] == "s" ? g * s : FD[k][1] == "p" ? g * p : g]);
+  const grams = (m, s, p) => Object.entries(m[3]).map(([k, g]) => [k, FD[k][1] == "s" ? g * s : FD[k][1] == "p" ? g * p : g]);
   const sum = l => { const t = Array(12).fill(0); for (const v of l) for (let i = 0; i < 12; i++) t[i] += v[i]; return t; };
   const cache = {}, value = (id, s, p) => cache[id + s + "_" + p] ||= sum(grams(ID[id], s, p).map(([k, g]) => FD[k].slice(3).map(x => x * g / 100)));
-  const has = m => new Set(Object.keys(m[4]).flatMap(k => FD[k][2].split(" ")).filter(Boolean));
-  const fine = (m, no, month) => { const h = has(m); return (!m[6] || m[6].includes(month)) && !no.some(x => x == "meat" ? ["pork", "beef", "poultry", "fish", "shellfish"].some(y => h.has(y)) : h.has(x)); };
+  const has = m => new Set(Object.keys(m[3]).flatMap(k => FD[k][2].split(" ")).filter(Boolean));
+  const fine = (m, no, month) => { const h = has(m); return (!m[5] || m[5].includes(month)) && !no.some(x => x == "meat" ? ["pork", "beef", "poultry", "fish", "shellfish"].some(y => h.has(y)) : h.has(x)); };
   const SLOT = [["b", "Breakfast"], ["l", "Lunch"], ["s", "Snack"], ["d", "Dinner"], ["s", "Evening snack"]], slots = N => N.kcal >= 2300 ? [0, 1, 2, 3, 4] : [0, 1, 2, 3];
 
   // how far a day is from what it should be: lower is better
@@ -40,8 +40,8 @@ window.Meals = (() => {
     for (let go = true, n = 0; go && n < 24; n++) { go = false; let b = null; d.forEach((x, i) => { for (const [j, L] of [[1, SZ], [2, PZ]]) for (const q of [-1, 1]) { const v = L[L.indexOf(x[j]) + q]; if (!v || SLOT[i][0] == "s" && (v > 1.25 || v < .75)) continue; const y = d.map((z, k) => k == i ? z.map((w, c) => c == j ? v : w) : z), m = miss(sum(y.map(z => value(...z))), N); if (m < best - .001) { best = m; b = y; } } }); if (b) { d = b; go = true; } }
     return [best, d];
   }
-  const pool = (p, month) => Object.fromEntries("blsd".split("").map(c => [c, ML.filter(m => m[3].includes(c) && fine(m, p.no, month)).map(m => m[0])]));
-  const main = id => Object.keys(ID[id][4]).find(k => FD[k][1] == "p");
+  const pool = (p, month) => Object.fromEntries("blsd".split("").map(c => [c, ML.filter(m => m[2].includes(c) && fine(m, p.no, month)).map(m => m[0])]));
+  const main = id => Object.keys(ID[id][3]).find(k => FD[k][1] == "p");
   function make(p, start, salt = "") {
     const N = needs(p), r = rng(iso(start) + JSON.stringify(p) + salt), S = slots(N), out = [], used = {};
     for (let i = 0; i < 7; i++) {
@@ -54,7 +54,7 @@ window.Meals = (() => {
     }
     return out;
   }
-  const key = p => JSON.stringify([p.sex, p.age, p.cm, p.kg, p.act, p.goal, [...p.no].sort(), 1]);
+  const key = p => JSON.stringify([p.sex, p.age, p.cm, p.kg, p.act, p.goal, [...p.no].sort(), 2]);
   const good = w => Array.isArray(w?.d) && w.d.length == 7 && w.d.every(d => Array.isArray(d) && d.every(x => ID[x?.[0]] && x[1] > 0 && x[2] > 0));
   function week() { const k = iso(mon()); if (!me) return null; const w = weeks[k]; if (good(w) && w.k == key(me)) return w.d; const d = make(me, mon()); if (!d) return null; weeks[k] = { k: key(me), d: d }; store(k); return d; }
   // the database can't hold lists inside lists, so a day is saved as text
@@ -93,9 +93,9 @@ window.Meals = (() => {
       <section class="mpt"><p>${sel == dow() ? "Today" : esc(date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }))}</p><div class="mpk"><b>${num(t[0])}</b><span>calories<br>your day needs about ${num(N.kcal)}</span></div>
         <div class="mpm" aria-hidden="true">${part.map((x, i) => `<i style="flex:${(x / all).toFixed(3)}" class="q${i}"></i>`).join("")}</div><dl>${[["Protein", 1, `need ${num(n[1])}`], ["Carbs", 3, ""], ["Fat", 2, ""]].map(([l, i, x], k) => `<div class="q${k}"><dt>${l}</dt><dd>${num(t[i])} g <small>${x}</small></dd></div>`).join("")}</dl></section>
       ${N.note ? `<p class="mpn">${esc(N.note)}</p>` : ""}
-      <ul class="mpl">${d.map((x, j) => { const m = ID[x[0]], v = value(...x), o = open == j; return `<li><button class="mpr" data-mlo="${j}" aria-expanded="${o}"><small>${SLOT[S[j]][1]}</small><b>${esc(m[1])}</b>${m[2] ? `<em>${m[2]}</em>` : ""}<span>${num(v[0])} calories, ${num(v[1])} g protein</span><i aria-hidden="true">${o ? "−" : "+"}</i></button>${o ? `<div class="mpi"><table>${grams(m, x[1], x[2]).map(([k, g]) => `<tr><th scope="row">${esc(FD[k][0])}</th><td>${g < 2.5 ? "a pinch" : g < 20 ? Math.round(g) + " g" : Math.round(g / 5) * 5 + " g"}</td></tr>`).join("")}</table><p>${esc(m[5])}</p><button class="btn" data-mlw="${j}">Swap this meal</button></div>` : ""}</li>`; }).join("")}</ul>
+      <ul class="mpl">${d.map((x, j) => { const m = ID[x[0]], v = value(...x), o = open == j; return `<li><button class="mpr" data-mlo="${j}" aria-expanded="${o}"><small>${SLOT[S[j]][1]}</small><b>${esc(m[1])}</b><span>${num(v[0])} calories, ${num(v[1])} g protein</span><i aria-hidden="true">${o ? "−" : "+"}</i></button>${o ? `<div class="mpi"><table>${grams(m, x[1], x[2]).map(([k, g]) => `<tr><th scope="row">${esc(FD[k][0])}</th><td>${g < 2.5 ? "a pinch" : g < 20 ? Math.round(g) + " g" : Math.round(g / 5) * 5 + " g"}</td></tr>`).join("")}</table><p>${esc(m[4])}</p><button class="btn" data-mlw="${j}">Swap this meal</button></div>` : ""}</li>`; }).join("")}</ul>
       <div class="fr1"><h3>Vitamins and minerals</h3><span>of a day’s need</span></div><ul class="mpv">${BAR.map(([i, l, u]) => { const q = t[i] / n[i]; return `<li><span>${l}</span><i aria-hidden="true"><u class="${q < .7 ? "lo" : ""}" style="width:${Math.min(100, q * 100).toFixed(0)}%"></u></i><b>${Math.round(q * 100)}%</b><small>${t[i] < 10 ? t[i].toFixed(1) : num(t[i])} ${u}</small></li>`; }).join("")}</ul>
-      <p class="mpn">${me.no.includes("meat") && t[8] / n[8] < .7 ? "Without meat and fish, vitamin B12 is hard to get from food alone. Ask a pharmacist about a supplement. " : ""}${low.length ? `A bit low today: ${esc(low.join(", "))}. One lighter day is fine. What counts is your usual week.` : "This day covers at least 70% of everything on the list."} Salt: about ${(t[11] * 2.54 / 1000).toFixed(1)} g, and the advice is to stay under 5 g. Food from stalls is usually saltier.</p>
+      <p class="mpn">${me.no.includes("meat") && t[8] / n[8] < .7 ? "Without meat and fish, vitamin B12 is hard to get from food alone. Ask a pharmacist about a supplement. " : ""}${low.length ? `A bit low today: ${esc(low.join(", "))}. One lighter day is fine. What counts is your usual week.` : "This day covers at least 70% of everything on the list."} Salt: about ${(t[11] * 2.54 / 1000).toFixed(1)} g, and the advice is to stay under 5 g. Restaurant food is usually saltier.</p>
       <div class="fb"><button class="btn" data-mlg="1">Plan a different week</button><button class="btn" data-mle="1">Change my details</button></div>
       <p class="fn">These are estimates, not medical advice. Ingredient values come from the US Department of Agriculture’s food database, with home-style portions. Real dishes vary, often by a few hundred calories a day. Vitamin D isn’t counted, because most of it comes from sunlight. Let hunger guide you too.</p>`);
   }
