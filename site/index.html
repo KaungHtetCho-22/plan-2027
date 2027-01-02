@@ -46,7 +46,7 @@ nav [aria-current]{color:var(--lime)!important}
 #fx{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;pointer-events:none;z-index:30}
 #sDays.live{cursor:pointer;color:var(--lime)}
 dialog[open]{animation:sheet .3s cubic-bezier(.2,.8,.3,1)}#toast{animation:sheet .3s}
-</style><link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="papers.css"><link rel="stylesheet" href="reads.css"><link rel="stylesheet" href="news.css"><link rel="stylesheet" href="lfc.css"><link rel="stylesheet" href="fruit.css"><link rel="stylesheet" href="meals.css"><link rel="stylesheet" href="shop.css"><script>{if(location.hash=='#calendar')history.replaceState(null,'','#journal');const P=['home', 'journal', 'money', 'people', 'papers', 'fruit', 'focus'];document.documentElement.dataset.p=/^#paper-/.test(location.hash)?'papers':P.includes(location.hash.slice(1))?location.hash.slice(1):'home'}</script></head><body>
+</style><link rel="preload" href="fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="papers.css"><link rel="stylesheet" href="reads.css"><link rel="stylesheet" href="news.css"><link rel="stylesheet" href="lfc.css"><link rel="stylesheet" href="deco.css"><link rel="stylesheet" href="fruit.css"><link rel="stylesheet" href="meals.css"><link rel="stylesheet" href="shop.css"><script>{if(location.hash=='#calendar')history.replaceState(null,'','#journal');const P=['home', 'journal', 'money', 'people', 'papers', 'fruit', 'focus'];document.documentElement.dataset.p=/^#paper-/.test(location.hash)?'papers':P.includes(location.hash.slice(1))?location.hash.slice(1):'home'}</script></head><body>
 
 <style>
 nav{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:22px;padding:8px max(16px,calc((100vw - 1200px)/2),4vw);background:var(--night);border-bottom:1px solid var(--line)}
@@ -54,7 +54,7 @@ nav{min-height:63px}nav [hidden]{display:none}nav b{font-size:19px;margin-right:
 nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):hover{color:var(--lime)}
 @media(max-width:760px){nav a:not(.btn){display:none}}
 </style>
-<script>history.scrollRestoration='manual'</script><script src="lfc.js"></script><script src="brand.js"></script>
+<script>history.scrollRestoration='manual'</script><script src="lfc.js"></script><script src="deco.js"></script><script src="brand.js"></script>
 <nav><div id="menu"><a href="#home">Home</a><a href="#journal">Journal</a><a href="#money">Money</a><a href="#people">Moments</a><a href="#papers">News</a><a href="#fruit">Kitchen</a><a href="#focus">Resolutions</a><button id="muB" aria-pressed="true"><b>Music</b><i aria-hidden="true"><u></u><u></u><u></u></i><span>on</span></button></div><button id="mB" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i></button></nav>
 
 <style>
@@ -67,7 +67,7 @@ nav a:not(.btn){color:#fff;text-decoration:none;padding:10px 0}nav a:not(.btn):h
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){border-left:0;padding-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}}
 </style>
 <header class="band hero" id="hm" data-page="home"><div class="hl"><h1 id="hT"></h1><p id="hP"></p>
-<div id="lf" hidden></div><div id="hMo"><b id="tMl">How is today going?</b><div id="tm" role="group" aria-labelledby="tMl"></div><div id="yB"><i></i></div><div id="yT"><span id="yT1"></span><span id="yT2"></span></div></div>
+<div id="scn" hidden></div><div id="lf" hidden></div><div id="hMo"><b id="tMl">How is today going?</b><div id="tm" role="group" aria-labelledby="tMl"></div><div id="yB"><i></i></div><div id="yT"><span id="yT1"></span><span id="yT2"></span></div></div>
 <div id="tL"></div></div>
 <div class="yr"><h2 id="yH"></h2><div id="yC"><canvas id="yCv" tabindex="0" role="slider" aria-label="Travel through your year, one day at a time" aria-valuemin="1" aria-valuemax="365" aria-valuenow="1"></canvas><button id="yO"></button></div>
 <div id="yB2" role="group" aria-label="Move through the year"><button data-ys="-1" aria-label="Day before">‹</button><button data-ys="0">Today</button><button data-ys="1" aria-label="Day after">›</button></div><p id="yN">Slide around the ring to travel through your year.</p></div></header>
@@ -525,8 +525,8 @@ function connectJ(){if(fmode=='local'){try{Jn=JSON.parse(localStorage.getItem('p
 
 // ---- calendar
 const LONG=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long'});
-const HOL={'01-01':"New Year's Day",'04-13':'Songkran','04-14':'Songkran','04-15':'Songkran','05-20':'Visakha Bucha Day','06-03':"Queen Suthida's Birthday",'07-28':"King's Birthday",'08-12':"Mother's Day",'10-13':'King Bhumibol Memorial Day','12-31':"New Year's Eve"};
-const hol=k=>k.startsWith('2027-')?HOL[k.slice(5)]:'';
+const HOL={'01-01':"New Year's Day",'02-21':'Makha Bucha Day','02-22':'Makha Bucha (day off)','04-06':'Chakri Day','04-13':'Songkran','04-14':'Songkran','04-15':'Songkran','05-01':'Labour Day','05-03':'Labour Day (day off)','05-04':'Coronation Day','05-20':'Visakha Bucha Day','06-03':"Queen Suthida's Birthday",'07-18':'Asarnha Bucha Day','07-19':'Buddhist Lent Day','07-28':"King's Birthday",'08-12':"Mother's Day",'10-13':'King Bhumibol Memorial Day','10-23':'King Chulalongkorn Day','10-25':'King Chulalongkorn Day (day off)','12-05':"Father's Day",'12-06':"Father's Day (day off)",'12-10':'Constitution Day','12-31':"New Year's Eve"};
+const hol=k=>k.startsWith('2027-')?HOL[k.slice(5)]:'';window.holidayOn=hol;
 const isRev=d=>d.getFullYear()==2027&&new Date(2027,d.getMonth()+1,0).getDate()==d.getDate();
 const CI={pen:'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.7-3L10.5 3.2l2.3 2.3L6 12.3z"/></svg>',star:'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2l1.8 3.7 4 .5-2.9 2.8.7 4L8 11.3l-3.6 1.9.7-4L2.2 6.4l4-.5z"/></svg>',cake:'<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13.5V8.5h10v5zM3 10.8c1.6 1.2 2.6-1 5 0s3.400.6 5 0M8 8.500V5.500M8 3.200v.2"/></svg>'};
 let gWas='',gCm=null,pWas='',gFiles=null;
@@ -691,7 +691,7 @@ const okDay=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&dk(at(d))==d&&d>='2026-01-01'&&d<='2
 // ---- Home: today, and the whole year on a dial
 let yearWas='',listWas='',tickAt=null,yDays=[],yWas='';
 function drawHome(){if(document.documentElement.dataset.p!='home')return;const now=new Date(),t=dk(now),Y=now.getFullYear(),a=new Date(Y,0,1),N=Math.round((new Date(Y+1,0,1)-a)/MS),D=Math.round((new Date(Y,now.getMonth(),now.getDate())-a)/MS)+1,it=St.days[t]?.items||[],J=Jn['d-'+t],load=jmode=='load'||mode=='load',f=document.activeElement?.id;
-  const hr=now.getHours();$('hT').textContent=D==1?'Happy New Year':window.LFC?.today?'Match day':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';$('hP').innerHTML=LONG.format(now)+(hol(t)?`, <b>${esc(hol(t))}</b>`:'');
+  const hr=now.getHours();$('hT').textContent=D==1?'Happy New Year':window.LFC?.today?'Match day':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';$('hP').innerHTML=LONG.format(now)+(hol(t)?`, <b>${esc(hol(t))}</b>`:'');window.Deco?.draw();
   $('yT1').textContent=`Day ${D} of ${N}`;$('yT2').textContent=N-D?`${N-D} to go`:'Last day';$('yB').firstElementChild.style.width=D/N*100+'%';
   const days=[];for(let i=0;i<N;i++){const d=new Date(Y,0,i+1);days.push([dk(d),d])}
   yDays=days;if(!load){const l=days.map(([k,d])=>{const m=Jn['d-'+k]?.mood,p=(St.days[k]?.items||[]).some(x=>!x.done);return{mo:d.getMonth(),first:d.getDate()==1,mon:d.getDay()==1,c:m?'m'+m:wrote('d-'+k)?'wr':k==t?'td':k>t?(p?'pl':'fu'):'no'}}),j=JSON.stringify(l)+t;if(j!=yearWas){yearWas=j;dial?.set(l,D-1)}yInfo()}

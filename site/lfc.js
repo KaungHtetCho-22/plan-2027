@@ -10,6 +10,7 @@ window.LFC = (() => {
   const fday = d => new Date(+d - 6 * H).toDateString(), match = () => on() ? games.find(g => fday(new Date(g[0])) == fday(new Date())) : null;
   const left = ms => { const m = Math.ceil(ms / 6e4), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : `${m} min`; };
   function show() {
+    setTimeout(() => window.Deco?.draw());
     const g = match(), e = document.getElementById("lf"); root.classList.toggle("lfc", !!g);
     if (!e) return; e.hidden = !g; if (!g) { e.innerHTML = ""; return; }
     const k = new Date(g[0]), ms = k - Date.now(), t = k.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true }).replace(":00", ""), late = k.getHours() < 6 ? " tonight" : "";

@@ -13,6 +13,7 @@ A resolution plan, calendar and private journal. It is a static page on GitHub P
 | `site/meals.js`, `site/meals-data.js`, `site/foods-data.js`, `tools/foods.py` | Meal planner: daily needs, recipes, nutrition values (USDA SR 28) |
 | `site/shop.js`, `site/shop.css` | Shopping list: add things by kind, tick them off, buy again |
 | `site/fruit.js`, `site/fruit-data.js`, `site/fruit.css` | Fruit guide: daily pick, seasons, what you ate |
+| `site/deco.js`, `site/deco.css` | Home pictures for match days, holidays and weekends |
 | `site/lfc.js`, `site/lfc.css` | Red theme and match card on days Liverpool play |
 | `tools/fresh.py` | Collects new papers and AI headlines, twice a day |
 | `site/music.js` | Background music, made live in the browser |
