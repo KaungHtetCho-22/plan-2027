@@ -56,7 +56,7 @@ window.Meals = (() => {
   }
   const key = p => JSON.stringify([p.sex, p.age, p.cm, p.kg, p.act, p.goal, [...p.no].sort(), 2]);
   const good = w => Array.isArray(w?.d) && w.d.length == 7 && w.d.every(d => Array.isArray(d) && d.every(x => ID[x?.[0]] && x[1] > 0 && x[2] > 0));
-  function week() { const k = iso(mon()); if (!me) return null; const w = weeks[k]; if (good(w) && w.k == key(me)) return w.d; const d = make(me, mon()); if (!d) return null; weeks[k] = { k: key(me), d: d }; store(k); return d; }
+  function week(off = 0) { const at = mon(); at.setDate(at.getDate() + off * 7); const k = iso(at); if (!me) return null; const w = weeks[k]; if (good(w) && w.k == key(me)) return w.d; const d = make(me, at); if (!d) return null; weeks[k] = { k: key(me), d: d }; store(k); return d; }
   // the database can't hold lists inside lists, so a day is saved as text
   function store(k) { const w = weeks[k]; db?.doc(`${base}/lists/meals/${k}`).set({ k: w.k, d: w.d.map(x => JSON.stringify(x)) }).catch(() => toast("The plan didn't save. Check your connection.")); }
   function swap(i, j) {
@@ -82,7 +82,7 @@ window.Meals = (() => {
   }
   const BAR = [[4, "Fibre", "g"], [5, "Vitamin A", "mcg"], [6, "Vitamin C", "mg"], [7, "Folate", "mcg"], [8, "Vitamin B12", "mcg"], [9, "Calcium", "mg"], [10, "Iron", "mg"]];
   function draw() {
-    window.drawHome?.(); const box = $("mp"); if (!box) return;
+    setTimeout(() => window.Shop?.draw()); window.drawHome?.(); const box = $("mp"); if (!box) return;
     if (!loaded) return put(box, '<p class="fn">Opening your meal plan…</p>');
     if (!me || edit) { if (!draft.no) draft = me ? { ...me, no: [...me.no] } : { sex: "", age: "", cm: "", kg: "", act: "1.375", goal: "keep", no: [] }; return put(box, form()); }
     if (selOn != iso(new Date())) { selOn = iso(new Date()); sel = dow(); open = null; }
@@ -118,11 +118,11 @@ window.Meals = (() => {
   document.addEventListener("submit", e => { if (e.target.id == "mf") { e.preventDefault(); save(); } });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) draw(); });
   const okMe = p => p && /^[mf]$/.test(p.sex) && p.age >= 18 && p.cm > 0 && p.kg > 0 && p.act > 0 && Array.isArray(p.no);
-  return { draw, make, needs, value, sum, ID, slots, mon,
+  return { draw, make, needs, value, sum, ID, slots, mon, week, grams, ready: () => loaded,
     row() { if (!loaded || !me) return null; const w = week(); if (!w) return null; const h = new Date().getHours(), d = w[dow()], j = h < 10 ? 0 : h < 15 ? 1 : 3; return `${SLOT[j][1]}: ${ID[d[j][0]][1]}`; },
     link(x) { ({ db, base, toast } = x); db.collection(base + "/lists/meals").onSnapshot(q => { const m = {}; let p = null; q.docs.forEach(d => { const v = d.data(); if (d.id == "me") p = okMe(v) ? v : null; else if (Array.isArray(v?.d)) { try { m[d.id] = { k: v.k, d: v.d.map(x => typeof x == "string" ? JSON.parse(x) : x) }; } catch {} } }); me = p; weeks = m; loaded = true; draw(); }, () => { loaded = true; draw(); }); draw(); } };
 })();
-// ---- the two tabs of the Food page
+// ---- the tabs of the Food page
 window.Food = (() => {
   let tab = "meals"; try { tab = sessionStorage.getItem("meridian:food") || "meals"; } catch {}
   const draw = () => { document.querySelectorAll("#fdT button").forEach(b => b.setAttribute("aria-pressed", b.dataset.fd == tab)); document.querySelectorAll("[data-fp]").forEach(e => e.hidden = e.dataset.fp != tab); };

@@ -11,6 +11,7 @@ A resolution plan, calendar and private journal. It is a static page on GitHub P
 | `site/reads.js`, `site/reads-data.js`, `site/reads.css` | Meridian's Choice: two papers a week, with summaries |
 | `site/news.js`, `site/cards-data.js`, `site/news.css` | News page: tabs, AI headlines, and five flashcards a day |
 | `site/meals.js`, `site/meals-data.js`, `site/foods-data.js`, `tools/foods.py` | Meal planner: daily needs, recipes, nutrition values (USDA SR 28) |
+| `site/shop.js`, `site/shop.css` | Shopping list made from the meal plan |
 | `site/fruit.js`, `site/fruit-data.js`, `site/fruit.css` | Fruit guide: daily pick, seasons, what you ate |
 | `site/lfc.js`, `site/lfc.css` | Red theme and match card on days Liverpool play |
 | `tools/fresh.py` | Collects new papers and AI headlines, twice a day |
