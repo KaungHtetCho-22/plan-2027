@@ -1,5 +1,6 @@
 // Background music, made live in the browser with no audio file: slow electric piano, bass, a brushed beat and a melody that keeps changing.
-// A person can also choose a song file of their own. It is kept in this browser only (IndexedDB) and never uploaded.
+// A person can also choose a song file of their own. It is kept in this browser (IndexedDB) and, when signed in, in that
+// person's own private storage, so their other devices get it too. It is never part of the public page. Saved at lists/music/mine: {p: file, n: name}
 // It starts after the first touch (browsers allow no sound before that), pauses when the app is hidden, and is switched from the menu.
 window.Music = (() => {
   const KEY = "meridian:music", on = () => { try { return localStorage.getItem(KEY) != "off"; } catch { return true; } };
@@ -40,12 +41,30 @@ window.Music = (() => {
     if (file.size > 80e6) throw Error("That file is too big. Choose one under 80 MB.");
     const u = URL.createObjectURL(file), a = new Audio(); const fits = await new Promise(ok => { const t = setTimeout(() => ok(false), 15000); a.onloadedmetadata = () => { clearTimeout(t); ok(a.duration > 1); }; a.onerror = () => { clearTimeout(t); ok(false); }; a.preload = "metadata"; a.src = u; a.load(); }); a.removeAttribute("src"); URL.revokeObjectURL(u);
     if (!fits) throw Error("This file can't be played here. Try an MP3 or M4A.");
-    const s = { name: file.name.replace(/\.[^.]+$/, "").slice(0, 80), file: new Blob([await file.arrayBuffer()], { type: file.type || "audio/mpeg" }) };
+    const s = { ext: (file.name.split(".").pop() || "").toLowerCase(), name: file.name.replace(/\.[^.]+$/, "").slice(0, 80), file: new Blob([await file.arrayBuffer()], { type: file.type || "audio/mpeg" }) };
     try { await box("readwrite", x => x.put(s, "mine")); } catch { throw Error("There isn't enough space on this device to keep the song."); } navigator.storage?.persist?.().catch(() => {});
-    use(s); try { localStorage.setItem(KEY, "on"); } catch {} start(); show(); return s.name;
+    use(s); try { localStorage.setItem(KEY, "on"); } catch {} start(); show(); if (cloud) await up(); told(); return s.name;
   }
-  async function forget() { await box("readwrite", x => x.delete("mine")); level(0, .2); use(null); if (on()) start(); }
-  try { box("readonly", x => x.get("mine")).then(s => { if (s?.file && !song) { use(s); if (ac && ac.state == "running" && on()) playSong(0); } }).catch(() => {}); } catch {}
+  // ---- the same song on every device of the same person
+  let cloud = null, busy = false, failed = ""; const MAX = 20971520, told = () => dispatchEvent(new Event("meridian-song")), TYPE = { mp3: "audio/mpeg", m4a: "audio/mp4", mp4: "video/mp4", wav: "audio/wav", ogg: "audio/ogg", flac: "audio/flac", aac: "audio/aac" };
+  async function wipe() { await box("readwrite", x => x.delete("mine")).catch(() => {}); level(0, .2); use(null); if (on() && ac) start(); told(); }
+  async function up() {
+    const s = song, { db, base, store, uid } = cloud; if (!s || s.p || s.file.size > MAX) return; busy = true;
+    try {
+      const { data } = await store.list(uid), old = (data || []).map(f => uid + "/" + f.name); if (old.length > 1) await store.remove(old.slice(1));
+      const ext = s.ext in TYPE ? s.ext : "mp3", p = `${uid}/${Date.now()}.${ext}`, { error } = await store.upload(p, s.file, { contentType: TYPE[ext] }); if (error) throw error;
+      s.p = p; s.u = uid; await box("readwrite", x => x.put(s, "mine")); await db.doc(base + "/lists/music/mine").set({ p, n: s.name }); if (old.length) await store.remove(old);
+    } catch {} busy = false; told();
+  }
+  async function sync(v) {
+    await ready; const { store, uid } = cloud; if (busy) return; if (song?.u && song.u != uid) await wipe();
+    if (song && !song.p) return up(); // chosen here and not saved yet: this is the newest
+    if (v?.p && v.p.startsWith(uid + "/")) { if (song?.p == v.p || failed == v.p) return; busy = true;
+      try { const { data, error } = await store.download(v.p); if (error) throw error; const ext = v.p.split(".").pop(), s = { name: String(v.n || "My song"), file: new Blob([await data.arrayBuffer()], { type: TYPE[ext] || "audio/mpeg" }), ext, p: v.p, u: uid }; await box("readwrite", x => x.put(s, "mine")).catch(() => {}); use(s); if (ac && ac.state == "running" && on()) playSong(0); } catch { failed = v.p; } busy = false; told(); }
+    else if (v && song) await wipe(); // removed on another device
+  }
+  async function forget() { await wipe(); if (!cloud) return; const { db, base, store, uid } = cloud; await db.doc(base + "/lists/music/mine").set({ p: "", n: "" }); const { data } = await store.list(uid).catch(() => ({})); if (data?.length) await store.remove(data.map(f => uid + "/" + f.name)).catch(() => {}); }
+  let ready = Promise.resolve(); try { ready = box("readonly", x => x.get("mine")).then(s => { if (s?.file && !song) { use(s); if (ac && ac.state == "running" && on()) playSong(0); } }).catch(() => {}); } catch {}
 
   let ac = null, vol = null, write = null, bar = 0, next = 0, timer = 0;
   const pump = () => { if (!ac || ac.state != "running" || song) return; if (next < ac.currentTime) next = ac.currentTime + .1; while (next < ac.currentTime + 3) { write(bar++, next); next += BAR; } };
@@ -65,5 +84,5 @@ window.Music = (() => {
   document.addEventListener("click", e => { if (!e.target.closest("#muB")) return; try { localStorage.setItem(KEY, on() ? "off" : "on"); } catch {} on() ? start() : stop(); show(); });
   document.addEventListener("visibilitychange", () => { if (!ac) return; if (document.hidden) { clearInterval(timer); el?.pause(); ac.suspend().catch(() => {}); } else if (on()) { ac.resume().catch(() => {}); clearInterval(timer); if (song) el.play().catch(() => {}); else timer = setInterval(pump, 700); } });
   addEventListener("DOMContentLoaded", show); show();
-  return { on, band, BAR, show, choose, forget, get song() { return song?.name || ""; }, get playing() { return song ? !el.paused && ac?.state == "running" : ac?.state == "running"; }, get state() { return ac?.state || "none"; } };
+  return { on, band, BAR, show, choose, forget, wipe, get synced() { return !!song?.p; }, link(x) { if (!x.store) return; cloud = x; x.db.collection(x.base + "/lists/music").onSnapshot(q => sync(q.docs.find(d => d.id == "mine")?.data())); }, get song() { return song?.name || ""; }, get playing() { return song ? !el.paused && ac?.state == "running" : ac?.state == "running"; }, get state() { return ac?.state || "none"; } };
 })();

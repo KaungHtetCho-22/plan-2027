@@ -118,9 +118,9 @@
     sb.auth.getSession().then(({ data }) => { $("suE").textContent = data?.session?.user?.email ? "Signed in as " + data.session.user.email : ""; }, () => {});
     $("suM").onclick = e => { e.preventDefault(); if ($("mB").getAttribute("aria-expanded") == "true") $("mB").click(); $("suD").showModal(); }; $("suX").onclick = () => $("suD").close();
     $("suL").addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.id != "suN" && b.id != "suF" && b.id != "suP" && b.id != "suQ" && b.id != "suG") $("suD").close(); }, true);
-    { const M = window.Music, say = t => { $("suP").textContent = t || (M.song ? "My music: " + M.song : "Choose my own music"); $("suQ").hidden = !M.song; };
+    { const M = window.Music, say = t => { $("suP").textContent = t || (M.song ? "My music: " + M.song + (M.synced ? "" : " (this device only)") : "Choose my own music"); $("suQ").hidden = !M.song; };
       $("suP").onclick = () => { $("suI").value = ""; $("suI").click(); }; $("suI").onchange = async () => { const f = $("suI").files[0]; if (!f) return; say("Adding the song…"); try { await M.choose(f); say(); } catch (e) { say(e.message); setTimeout(say, 5000); } };
-      $("suQ").onclick = async () => { await M.forget(); say(); $("suP").focus(); }; $("suL").refresh = say; say(); setTimeout(say, 1500); }
+      $("suQ").onclick = async () => { await M.forget(); say(); $("suP").focus(); }; addEventListener("meridian-song", () => say()); say(); setTimeout(say, 1500); }
     { const F = window.LFC, say = () => { $("suF").setAttribute("aria-pressed", F.on()); $("suF").textContent = "Liverpool match days: " + (F.on() ? "on" : "off"); }; say(); $("suF").onclick = () => { F.set(!F.on()); say(); }; }
     { const G = window.Deco, say = () => { $("suG").setAttribute("aria-pressed", G.on()); $("suG").textContent = "Home decorations: " + (G.on() ? "on" : "off"); }; say(); $("suG").onclick = () => { G.set(!G.on()); say(); }; }
     { let play = null; const B = window.Brand, show = () => { const on = B.soundOn(); $("suN").setAttribute("aria-pressed", on); $("suN").textContent = "Opening sound: " + (on ? "on" : "off"); }; show(); $("suN").onclick = () => { play?.hush?.(); play = null; B.setSound(!B.soundOn()); if (B.soundOn()) play = B.hear(); show(); }; }
@@ -128,15 +128,15 @@
     admin();
     $("acB").onclick = () => { $("acI").value = ""; $("acE").textContent = ""; $("acD").showModal(); }; $("acX").onclick = () => $("acD").close();
     $("acD").querySelector("form").onsubmit = async e => { e.preventDefault(); if ($("acI").value.trim() != "DELETE") { $("acE").textContent = "Type DELETE in capital letters first."; return; }
-      try { for (;;) { const { data, error } = await sb.storage.from("papers").list(uid, { limit: 100 }); if (error) throw error; if (!data.length) break; const r = await sb.storage.from("papers").remove(data.map(f => uid + "/" + f.name)); if (r.error) throw r.error; }
+      try { for (const k of ["papers", "music"]) for (;;) { const { data, error } = await sb.storage.from(k).list(uid, { limit: 100 }); if (error) throw error; if (!data.length) break; const r = await sb.storage.from(k).remove(data.map(f => uid + "/" + f.name)); if (r.error) throw r.error; }
         const { error } = await sb.rpc("delete_me"); if (error) throw error; } catch { $("acE").textContent = "That didn't work. Check your internet and try again."; return; }
-      await sb.auth.signOut({ scope: "local" }).catch(() => {}); for (const k of ["uid", "rows:" + uid, "out:" + uid, "ups:" + uid]) localStorage.removeItem(KEY + k); await caches.delete(IMG).catch(() => {}); location.reload(); };
+      await sb.auth.signOut({ scope: "local" }).catch(() => {}); for (const k of ["uid", "rows:" + uid, "out:" + uid, "ups:" + uid]) localStorage.removeItem(KEY + k); await caches.delete(IMG).catch(() => {}); await window.Music?.wipe(); location.reload(); };
     $("signOut").onclick = async () => {
       await push(); await sendUps();
       if (Object.keys(out).length || ups.length) return pill("Go online first, so your unsent changes aren't lost.");
       await sb.auth.signOut({ scope: "local" });
       for (const k of ["uid", "rows:" + uid, "out:" + uid, "ups:" + uid]) localStorage.removeItem(KEY + k);
-      await caches.delete(IMG).catch(() => {});
+      await caches.delete(IMG).catch(() => {}); if (window.Music?.synced) await window.Music.wipe();
       location.reload();
     };
   })();
@@ -187,6 +187,7 @@
     } catch {} upBusy = false; status();
   }
   const files = {
+    song: sb.storage.from("music"), uid: () => uid,
     async save(blob) { const p = uid + "/" + crypto.randomUUID() + ".jpg"; await (await caches.open(IMG)).put(at(p), new Response(blob, { headers: { "Content-Type": "image/jpeg" } })); urls[p] = URL.createObjectURL(blob); ups.push(p); put("ups:" + uid, ups); sendUps(); return p; },
     async url(p) { if (urls[p]) return urls[p]; if (!okPath(p)) throw new Error("bad path"); const c = await caches.open(IMG); let b = await (await c.match(at(p)))?.blob();
       if (!b) { const { data, error } = await sb.storage.from("papers").download(p); if (error) throw error; b = data; c.put(at(p), new Response(b, { headers: { "Content-Type": "image/jpeg" } })).catch(() => {}); } return urls[p] = URL.createObjectURL(b); },
