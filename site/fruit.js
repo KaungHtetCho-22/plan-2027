@@ -58,7 +58,7 @@ window.Fruit = (() => {
   }
   document.addEventListener("click", e => {
     const b = e.target.closest("#fruit button, [data-fgo]"); if (!b) return; const d = b.dataset;
-    if ("fgo" in d) location.hash = "fruit"; else if (d.fe) { const w = b.closest("#frT") ? "#frT" : "#frL"; toggle(d.fe); document.querySelector(`${w} [data-fe="${d.fe}"]`)?.focus({ preventScroll: true }); }
+    if ("fgo" in d) { window.Food?.go(d.fgo); location.hash = "fruit"; } else if (d.fe) { const w = b.closest("#frT") ? "#frT" : "#frL"; toggle(d.fe); document.querySelector(`${w} [data-fe="${d.fe}"]`)?.focus({ preventScroll: true }); }
     else if (d.fs) { const k = iso(new Date()); if (skipDay != k) skip = 0; skipDay = k; const was = pick(new Date()); do skip++; while (pick(new Date()) == was); draw(); document.querySelector("[data-fs]")?.focus({ preventScroll: true }); }
     else if (d.fv) { show = d.fv; open = null; draw(); document.querySelector(`[data-fv="${d.fv}"]`)?.focus({ preventScroll: true }); } else if (d.fo) { open = open == d.fo ? null : d.fo; draw(); document.querySelector(`[data-fo="${d.fo}"]`)?.focus({ preventScroll: true }); }
   });
