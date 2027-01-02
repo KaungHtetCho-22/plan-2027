@@ -37,7 +37,7 @@
     el.onclick = () => { if (!calm && soundOn() && !asked && performance.now() - began < O + D + 500) { asked = true; if (ac?.state != "running" && sing()) { hint?.remove(); return; } } ac?.hush?.(); end(260); }; addEventListener("keydown", () => end(260), { once: true });
     if (calm) { setTimeout(() => end(1), 1000); return; }
     const A = (e, k, o) => e.animate(k, { fill: "both", easing: "linear", ...o });
-    A(el, [{ backgroundColor: "#ffffff" }, { backgroundColor: "#16121b", offset: .07 }, { backgroundColor: "#4d242b", offset: .24 }, { backgroundColor: "#d98a5f", offset: .44 }, { backgroundColor: "#f7dfc4", offset: .66 }, { backgroundColor: "#ffffff", offset: .9 }, { backgroundColor: "#ffffff" }], { duration: D + O });
+    A(el, [{ backgroundColor: "#ffffff" }, { backgroundColor: "#16121b", offset: .07 }, ...(window.LFC?.today ? [{ backgroundColor: "#6b0a19", offset: .24 }, { backgroundColor: "#c8102e", offset: .44 }, { backgroundColor: "#f7b9bf", offset: .68 }] : [{ backgroundColor: "#4d242b", offset: .24 }, { backgroundColor: "#d98a5f", offset: .44 }, { backgroundColor: "#f7dfc4", offset: .66 }]), { backgroundColor: "#ffffff", offset: .9 }, { backgroundColor: "#ffffff" }], { duration: D + O });
     tick = setInterval(() => { const c = getComputedStyle(el).backgroundColor; if (bar) bar.content = c; root.style.background = c; }, 120); // the phone's status bar follows the sky
     // half an ellipse from the left end of the name to its full stop; the sun is big at dawn and small when it lands
     const x0 = -14, rx = (DOT[0] - x0) / 2, cx = x0 + rx, ry = 150, big = 24 / DOT[2], ease = p => p < .5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2, at = [];

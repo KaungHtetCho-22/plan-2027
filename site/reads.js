@@ -71,7 +71,7 @@ window.Reads = (() => {
   addEventListener("keydown", e => { if (e.key == "Escape" && !$("rv").hidden) location.hash = "papers"; });
   const route = () => page(want()); addEventListener("hashchange", route);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { const m = monday(); if (wk != m && no(m) == no(wk) + 1) wk = m; front(); } });
-  fetch("fresh.json").then(r => r.ok ? r.json() : null).then(j => { if (Array.isArray(j?.papers)) { fresh = j; front(); route(); } window.News?.feed(j); }).catch(() => {});
+  fetch("fresh.json").then(r => r.ok ? r.json() : null).then(j => { if (Array.isArray(j?.papers)) { fresh = j; front(); route(); } window.News?.feed(j); window.LFC?.feed(j); }).catch(() => {});
   front(); route();
   return { changed: () => { front(); if (!$("rv").hidden) route(); }, link(o) { ({ db, base, papers, toast } = o); db.collection(base + "/lists/reads").onSnapshot(q => { const m = {}; q.docs.forEach(d => m[d.id] = d.data()); mine = m; front(); route(); }, () => {}); front(); route(); } };
 })();

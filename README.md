@@ -10,6 +10,7 @@ A resolution plan, calendar and private journal. It is a static page on GitHub P
 | `site/papers.js`, `site/papers.css` | Paper boards: notes, drawing, arrows and images |
 | `site/reads.js`, `site/reads-data.js`, `site/reads.css` | Meridian's Choice: two papers a week, with summaries |
 | `site/news.js`, `site/cards-data.js`, `site/news.css` | News page: tabs, AI headlines, and five flashcards a day |
+| `site/lfc.js`, `site/lfc.css` | Red theme and match card on days Liverpool play |
 | `tools/fresh.py` | Collects new papers and AI headlines, twice a day |
 | `site/music.js` | Background music, made live in the browser |
 | `site/moments.js`, `site/moments.css` | Moments: a private photo and note album |

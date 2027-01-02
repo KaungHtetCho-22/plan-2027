@@ -72,6 +72,20 @@ def news():
         if k in seen or n["u"] in seen or per.get(n["by"], 0) >= 5: continue
         seen |= {k, n["u"]}; per[n["by"]] = per.get(n["by"], 0) + 1; keep.append(n)
     return keep[:40]
+CUPS = [("eng.1", "Premier League"), ("uefa.champions", "Champions League"), ("eng.fa", "FA Cup"), ("eng.league_cup", "League Cup")]
+def liverpool():
+    """Liverpool's next matches: [kick-off, other team, 1 at home, competition, 0 if the time may still change]"""
+    l, good = {}, 0
+    for k, cup in CUPS:
+        try: ev = get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{k}/teams/364/schedule?fixture=true").get("events") or []; good += 1
+        except Exception as e: print("  fixtures failed:", cup, str(e)[:80]); continue
+        for e in ev:
+            c = (e.get("competitions") or [{}])[0]; t = {x.get("homeAway"): x.get("team") or {} for x in c.get("competitors") or []}; d = when(e.get("date") or "")
+            if not d or len(t) != 2 or not NOW - datetime.timedelta(1) < d < NOW + datetime.timedelta(150) or "364" not in [str(x.get("id")) for x in t.values()]: continue
+            home = str(t["home"].get("id")) == "364"; o = clean(t["away" if home else "home"].get("displayName"), 40); g = [d.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), o, int(home), cup]
+            l[g[0]] = g + ([0] if e.get("timeValid") is False or c.get("timeValid") is False else [])
+        print(f"  {cup}: {len(ev)} fixtures")
+    return [l[k] for k in sorted(l)] if good >= 3 else []
 def main(out):
     try: old = get(LIVE)
     except Exception: old = {}
@@ -83,8 +97,9 @@ def main(out):
     # news is new every time; papers change once a week, on Monday in Bangkok
     here = (NOW + datetime.timedelta(hours=7)).date(); week = str(here - datetime.timedelta(here.weekday()))
     keep = old.get("week") == week and len(old.get("papers") or []) >= 5; print("papers:", "same as earlier this week" if keep else "new list for the week of " + week)
-    d = {"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "week": week, "papers": old["papers"] if keep else best(papers, "papers", 5), "news": best(news, "news", 5)}
+    d = {"at": NOW.strftime("%Y-%m-%dT%H:%MZ"), "week": week, "papers": old["papers"] if keep else best(papers, "papers", 5), "news": best(news, "news", 5), "lfc": best(liverpool, "lfc", 1)}
     json.dump(d, open(out, "w"), ensure_ascii=False, separators=(",", ":")); print(len(d["papers"]), "papers,", len(d["news"]), "news")
-    for n in d["news"][:12]: print("   ", n["at"][:10], n["k"], "|", n["by"], "|", n["t"][:80])
+    for g in d["lfc"][:8]: print("   ", g)
+    for n in d["news"][:5]: print("   ", n["at"][:10], n["k"], "|", n["by"], "|", n["t"][:80])
 try: main(sys.argv[1])
 except Exception as e: print("nothing new this time:", e)
